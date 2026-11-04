@@ -1,6 +1,6 @@
-from datetime import datetime as DateTime, timedelta as TimeDelta, timezone as TimeZone
-
 import vampytest
+
+from ....bot_utils.time import unix_time_seconds_get
 
 from ..looping import interval_getter
 
@@ -13,19 +13,19 @@ async def test__interval_getter__default():
     
     Case: default.
     """
-    interval_default = 60.0
+    interval_default = 60
     
-    async def get_next_notification_date_time():
+    async def get_next_notification_unix_time_seconds():
         return None
     
     mocked = vampytest.mock_globals(
         interval_getter,
-        get_next_notification_date_time = get_next_notification_date_time,
+        get_next_notification_unix_time_seconds = get_next_notification_unix_time_seconds,
     )
     
     output = await mocked(interval_default)
     
-    vampytest.assert_instance(output, float)
+    vampytest.assert_instance(output, int)
     vampytest.assert_eq(output, interval_default)
 
 
@@ -37,24 +37,24 @@ async def test__interval_getter__custom_positive():
     
     Case: custom, positive.
     """
-    interval_default = 60.0
-    now = DateTime.now(TimeZone.utc)
-    interval_custom = 90.0
+    interval_default = 60
+    now = unix_time_seconds_get()
+    interval_custom = 90
     
-    async def get_next_notification_date_time():
+    async def get_next_notification_unix_time_seconds():
         nonlocal interval_custom
         nonlocal now
-        return now + TimeDelta(seconds = interval_custom)
+        return now + interval_custom
     
     mocked = vampytest.mock_globals(
         interval_getter,
-        get_next_notification_date_time = get_next_notification_date_time,
+        get_next_notification_unix_time_seconds = get_next_notification_unix_time_seconds,
     )
     
     output = await mocked(interval_default)
     
-    vampytest.assert_instance(output, float)
-    vampytest.assert_true(output > interval_custom - 1.0 and output < interval_custom + 1.0)
+    vampytest.assert_instance(output, int)
+    vampytest.assert_true(output > interval_custom - 1 and output < interval_custom + 1)
 
 
 async def test__interval_getter__custom_negative():
@@ -65,21 +65,21 @@ async def test__interval_getter__custom_negative():
     
     Case: custom, positive.
     """
-    interval_default = 60.0
-    now = DateTime.now(TimeZone.utc)
-    interval_custom = 90.0
+    interval_default = 60
+    now = unix_time_seconds_get()
+    interval_custom = 90
     
-    async def get_next_notification_date_time():
+    async def get_next_notification_unix_time_seconds():
         nonlocal interval_custom
         nonlocal now
-        return now - TimeDelta(seconds = interval_custom)
+        return now - interval_custom
     
     mocked = vampytest.mock_globals(
         interval_getter,
-        get_next_notification_date_time = get_next_notification_date_time,
+        get_next_notification_unix_time_seconds = get_next_notification_unix_time_seconds,
     )
     
     output = await mocked(interval_default)
     
-    vampytest.assert_instance(output, float)
-    vampytest.assert_eq(output, 0.0)
+    vampytest.assert_instance(output, int)
+    vampytest.assert_eq(output, 0)

@@ -1,18 +1,23 @@
 __all__ = ('set_closest_adventure_recovery_over_reminder',)
 
 from datetime import datetime as DateTime, timezone as TimeZone
+from math import ceil
 
 from scarletio import Task, copy_docs, get_event_loop
 
 from config import MARISA_MODE
 
+
 try:
     from ..adventure_recovery_over_reminder import REMINDER_LOOPER as ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER
+    from ..reminder_notification_delivery_core import reminder_looper_ensure_step_at_unix_time_seconds
 except ImportError:
     if not MARISA_MODE:
         raise
     
     ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER = None
+    reminder_looper_ensure_step_at_unix_time_seconds = lambda reminder_loop, date_time: None
+
 
 try:
     from ..user_settings import (
@@ -59,7 +64,9 @@ async def set_closest_adventure_recovery_over_reminder(user_stats, date_time):
     """
     user_settings = await get_one_user_settings(user_stats.user_id)
     if (user_settings.notification_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER) & 1:
-        ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER.ensure_step_at_date_time(date_time)
+        reminder_looper_ensure_step_at_unix_time_seconds(
+            ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER, ceil(date_time.timestamp())
+        )
         user_stats_set_recovering_until_notification_at(user_stats, date_time)
 
 
@@ -85,7 +92,9 @@ async def _adventure_recover_over_reminder_option_hook(user_id):
     if (recovering_until is not None) and (recovering_until > DateTime.now(TimeZone.utc)):
         user_stats_set_recovering_until_notification_at(user_stats, recovering_until)
         await user_stats_save(user_stats)
-        ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER.ensure_step_at_date_time(recovering_until)
+        reminder_looper_ensure_step_at_unix_time_seconds(
+            ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER, ceil(recovering_until.timestamp())
+        )
 
 
 def adventure_recover_over_reminder_option_hook(user_settings, value):

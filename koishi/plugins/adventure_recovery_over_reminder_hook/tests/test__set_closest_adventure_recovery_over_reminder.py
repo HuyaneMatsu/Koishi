@@ -3,7 +3,7 @@ from datetime import datetime as DateTime, timedelta as TimeDelta, timezone as T
 import vampytest
 from scarletio import skip_ready_cycle
 
-from ...reminder_notification_delivery_core import ReminderLooper
+from ...reminder_notification_delivery_core import reminder_looper_create, reminder_looper_start, reminder_looper_stop
 from ...user_settings import user_settings_create_with_specification
 from ...user_stats_core import user_stats_create
 
@@ -41,7 +41,7 @@ async def test__set_closest_adventure_recovery_over_reminder__disabled():
         return False
     
     
-    ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER = ReminderLooper(
+    ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER = reminder_looper_create(
         'test',
         get_entries_to_notify_with_connector,
         notify_user,
@@ -54,7 +54,7 @@ async def test__set_closest_adventure_recovery_over_reminder__disabled():
         ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER = ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER,
     )
     
-    ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER.start()
+    reminder_looper_start(ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER)
     
     try:
         await skip_ready_cycle()
@@ -67,7 +67,7 @@ async def test__set_closest_adventure_recovery_over_reminder__disabled():
         vampytest.assert_is(user_stats.recovering_until_notification_at, None)
         
     finally:
-        ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER.stop()
+        reminder_looper_stop(ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER)
 
 
 async def test__set_closest_adventure_recovery_over_reminder__enabled():
@@ -100,13 +100,13 @@ async def test__set_closest_adventure_recovery_over_reminder__enabled():
     async def notify_user(entry, connector):
         return False
     
-    ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER = ReminderLooper(
+    ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER = reminder_looper_create(
         'test',
         get_entries_to_notify_with_connector,
         notify_user,
         interval_default = 10.0,
     )
-    ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER.start()
+    reminder_looper_start(ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER)
     
     mocked = vampytest.mock_globals(
         set_closest_adventure_recovery_over_reminder,
@@ -125,4 +125,4 @@ async def test__set_closest_adventure_recovery_over_reminder__enabled():
         vampytest.assert_eq(user_stats.recovering_until_notification_at, date_time)
         
     finally:
-        ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER.stop()
+        reminder_looper_stop(ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER)

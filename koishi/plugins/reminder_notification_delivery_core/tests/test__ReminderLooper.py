@@ -1,21 +1,17 @@
-from datetime import datetime as DateTime, timedelta as TimeDelta, timezone as TimeZone
 from types import FunctionType
 
 import vampytest
 from scarletio import TimerHandle, skip_ready_cycle
 
-from ..looper import ReminderLooper
+from ....bot_utils.time import unix_time_seconds_get
+
+from ..looper import (
+    ReminderLooper, reminder_looper_create, reminder_looper_ensure_step_at_unix_time_seconds,
+    reminder_looper_start, reminder_looper_step, reminder_looper_stop
+)
 
 
-def _assert_fields_set(reminder_looper):
-    """
-    Tests whether ``ReminderLooper`` works as intended.
-    
-    Parameters
-    ----------
-    reminder_looper : ``ReminderLooper``
-        Reminder to test.
-    """
+def assert_reminder_looper_fields_set(reminder_looper):
     vampytest.assert_instance(reminder_looper, ReminderLooper)
     vampytest.assert_instance(reminder_looper.entries_getter, FunctionType)
     vampytest.assert_instance(reminder_looper.handle, TimerHandle, nullable = True)
@@ -26,10 +22,7 @@ def _assert_fields_set(reminder_looper):
     vampytest.assert_instance(reminder_looper.running, bool)
 
 
-def test__ReminderLooper__new():
-    """
-    Tests whether ``ReminderLooper.__new__`` works intended.
-    """
+def test__reminder_looper_create():
     location = 'hell'
     
     async def entries_getter(input_connector):
@@ -43,14 +36,14 @@ def test__ReminderLooper__new():
     async def interval_getter(input_interval_default):
         return input_interval_default
     
-    reminder_looper = ReminderLooper(
+    reminder_looper = reminder_looper_create(
         location,
         entries_getter,
         notifier,
         interval_default = interval_default,
         interval_getter = interval_getter,
     )
-    _assert_fields_set(reminder_looper)
+    assert_reminder_looper_fields_set(reminder_looper)
     
     vampytest.assert_is(reminder_looper.entries_getter, entries_getter)
     vampytest.assert_is(reminder_looper.handle, None)
@@ -60,14 +53,7 @@ def test__ReminderLooper__new():
     vampytest.assert_eq(reminder_looper.running, False)
 
 
-async def test__ReminderLooper__start__not_yet_started():
-    """
-    Tests whether ``ReminderLooper.start`` works as intended.
-    
-    This function is a coroutine.
-    
-    Case: Not yet started.
-    """
+async def test__reminder_looper_start__not_yet_started():
     location = 'hell'
     
     async def entries_getter(input_connector):
@@ -81,24 +67,24 @@ async def test__ReminderLooper__start__not_yet_started():
     
     step_remind_loop_called = False
     
-    async def step(self):
+    async def reminder_looper_step__patched(input_reminder_looper):
         nonlocal step_remind_loop_called
         step_remind_loop_called = True
     
-    reminder_looper = ReminderLooper(
+    reminder_looper = reminder_looper_create(
         location,
         entries_getter,
         notifier,
         interval_default = interval_default,
     )
     
-    step_original = ReminderLooper.step
-    ReminderLooper.step = step
+    mocked = vampytest.mock_globals(
+        reminder_looper_start,
+        3,
+        reminder_looper_step = reminder_looper_step__patched,
+    )
     
-    try:
-        reminder_looper.start()
-    finally:
-        ReminderLooper.step = step_original
+    mocked(reminder_looper)
     
     try:
         await skip_ready_cycle()
@@ -107,17 +93,10 @@ async def test__ReminderLooper__start__not_yet_started():
         vampytest.assert_eq(reminder_looper.running, True)
     
     finally:
-        reminder_looper.stop()
+        reminder_looper_stop(reminder_looper)
 
 
-async def test__ReminderLooper__start__already_started():
-    """
-    Tests whether ``ReminderLooper.start`` works as intended.
-    
-    This function is a coroutine.
-    
-    Case: Already started.
-    """
+async def test__reminder_looper_start_already_started():
     location = 'hell'
     
     async def entries_getter(input_connector):
@@ -131,11 +110,11 @@ async def test__ReminderLooper__start__already_started():
     
     step_remind_loop_called = False
     
-    async def step(self):
+    async def reminder_looper_step__patched(input_reminder_looper):
         nonlocal step_remind_loop_called
         step_remind_loop_called = True
     
-    reminder_looper = ReminderLooper(
+    reminder_looper = reminder_looper_create(
         location,
         entries_getter,
         notifier,
@@ -144,13 +123,14 @@ async def test__ReminderLooper__start__already_started():
     reminder_looper.running = True
     reminder_looper.handle = TimerHandle(0.0, lambda : None, ())
     
-    step_original = ReminderLooper.step
-    ReminderLooper.step = step
     
-    try:
-        reminder_looper.start()
-    finally:
-        ReminderLooper.step = step_original
+    mocked = vampytest.mock_globals(
+        reminder_looper_start,
+        3,
+        reminder_looper_step = reminder_looper_step__patched,
+    )
+    
+    mocked(reminder_looper)
     
     try:
         await skip_ready_cycle()
@@ -158,15 +138,10 @@ async def test__ReminderLooper__start__already_started():
         vampytest.assert_false(step_remind_loop_called)
     
     finally:
-        reminder_looper.stop()
+        reminder_looper_stop(reminder_looper)
 
 
-async def test__ReminderLooper__step():
-    """
-    Tests whether ``ReminderLooper.step`` works as intended.
-    
-    This function is a coroutine.
-    """
+async def test__reminder_looper_step():
     location = 'hell'
     
     async def entries_getter(input_connector):
@@ -190,7 +165,7 @@ async def test__ReminderLooper__step():
         execute_remind_called = True
         
     
-    reminder_looper = ReminderLooper(
+    reminder_looper = reminder_looper_create(
         location,
         entries_getter,
         notifier,
@@ -199,13 +174,13 @@ async def test__ReminderLooper__step():
     reminder_looper.running = True
     reminder_looper.handle = TimerHandle(0.0, lambda : None, ())
     
-    step = vampytest.mock_globals(
-        ReminderLooper.step,
+    mocked = vampytest.mock_globals(
+        reminder_looper_step,
         execute_remind = execute_remind,
     )
     
     try:
-        await step(reminder_looper)
+        await mocked(reminder_looper)
     
     finally:
         handle = reminder_looper.handle
@@ -217,12 +192,7 @@ async def test__ReminderLooper__step():
     vampytest.assert_true(execute_remind_called)
 
 
-def test__ReminderLooper__stop__not_yet_ended():
-    """
-    Tests whether ``ReminderLooper.stop`` works as intended.
-    
-    Case: Not yet stopped.
-    """
+def test__reminder_looper_stop__not_yet_ended():
     location = 'hell'
     
     async def entries_getter(input_connector):
@@ -234,7 +204,7 @@ def test__ReminderLooper__stop__not_yet_ended():
     interval_default = 0.0001
     
     
-    reminder_looper = ReminderLooper(
+    reminder_looper = reminder_looper_create(
         location,
         entries_getter,
         notifier,
@@ -244,7 +214,7 @@ def test__ReminderLooper__stop__not_yet_ended():
     reminder_looper.handle = handle = TimerHandle(0.0, lambda : None, ())
     
     try:
-        reminder_looper.stop()
+        reminder_looper_stop(reminder_looper)
         
         vampytest.assert_eq(reminder_looper.running, False)
         vampytest.assert_true(handle.cancelled)
@@ -254,12 +224,7 @@ def test__ReminderLooper__stop__not_yet_ended():
         handle = None
 
 
-def test__ReminderLooper__stop__already_stopped():
-    """
-    Tests whether ``ReminderLooper.stop`` works as intended.
-    
-    Case: Already stopped.
-    """
+def test__reminder_looper_stop__already_stopped():
     location = 'hell'
     
     async def entries_getter(input_connector):
@@ -270,25 +235,20 @@ def test__ReminderLooper__stop__already_stopped():
     
     interval_default = 0.0001
     
-    reminder_looper = ReminderLooper(
+    reminder_looper = reminder_looper_create(
         location,
         entries_getter,
         notifier,
         interval_default = interval_default,
     )
     
-    reminder_looper.stop()
+    reminder_looper_stop(reminder_looper)
     vampytest.assert_eq(reminder_looper.running, False)
     vampytest.assert_is(reminder_looper.handle, None)
 
 
-def test__ensure_step_at_date_time__not_started():
-    """
-    Tests whether ``ReminderLooper.ensure_step_at_date_time`` works as intended.
-    
-    Case: Not started.
-    """
-    now = DateTime.now(TimeZone.utc)
+def test__reminder_looper_ensure_step_at_unix_time_seconds__not_started():
+    now = unix_time_seconds_get()
     
     location = 'hell'
     
@@ -300,24 +260,19 @@ def test__ensure_step_at_date_time__not_started():
     
     interval_default = 0.0001
     
-    reminder_looper = ReminderLooper(
+    reminder_looper = reminder_looper_create(
         location,
         entries_getter,
         notifier,
         interval_default = interval_default,
     )
     
-    reminder_looper.ensure_step_at_date_time(now + TimeDelta(seconds = 60.0))
+    reminder_looper_ensure_step_at_unix_time_seconds(reminder_looper, now + 60)
     vampytest.assert_is(reminder_looper.handle, None)
 
 
-def test__ensure_step_at_date_time__started_in_step():
-    """
-    Tests whether ``ReminderLooper.ensure_step_at_date_time`` works as intended.
-    
-    Case: Started, in step.
-    """
-    now = DateTime.now(TimeZone.utc)
+def test__reminder_looper_ensure_step_at_unix_time_seconds__not_started__started_in_step():
+    now = unix_time_seconds_get()
     
     location = 'hell'
     
@@ -329,7 +284,7 @@ def test__ensure_step_at_date_time__started_in_step():
     
     interval_default = 0.0001
     
-    reminder_looper = ReminderLooper(
+    reminder_looper = reminder_looper_create(
         location,
         entries_getter,
         notifier,
@@ -339,7 +294,7 @@ def test__ensure_step_at_date_time__started_in_step():
     
     handle = None
     try:
-        reminder_looper.ensure_step_at_date_time(now + TimeDelta(seconds = 60.0))
+        reminder_looper_ensure_step_at_unix_time_seconds(reminder_looper, now + 60)
         handle = reminder_looper.handle
         vampytest.assert_is_not(handle, None)
         vampytest.assert_instance(handle, TimerHandle)
@@ -352,15 +307,8 @@ def test__ensure_step_at_date_time__started_in_step():
         reminder_looper.running = False
 
 
-async def test__ensure_step_at_date_time__started_further():
-    """
-    Tests whether ``ReminderLooper.ensure_step_at_date_time`` works as intended.
-    
-    This function is a coroutine.
-    
-    Case: Started, further.
-    """
-    now = DateTime.now(TimeZone.utc)
+async def test__reminder_looper_ensure_step_at_unix_time_seconds__started_further():
+    now = unix_time_seconds_get()
     
     location = 'hell'
     
@@ -372,13 +320,13 @@ async def test__ensure_step_at_date_time__started_further():
     
     interval_default = 60.0
     
-    reminder_looper = ReminderLooper(
+    reminder_looper = reminder_looper_create(
         location,
         entries_getter,
         notifier,
         interval_default = interval_default,
     )
-    reminder_looper.start()
+    reminder_looper_start(reminder_looper)
         
     try:
         await skip_ready_cycle()
@@ -393,7 +341,7 @@ async def test__ensure_step_at_date_time__started_further():
         vampytest.assert_instance(handle, TimerHandle)
         
         
-        reminder_looper.ensure_step_at_date_time(now + TimeDelta(seconds = 30.0))
+        reminder_looper_ensure_step_at_unix_time_seconds(reminder_looper, now + 30)
         
         new_handle = reminder_looper.handle
         vampytest.assert_is_not(new_handle, None)
@@ -403,18 +351,11 @@ async def test__ensure_step_at_date_time__started_further():
         vampytest.assert_true(old_handle.cancelled)
     
     finally:
-        reminder_looper.stop()
+        reminder_looper_stop(reminder_looper)
 
 
-async def test__ensure_step_at_date_time__started_closer():
-    """
-    Tests whether ``ReminderLooper.ensure_step_at_date_time`` works as intended.
-    
-    This function is a coroutine.
-    
-    Case: Started, closer.
-    """
-    now = DateTime.now(TimeZone.utc)
+async def test__reminder_looper_ensure_step_at_unix_time_seconds__started_closer():
+    now = unix_time_seconds_get()
     
     location = 'hell'
     
@@ -426,13 +367,13 @@ async def test__ensure_step_at_date_time__started_closer():
     
     interval_default = 60
     
-    reminder_looper = ReminderLooper(
+    reminder_looper = reminder_looper_create(
         location,
         entries_getter,
         notifier,
         interval_default = interval_default,
     )
-    reminder_looper.start()
+    reminder_looper_start(reminder_looper)
     
     try:
         await skip_ready_cycle()
@@ -442,7 +383,7 @@ async def test__ensure_step_at_date_time__started_closer():
         vampytest.assert_instance(old_handle, TimerHandle)
         
         
-        reminder_looper.ensure_step_at_date_time(now + TimeDelta(seconds = 90.0))
+        reminder_looper_ensure_step_at_unix_time_seconds(reminder_looper, now + 90)
         
         new_handle = reminder_looper.handle
         vampytest.assert_is_not(new_handle, None)
@@ -452,4 +393,4 @@ async def test__ensure_step_at_date_time__started_closer():
         vampytest.assert_false(old_handle.cancelled)
     
     finally:
-        reminder_looper.stop()
+        reminder_looper_stop(reminder_looper)

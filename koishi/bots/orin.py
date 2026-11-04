@@ -9,7 +9,7 @@ Orin = Client(
     config.ORIN_TOKEN,
     client_id = config.ORIN_ID,
     status = Status.dnd,
-    should_request_users = False,
+    should_request_users = True,
     intents = IntentFlag().update_by_keys(
         guild_presences = False,
     ),

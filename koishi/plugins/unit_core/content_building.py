@@ -1,7 +1,12 @@
 __all__ = (
     'produce_duration', 'produce_duration_sophisticated', 'produce_kilogram', 'produce_kilogram_ratio',
-    'produce_meter_per_second', 'produce_speed', 'produce_weight',
+    'produce_meter_per_second', 'produce_speed', 'produce_unix_time_seconds_as_date_time', 'produce_weight',
+    'produce_relative_date_delta',
 )
+
+from time import gmtime as unix_time_to_date_time_struct
+
+from .constants import RELATIVE_DELTA_NAME_PAIRS
 
 
 def produce_weight(weight):
@@ -298,3 +303,81 @@ def produce_duration_sophisticated(duration):
         yield str(duration)
         yield ' '
         yield ('second' if duration <= 1 else 'seconds')
+
+
+def produce_relative_date_delta(relative_date_delta, produce_largest_count = 3):
+    """
+    Produces relative date time between the two given unix times.
+    
+    This function is an iterable generator.
+    
+    Parameters
+    ----------
+    relative_date_delta : `(bool, int, int, int, int, int, int)`
+        Relative delta to produce.
+    
+    produce_largest_count : `int` = `3`, Optional
+        The maximal amount of units to produce.
+    
+    Yields
+    ------
+    part : `str`
+    """
+    exhausted = 0
+    
+    for index in range(1, 7):
+        value = relative_date_delta[index]
+        if not value:
+            if not exhausted:
+                continue
+        
+        else:
+            if exhausted:
+                yield ', '
+            
+            yield str(value)
+            yield ' '
+            
+            yield RELATIVE_DELTA_NAME_PAIRS[index - 1][value != 1]
+        
+        exhausted += 1
+        if produce_largest_count == exhausted:
+            break
+    
+    if not exhausted:
+        yield '0 second'
+
+
+def produce_unix_time_seconds_as_date_time(unix_time_seconds):
+    """
+    Produces the given unix time as UTC date time.
+    
+    This function is a coroutine.
+    
+    Parameters
+    ----------
+    unix_time_seconds : `int`
+        Unix time to produce.
+    
+    Yields
+    ------
+    part : `str`
+    """
+    date_time_struct = unix_time_to_date_time_struct(unix_time_seconds)
+    
+    year = date_time_struct.tm_year
+    if year < 0:
+        yield '-'
+        year = -year
+    
+    yield str(year).rjust(4, '0')
+    yield '-'
+    yield str(date_time_struct.tm_mon).rjust(2, '0')
+    yield '-'
+    yield str(date_time_struct.tm_mday).rjust(2, '0')
+    yield ' '
+    yield str(date_time_struct.tm_hour).rjust(2, '0')
+    yield ':'
+    yield str(date_time_struct.tm_min).rjust(2, '0')
+    yield ':'
+    yield str(date_time_struct.tm_sec).rjust(2, '0')

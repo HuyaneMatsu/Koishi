@@ -16,12 +16,14 @@ __all__ = (
 
 from ...bots import MAIN_CLIENT
 
+from ..reminder_notification_delivery_core import reminder_looper_start, reminder_looper_stop
+
 
 @MAIN_CLIENT.events
 async def ready(client):
-    REMINDER_LOOPER.start()
+    reminder_looper_start(REMINDER_LOOPER)
 
 
 @MAIN_CLIENT.events
 async def shutdown(client):
-    REMINDER_LOOPER.stop()
+    reminder_looper_stop(REMINDER_LOOPER)

@@ -1,6 +1,7 @@
 __all__ = ()
 
 from datetime import datetime as DateTime, timedelta as TimeDelta, timezone as TimeZone
+from math import ceil
 
 from scarletio import copy_docs
 from sqlalchemy import and_
@@ -21,7 +22,7 @@ if DB_ENGINE is None:
     from ..user_settings import USER_SETTINGS_CACHE, USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT
 
 
-async def get_next_notification_date_time():
+async def get_next_notification_unix_time_seconds():
     """
     Gets when the next notification should be executed.
     
@@ -29,7 +30,7 @@ async def get_next_notification_date_time():
     
     Returns
     -------
-    next_notification_date_time : `None | DateTine`
+    next_notification_unix_time_seconds : `None | int`
     """
     async with DB_ENGINE.connect() as connector:
         response = await connector.execute(
@@ -53,13 +54,12 @@ async def get_next_notification_date_time():
         result = await response.fetchone()
     
     if (result is not None):
-        return result[0].replace(tzinfo = TimeZone.utc)
+        return ceil(result[0].replace(tzinfo = TimeZone.utc).timestamp())
 
 
 if DB_ENGINE is None:
-    @copy_docs(get_next_notification_date_time)
-    async def get_next_notification_date_time():
-        remind_before = DateTime.now(TimeZone.utc)
+    @copy_docs(get_next_notification_unix_time_seconds)
+    async def get_next_notification_unix_time_seconds():
         best = None
         
         for user_stats in USER_STATS_CACHE.values():
@@ -76,6 +76,7 @@ if DB_ENGINE is None:
             if not (notification_flags & NOTIFICATION_FLAG_MASK != 0):
                 continue
             
+            recovering_until_notification_at = ceil(recovering_until_notification_at.timestamp())
             if (best is None) or (recovering_until_notification_at < best):
                 best = recovering_until_notification_at
         

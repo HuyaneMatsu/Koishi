@@ -1,11 +1,11 @@
 __all__ = ('REMINDER_LOOPER',)
 
-from datetime import datetime as DateTime, timezone as TimeZone
+from ...bot_utils.time import unix_time_seconds_get
 
-from ..reminder_notification_delivery_core import ReminderLooper
+from ..reminder_notification_delivery_core import reminder_looper_create
 
 from .notifier import notify_user
-from .queries import get_entries_to_notify_with_connector, get_next_notification_date_time
+from .queries import get_entries_to_notify_with_connector, get_next_notification_unix_time_seconds
 
 
 async def interval_getter(interval_default):
@@ -16,25 +16,21 @@ async def interval_getter(interval_default):
     
     Parameters
     ----------
-    interval_default : `float`
+    interval_default : `int`
         Default interval to return.
     
     Returns
     -------
-    interval : `float`
+    interval : `int`
     """
-    next_notification_date_time = await get_next_notification_date_time()
+    next_notification_date_time = await get_next_notification_unix_time_seconds()
     if next_notification_date_time is None:
         return interval_default
     
-    now = DateTime.now(TimeZone.utc)
-    if next_notification_date_time > now:
-        return (next_notification_date_time - now).total_seconds()
-    
-    return 0.0
+    return max(0, next_notification_date_time - unix_time_seconds_get())
 
 
-REMINDER_LOOPER = ReminderLooper(
+REMINDER_LOOPER = reminder_looper_create(
     'adventure_recovery_over_reminder',
     get_entries_to_notify_with_connector,
     notify_user,

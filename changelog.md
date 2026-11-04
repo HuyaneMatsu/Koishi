@@ -1,3 +1,9 @@
+### 2026-11-04
+
+- Fix components sent by `satori logging` were not responding.
+- Fix users were not cached on start up (Since around September).
+- Add new `/remind-me` command. (chaos3326)
+
 ### 2026-10-20
 
 - Fix `adventure goal` triggered 1 step after intended due to bad ordering in logic. (ayahiya)
@@ -49,7 +55,7 @@
 - Make `linked quest details`'s summary line highlight (bolds) only the missing requirements.
 
 - Update tooltip:
-    - `rice` item now tells where it is found.a
+    - `rice` item now tells where it is found.
 
 - Add new items:
     - Ramen

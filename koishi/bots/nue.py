@@ -9,7 +9,7 @@ Nue = Client(
     config.NUE_TOKEN,
     client_id = config.NUE_ID,
     status = Status.online,
-    should_request_users = False,
+    should_request_users = True,
     intents = IntentFlag().update_by_keys(
         guild_presences = False,
     ),

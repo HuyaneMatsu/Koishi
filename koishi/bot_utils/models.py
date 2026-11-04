@@ -63,6 +63,10 @@ ADVENTURE_TABLE = None
 market_place_item_model = None
 MARKET_PLACE_ITEM_TABLE = None
 
+remind_me_model = None
+REMIND_ME_TABLE = None
+
+
 if (DATABASE_NAME is not None):
     from sqlalchemy.ext.declarative import declarative_base
     from sqlalchemy import Column, Integer as Int32, BIGINT as Int64, LargeBinary as Binary, create_engine, DateTime, \
@@ -404,6 +408,16 @@ if (DB_ENGINE is not None):
     
     MARKET_PLACE_ITEM_TABLE = market_place_item_model.__table__
     
+        
+    class remind_me_model(BASE):
+        __tablename__              = 'REMIND_ME'
+        id                         = Column(Int64, primary_key = True)
+        user_id                    = Column(Int64, nullable = False)
+        notification_scheduled_for = Column(Int64, nullable = False)
+        notify_at                  = Column(Int64, nullable = False)
+        note                       = Column(String, default = None, nullable = True)
+    
+    REMIND_ME_TABLE = remind_me_model.__table__
     
     DB_ENGINE.dispose()
     # BASE.metadata.create_all(DB_ENGINE)

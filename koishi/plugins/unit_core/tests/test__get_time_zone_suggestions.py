@@ -1,6 +1,6 @@
 import vampytest
 
-from ..helpers import get_time_zone_suggestions
+from ..parsing import get_time_zone_suggestions
 
 
 def _iter_options():
@@ -61,18 +61,6 @@ def _iter_options():
 
 @vampytest._(vampytest.call_from(_iter_options()).returning_last())
 def test__get_time_zone_suggestions(name):
-    """
-    Tests whether ``get_time_zone_suggestions`` works as intended.
-    
-    Parameters
-    ----------
-    name : `None | str`
-        Time zone name.
-    
-    Returns
-    -------
-    output : `list<str>`
-    """
     output = get_time_zone_suggestions(name)
     vampytest.assert_instance(output, list)
     return output

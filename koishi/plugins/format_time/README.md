@@ -20,11 +20,10 @@ Allows inputting time and outputs it in various embedded formats.
     - `/format_relative (
         years : int = 0,
         months : int = 0,
-        weeks : int = 0,
         days : int = 0,
         hours : int = 0,
         minutes : int = 0,
         seconds : int = 0
     )`
     - `/format_snowflake (snowflake : int)`
-    - `/format_unix (unix_time : int<min = 0, max = 32503680000>)`
+    - `/format_unix (unix_time : int)`

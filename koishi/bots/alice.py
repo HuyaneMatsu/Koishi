@@ -9,7 +9,7 @@ Alice = Client(
     config.ALICE_TOKEN,
     client_id = config.ALICE_ID,
     status = Status.online,
-    should_request_users = False,
+    should_request_users = True,
     intents = IntentFlag().update_by_keys(
         guild_presences = False,
     ),

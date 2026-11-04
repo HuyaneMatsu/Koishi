@@ -9,7 +9,7 @@ ToyKoishi = Client(
     config.TOY_KOISHI_TOKEN,
     client_id = config.TOY_KOISHI_ID,
     activity = Activity('All Max Mode....', activity_type = ActivityType.competing),
-    should_request_users = False,
+    should_request_users = True,
     intents = IntentFlag().update_by_keys(
         guild_presences = False,
     ),

@@ -35,7 +35,7 @@ def get_new_file_name():
     return f'<online_console[{file_index}]>'
 
 LOCALS = {
-    '__import__' : __import__,
+    '__builtins__': __builtins__,
 }
 
 for module_path in ('scarletio', 'hata', 'koishi.bots'):
