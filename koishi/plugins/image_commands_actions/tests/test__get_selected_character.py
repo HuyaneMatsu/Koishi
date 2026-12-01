@@ -1,18 +1,20 @@
 import vampytest
 
-from ...touhou_core import KOMEIJI_KOISHI, TouhouCharacter
+from ....plugins_system.touhou_core_v2 import TouhouCharacter, get_touhou_character_by_system_name
 
 from ..action_filtering import PARAMETER_WILD_CARD, get_selected_character
 
 
 def _iter_options():
+    koishi = get_touhou_character_by_system_name('komeiji_koishi')
+    
     yield None, None
     yield PARAMETER_WILD_CARD, None
     yield PARAMETER_WILD_CARD.upper(), None
-    yield KOMEIJI_KOISHI.name, KOMEIJI_KOISHI
-    yield KOMEIJI_KOISHI.name.upper(), KOMEIJI_KOISHI
-    yield 'koishi', KOMEIJI_KOISHI
-    yield 'koishi'.upper(), KOMEIJI_KOISHI
+    yield 'Komeiji Koishi', koishi
+    yield 'KOMEIJI KOISHI', koishi
+    yield 'koishi', koishi
+    yield 'KOISHI', koishi
 
 
 @vampytest._(vampytest.call_from(_iter_options()).returning_last())

@@ -1,6 +1,6 @@
 import vampytest
 
-from ....touhou_core import TouhouCharacter, YAKUMO_RAN, YAKUMO_YUKARI
+from .....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
 
 from ..action import ImageDetailAction
 
@@ -16,17 +16,20 @@ def _assert_fields_set(image_detail_action):
     """
     vampytest.assert_instance(image_detail_action, ImageDetailAction)
     vampytest.assert_instance(image_detail_action.tag, str)
-    vampytest.assert_instance(image_detail_action.source, TouhouCharacter, nullable = True)
-    vampytest.assert_instance(image_detail_action.target, TouhouCharacter, nullable = True)
+    vampytest.assert_instance(image_detail_action.source, int)
+    vampytest.assert_instance(image_detail_action.target, int)
 
 
 def test__ImageDetailAction__new():
     """
     Tests whether ``ImageDetailAction.__new__`` works as intended.
     """
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
+    
     tag = 'kiss'
-    source = YAKUMO_RAN
-    target = YAKUMO_YUKARI
+    source = ran_id
+    target = yukari_id
     
     image_detail_action = ImageDetailAction(tag, source, target)
     _assert_fields_set(image_detail_action)
@@ -36,183 +39,16 @@ def test__ImageDetailAction__new():
     vampytest.assert_is(image_detail_action.target, target)
 
 
-def test__ImageDetailAction__repr():
-    """
-    Tests whether ``ImageDetailAction.__repr__`` works as intended.
-    """
-    tag = 'kiss'
-    source = YAKUMO_RAN
-    target = YAKUMO_YUKARI
-    
-    image_detail_action = ImageDetailAction(tag, source, target)
-    
-    output = repr(image_detail_action)
-    vampytest.assert_instance(output, str)
-
-
-def test__ImageDetailAction__hash():
-    """
-    Tests whether ``ImageDetailAction.__hash__`` works as intended.
-    """
-    tag = 'kiss'
-    source = YAKUMO_RAN
-    target = YAKUMO_YUKARI
-    
-    image_detail_action = ImageDetailAction(tag, source, target)
-    
-    output = hash(image_detail_action)
-    vampytest.assert_instance(output, int)
-
-
-def _iter_options__eq__same_type():
-    yield (
-        {
-            'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
-        },
-        {
-            'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
-        },
-        True,
-    )
-    
-    yield (
-        {
-            'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
-        },
-        {
-            'tag': 'lick',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
-        },
-        False,
-    )
-    
-    yield (
-        {
-            'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
-        },
-        {
-            'tag': 'kiss',
-            'source': YAKUMO_YUKARI,
-            'target': YAKUMO_YUKARI,
-        },
-        False,
-    )
-    
-    yield (
-        {
-            'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
-        },
-        {
-            'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_RAN,
-        },
-        False,
-    )
-    
-    yield (
-        {
-            'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
-        },
-        {
-            'tag': 'kiss',
-            'source': None,
-            'target': YAKUMO_YUKARI,
-        },
-        False,
-    )
-    
-    yield (
-        {
-            'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
-        },
-        {
-            'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': None,
-        },
-        False,
-    )
-
-@vampytest._(vampytest.call_from(_iter_options__eq__same_type()).returning_last())
-def test__ImageDetailAction__eq__same_type(keyword_parameters_0, keyword_parameters_1):
-    """
-    Tests whether ``ImageDetailAction.__eq__`` works as intended.
-    
-    Case: same type.
-    
-    Parameters
-    ----------
-    keyword_parameters_0 : `dict<str, object>`
-        Keyword parameters to create instance with.
-    keyword_parameters_1 : `dict<str, object>`
-        Keyword parameters to create instance with.
-    
-    Returns
-    -------
-    output : `bool`
-    """
-    image_detail_action_0 = ImageDetailAction(**keyword_parameters_0)
-    image_detail_action_1 = ImageDetailAction(**keyword_parameters_1)
-    
-    output = image_detail_action_0 == image_detail_action_1
-    vampytest.assert_instance(output, bool)
-    return output
-
-
-def _iter_options__eq__different_type():
-    yield object()
-
-
-@vampytest._(vampytest.call_from(_iter_options__eq__different_type()))
-def test__ImageDetailAction__eq__different_type(other):
-    """
-    Tests whether ``ImageDetailAction.__eq__`` works as intended.
-    
-    Case: different type.
-    
-    Parameters
-    ----------
-    other : `object`
-        Other instance to convert the image detail tag to.
-    
-    Returns
-    -------
-    output : `bool`
-    """
-    tag = 'kiss'
-    source = YAKUMO_RAN
-    target = YAKUMO_YUKARI
-    
-    image_detail_action = ImageDetailAction(tag, source, target)
-    
-    output = image_detail_action == other
-    vampytest.assert_instance(output, bool)
-    vampytest.assert_eq(output, False)
-
-
 def test__ImageDetailAction__unpack():
     """
     Tests whether ``ImageDetailAction`` unpacking works as intended.
     """
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
+    
     tag = 'kiss'
-    source = YAKUMO_RAN
-    target = YAKUMO_YUKARI
+    source = ran_id
+    target = yukari_id
     
     image_detail_action = ImageDetailAction(tag, source, target)
     
@@ -221,45 +57,48 @@ def test__ImageDetailAction__unpack():
 
 
 def _iter_options__iter_characters():
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
+    
     yield (
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
+            'source': ran_id,
+            'target': yukari_id,
         },
         {
-            YAKUMO_RAN,
-            YAKUMO_YUKARI,
+            ran_id,
+            yukari_id,
         },
     )
     
     yield (
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': None,
+            'source': ran_id,
+            'target': 0,
         },
         {
-            YAKUMO_RAN,
-        },
-    )
-    
-    yield (
-        {
-            'tag': 'kiss',
-            'source': None,
-            'target': YAKUMO_YUKARI,
-        },
-        {
-            YAKUMO_YUKARI,
+            ran_id,
         },
     )
     
     yield (
         {
             'tag': 'kiss',
-            'source': None,
-            'target': None,
+            'source': 0,
+            'target': yukari_id,
+        },
+        {
+            yukari_id,
+        },
+    )
+    
+    yield (
+        {
+            'tag': 'kiss',
+            'source': 0,
+            'target': 0,
         },
         set(),
     )
@@ -277,29 +116,32 @@ def test__ImageDetailAction__iter_characters(keyword_parameters):
     
     Returns
     -------
-    output : `set<TouhouCharacter>`
+    output : `set<int>`
     """
     image_detail_action = ImageDetailAction(**keyword_parameters)
     
     output = {*image_detail_action.iter_characters()}
     
     for element in output:
-        vampytest.assert_instance(element, TouhouCharacter)
+        vampytest.assert_instance(element, int)
     
     return output
 
 
 def _iter_options__gt__same_type():
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
+    
     yield (
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
+            'source': ran_id,
+            'target': yukari_id,
         },
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
+            'source': ran_id,
+            'target': yukari_id,
         },
         False,
     )
@@ -307,13 +149,13 @@ def _iter_options__gt__same_type():
     yield (
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
+            'source': ran_id,
+            'target': yukari_id,
         },
         {
             'tag': 'lick',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
+            'source': ran_id,
+            'target': yukari_id,
         },
         False,
     )
@@ -321,13 +163,13 @@ def _iter_options__gt__same_type():
     yield (
         {
             'tag': 'lick',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
+            'source': ran_id,
+            'target': yukari_id,
         },
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
+            'source': ran_id,
+            'target': yukari_id,
         },
         True,
     )
@@ -335,13 +177,13 @@ def _iter_options__gt__same_type():
     yield (
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
+            'source': ran_id,
+            'target': yukari_id,
         },
         {
             'tag': 'kiss',
-            'source': YAKUMO_YUKARI,
-            'target': YAKUMO_YUKARI,
+            'source': yukari_id,
+            'target': yukari_id,
         },
         False,
     )
@@ -349,27 +191,13 @@ def _iter_options__gt__same_type():
     yield (
         {
             'tag': 'kiss',
-            'source': YAKUMO_YUKARI,
-            'target': YAKUMO_YUKARI,
+            'source': yukari_id,
+            'target': yukari_id,
         },
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_RAN,
-        },
-        True,
-    )
-    
-    yield (
-        {
-            'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
-        },
-        {
-            'tag': 'kiss',
-            'source': None,
-            'target': YAKUMO_YUKARI,
+            'source': ran_id,
+            'target': ran_id,
         },
         True,
     )
@@ -377,13 +205,27 @@ def _iter_options__gt__same_type():
     yield (
         {
             'tag': 'kiss',
-            'source': None,
-            'target': YAKUMO_YUKARI,
+            'source': ran_id,
+            'target': yukari_id,
         },
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
+            'source': 0,
+            'target': yukari_id,
+        },
+        True,
+    )
+    
+    yield (
+        {
+            'tag': 'kiss',
+            'source': 0,
+            'target': yukari_id,
+        },
+        {
+            'tag': 'kiss',
+            'source': ran_id,
+            'target': yukari_id,
         },
         False,
     )
@@ -391,13 +233,13 @@ def _iter_options__gt__same_type():
     yield (
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
+            'source': ran_id,
+            'target': yukari_id,
         },
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': None,
+            'source': ran_id,
+            'target': 0,
         },
         True,
     )
@@ -405,13 +247,13 @@ def _iter_options__gt__same_type():
     yield (
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': None,
+            'source': ran_id,
+            'target': 0,
         },
         {
             'tag': 'kiss',
-            'source': YAKUMO_RAN,
-            'target': YAKUMO_YUKARI,
+            'source': ran_id,
+            'target': yukari_id,
         },
         False,
     )

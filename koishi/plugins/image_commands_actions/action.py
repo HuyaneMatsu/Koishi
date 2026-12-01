@@ -10,7 +10,7 @@ from ...bot_utils.multi_client_utils import has_client_message_create_permission
 
 from ..embed_image_refresh import schedule_image_refresh
 from ..image_handling_core import add_embed_provider
-from ..user_settings import get_preferred_image_source_weight_map, is_preferred_image_source_weight_map_valuable
+from ..user_settings_core import get_preferred_image_source_weight_map, is_preferred_image_source_weight_map_valuable
 
 from .cooldown import CooldownHandler
 

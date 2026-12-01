@@ -4,7 +4,7 @@ import vampytest
 from scarletio import skip_ready_cycle
 
 from ...reminder_notification_delivery_core import reminder_looper_create, reminder_looper_start, reminder_looper_stop
-from ...user_settings import user_settings_create_with_specification
+from ...user_settings_core import user_settings_create_with_specification
 from ...user_stats_core import user_stats_create
 
 from .. import set_closest_adventure_recovery_over_reminder
@@ -27,7 +27,7 @@ async def test__set_closest_adventure_recovery_over_reminder__disabled():
     )
     user_stats = user_stats_create(user_id)
     
-    async def get_one_user_settings(input_user_id):
+    async def user_settings_get(input_user_id):
         nonlocal user_id
         nonlocal user_settings
         vampytest.assert_eq(input_user_id, user_id)
@@ -50,7 +50,7 @@ async def test__set_closest_adventure_recovery_over_reminder__disabled():
     
     mocked = vampytest.mock_globals(
         set_closest_adventure_recovery_over_reminder,
-        get_one_user_settings = get_one_user_settings,
+        user_settings_get = user_settings_get,
         ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER = ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER,
     )
     
@@ -87,7 +87,7 @@ async def test__set_closest_adventure_recovery_over_reminder__enabled():
     )
     user_stats = user_stats_create(user_id)
     
-    async def get_one_user_settings(input_user_id):
+    async def user_settings_get(input_user_id):
         nonlocal user_id
         nonlocal user_settings
         vampytest.assert_eq(input_user_id, user_id)
@@ -110,7 +110,7 @@ async def test__set_closest_adventure_recovery_over_reminder__enabled():
     
     mocked = vampytest.mock_globals(
         set_closest_adventure_recovery_over_reminder,
-        get_one_user_settings = get_one_user_settings,
+        user_settings_get = user_settings_get,
         ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER = ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER,
     )
     

@@ -1,11 +1,15 @@
 import vampytest
 
-from ...touhou_core import KAENBYOU_RIN, REIUJI_UTSUHO, YAKUMO_RAN
+from ....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
 
 from ..action_filtering import PARAMETER_WILD_CARD, get_character_suggestions
 
 
 def _iter_options():
+    orin_id = get_touhou_character_by_system_name('kaenbyou_rin').id
+    okuu_id = get_touhou_character_by_system_name('reiuji_utsuho').id
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    
     yield (
         [],
         False,
@@ -17,14 +21,25 @@ def _iter_options():
         [],
         True,
         None,
-        [PARAMETER_WILD_CARD],
+        [
+            PARAMETER_WILD_CARD,
+        ],
     )
     
     yield (
-        [KAENBYOU_RIN, REIUJI_UTSUHO, YAKUMO_RAN],
+        [
+            orin_id,
+            okuu_id,
+            ran_id,
+        ],
         False,
         None,
-        [PARAMETER_WILD_CARD, KAENBYOU_RIN.name, REIUJI_UTSUHO.name, YAKUMO_RAN.name],
+        [
+            PARAMETER_WILD_CARD,
+            'Kaenbyou Rin',
+            'Reiuji Utsuho',
+            'Yakumo Ran',
+        ],
     )
     
     yield (
@@ -35,21 +50,28 @@ def _iter_options():
     )
     
     yield (
-        [KAENBYOU_RIN, REIUJI_UTSUHO, YAKUMO_RAN],
+        [
+            orin_id,
+            okuu_id,
+            ran_id,
+        ],
         False,
         'rin',
-        ['rin', 'ran'],
+        [
+            'rin',
+            'ran',
+        ],
     )
 
 
 @vampytest._(vampytest.call_from(_iter_options()).returning_last())
-def test__get_character_suggestions(parameters, allow_wild_card, input_value):
+def test__get_character_suggestions(touhou_character_ids, allow_wild_card, input_value):
     """
     Tests whether ``get_character_suggestions`` works as intended.
     
     Parameters
     ----------
-    characters : `set<TouhouCharacter>`
+    touhou_character_ids : `set<int>`
         Characters to auto complete from.
     allow_wild_card : `bool`
         Whether wild card option is allowed.
@@ -60,7 +82,7 @@ def test__get_character_suggestions(parameters, allow_wild_card, input_value):
     -------
     output : `None | list<str>`
     """
-    output = get_character_suggestions(parameters, allow_wild_card, input_value)
+    output = get_character_suggestions(touhou_character_ids, allow_wild_card, input_value)
     vampytest.assert_instance(output, list, nullable = True)
     if (output is not None):
         for element in output:

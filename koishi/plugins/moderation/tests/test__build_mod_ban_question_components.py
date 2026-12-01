@@ -40,7 +40,7 @@ def _iter_options():
                     f'https://cdn.discordapp.com/avatars/{user.id}/00000000000000000000000000000002.png',
                 ),
             ),
-            create_text_display('Reason: \*none\*'),
+            create_text_display('Reason: \\*none\\*'),
         ],
     )
     

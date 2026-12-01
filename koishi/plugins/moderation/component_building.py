@@ -327,7 +327,7 @@ def build_mod_other_completion_components(
     components.append(header_component)
     
     if (reason is None):
-        components.append(create_text_display('Reason: \*none\*'))
+        components.append(create_text_display('Reason: \\*none\\*'))
     else:
         components.append(create_text_display('Reason:'))
         components.append(create_container(create_text_display(reason)))
@@ -392,7 +392,7 @@ def build_mod_self_completion_components(
     ))
     
     if (reason is None):
-        components.append(create_text_display('Reason: \*none\*'))
+        components.append(create_text_display('Reason: \\*none\\*'))
     else:
         components.append(create_text_display('Reason:'))
         components.append(create_container(create_text_display(reason)))
@@ -530,7 +530,7 @@ def build_mod_ban_question_components(target, guild_id, banned, reason):
     
     if banned:
         if (reason is None):
-            components.append(create_text_display('Reason: \*none\*'))
+            components.append(create_text_display('Reason: \\*none\\*'))
         else:
             components.append(create_text_display('Reason:'))
             components.append(create_container(create_text_display(reason)))

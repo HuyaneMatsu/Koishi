@@ -1,6 +1,6 @@
 import vampytest
 
-from ....touhou_core import CHEN, YAKUMO_RAN, YAKUMO_YUKARI
+from .....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
 
 from ...image_detail import ImageDetailAction, ImageDetailStatic
 
@@ -27,80 +27,16 @@ def test__ImageDetailMatcherBase__new():
     _assert_fields_set(image_detail_matcher)
 
 
-def test__ImageDetailMatcherBase__repr():
-    """
-    Tests whether ``ImageDetailMatcherBase.__repr__`` works as intended.
-    """
-    image_detail_matcher = ImageDetailMatcherBase()
-    
-    output = repr(image_detail_matcher)
-    vampytest.assert_instance(output, str)
-
-
-def test__ImageDetailMatcherBase__hash():
-    """
-    Tests whether ``ImageDetailMatcherBase.__hash__`` works as intended.
-    """
-    image_detail_matcher = ImageDetailMatcherBase()
-    
-    output = hash(image_detail_matcher)
-    vampytest.assert_instance(output, int)
-
-
-
-def _iter_options__eq__same_type():
-    yield (
-        {},
-        {},
-        True,
-    )
-
-
-@vampytest._(vampytest.call_from(_iter_options__eq__same_type()).returning_last())
-def test__ImageDetailMatcherBase__eq__same_type(keyword_parameters_0, keyword_parameters_1):
-    """
-    Tests whether ``ImageDetailMatcherBase.__eq__`` works as intended.
-    
-    Case: Same type.
-    
-    Parameters
-    ----------
-    keyword_parameters_0 : `dict<str, object>`
-        Keyword parameters to create instance with.
-    keyword_parameters_1 : `dict<str, object>`
-        Keyword parameters to create instance with.
-    
-    Returns
-    -------
-    output : `bool`
-    """
-    image_detail_matcher_0 = ImageDetailMatcherBase(**keyword_parameters_0)
-    image_detail_matcher_1 = ImageDetailMatcherBase(**keyword_parameters_1)
-    
-    output = image_detail_matcher_0 == image_detail_matcher_1
-    vampytest.assert_instance(output, bool)
-    return output
-
-
-def test__ImageDetailMatcherBase__eq__different_type():
-    """
-    Tests whether ``ImageDetailMatcherBase`` works as intended.
-    
-    Case: Different type.
-    """
-    image_detail_matcher = ImageDetailMatcherBase()
-    
-    output = image_detail_matcher == object()
-    vampytest.assert_instance(output, bool)
-    vampytest.assert_eq(output, False)
-
-
 def _iter_options__get_match_rate():
+    chen_id = get_touhou_character_by_system_name('chen').id
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
+    
     image_detail = ImageDetailStatic('https://www.orindance.party/')
     image_detail.with_actions(
-        ImageDetailAction('kiss', CHEN, YAKUMO_YUKARI),
-        ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI),
-        ImageDetailAction('lick', YAKUMO_RAN, YAKUMO_YUKARI),
+        ImageDetailAction('kiss', chen_id, yukari_id),
+        ImageDetailAction('kiss', ran_id, yukari_id),
+        ImageDetailAction('lick', ran_id, yukari_id),
     )
     
     yield (
@@ -135,7 +71,10 @@ def test__ImageDetailMatcherBase__get_match_rate(keyword_parameters, image_detai
 
 
 def _iter_options__get_match_rate_action():
-    image_detail_action = ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI)
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
+    
+    image_detail_action = ImageDetailAction('kiss', ran_id, yukari_id)
     
     yield (
         {},

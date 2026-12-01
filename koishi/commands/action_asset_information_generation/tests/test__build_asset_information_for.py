@@ -1,37 +1,41 @@
 import vampytest
 
 from ....plugins.image_handling_core import ImageDetailStatic, ImageHandlerStatic
-from ....plugins.touhou_core import KAENBYOU_RIN, KOMEIJI_KOISHI, KOMEIJI_SATORI
-from ....plugins.user_settings import PREFERRED_IMAGE_SOURCE_TOUHOU
+from ....plugins.user_settings_core import USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU
+from ....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
 
 from ..building import _build_asset_information_for
+
 
 def test__build_asset_information_for():
     """
     Tests whether ``_build_asset_information_for`` works as intended.
     """
+    koishi_id = get_touhou_character_by_system_name('komeiji_koishi').id
+    satori_id = get_touhou_character_by_system_name('komeiji_satori').id
+    orin_id = get_touhou_character_by_system_name('kaenbyou_rin').id
 
     image_detail_0 = ImageDetailStatic(
         'https://orindance.party/koishi_satori_kiss_0000.png',
     ).with_action(
-        'kiss', KOMEIJI_KOISHI, KOMEIJI_SATORI,
+        'kiss', koishi_id, satori_id,
     )
     
     image_detail_1 = ImageDetailStatic(
         'https://orindance.party/koishi_satori_kiss_0001.png'
     ).with_action(
-        'kiss', KOMEIJI_SATORI, KOMEIJI_KOISHI,
+        'kiss', satori_id, koishi_id,
     )
     
     image_detail_2 = ImageDetailStatic(
         'https://orindance.party/koishi_orin_satori_kiss_0000.png'
     ).with_actions(
-        ('kiss', KOMEIJI_KOISHI, KOMEIJI_SATORI),
-        ('kiss', KAENBYOU_RIN, KOMEIJI_SATORI),
+        ('kiss', koishi_id, satori_id),
+        ('kiss', orin_id, satori_id),
     )
     
     image_handler = ImageHandlerStatic(
-        PREFERRED_IMAGE_SOURCE_TOUHOU,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
         [
             image_detail_0,
             image_detail_1,

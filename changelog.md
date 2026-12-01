@@ -1,3 +1,36 @@
+### 2026-12-01
+
+- Fix `remind-me` deletion did not work (ops). (hotfixed) (pichu0357)
+- `remind-me` deletion now pops up a form (except if delayed). (hotfixed) (pichu0357)
+- Add Touhou character `Hijiri Myouren`. (dark_myon)
+- Add Touhou character `Namazu`. (dark_myon)
+- Some Touhou characters' names and alike have been updated.
+- Rename `/remind-me after` to `/remind-me after-relative`, add a new `/remind-me after` command that accepts duration
+    as a single parameter. (This was actually planned initially, I just forgot about it.) (chaos3326)
+- Adventure action notification now includes the used / total inventory, energy and time. (ayahiya)
+- "I don't want notifs" button now is displayed only once for each notification, then never again.
+    This feature is called `Notification acknowledgments`.
+    Some disabled by default notification do not support this feature and are always omitting the button.
+- Viewing your `/accessibility` settings is now done with `/accessibility list`.
+    Other viewing commands have been removed.
+- `Notification acknowledgments` is now visible when using `/accessibility list`.
+- Add new `/accessibility notification-acknowledgments-re` command ("reset" did not fully fit).
+
+- Touhou characters are now stored in an internal data base (`koakuma_db_v0`) instead of being hardcoded.
+    The data base engine also got a LOT of updates.
+- Add a new `/touhou-management` command, allowing touhou characters to be modified & added without editing code.
+    (testers only)
+- Touhou characters are now identified by their `id` and not as their `system_name`,
+    allowing them to be stored on a more compact way.
+- `accessibility` and `user-settings-management` (and a part of `user_settings`) have been merged together.
+    Their commands now mirror each other.
+- `/user-settings-management` now includes managing `preferred-touhou-characters`. (owner only)
+- `touhou_character_preference` plugin and table have been merged into `user_settings`
+    (new name is `user_settings_core`).
+- `Notification acknowledgments` is now visible when using `/user-settings-management`. (owner only)
+- Add a new `/user-settings-management notification-acknowledgments-re` command. (owner only)
+- Many affected commands by the changes that used embeds previously, have been updated to use text / components instead.
+
 ### 2026-11-04
 
 - Fix components sent by `satori logging` were not responding.

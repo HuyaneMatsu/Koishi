@@ -16,7 +16,7 @@ from ..market_place_core import (
     MARKET_PLACE_VIEW_PAGE_SIZE_DEFAULT
 )
 from ..user_balance import user_balance_get, user_balance_accumulate_allocated_balance
-from ..user_settings import USER_SETTINGS_FEATURE_FLAG_SHIFT_MARKET_PLACE_INBOX, get_one_user_settings
+from ..user_settings_core import USER_SETTINGS_FEATURE_FLAG_SHIFT_MARKET_PLACE_INBOX, user_settings_get
 
 from .component_building import (
     build_inbox_view_components, build_own_offers_view_components, build_purchase_view_components,
@@ -264,7 +264,7 @@ async def command_inbox(
         False,
     )
     
-    user_settings = await get_one_user_settings(interaction_event.user_id)
+    user_settings = await user_settings_get(interaction_event.user_id)
     
     now = DateTime.now(TimeZone.utc)
     

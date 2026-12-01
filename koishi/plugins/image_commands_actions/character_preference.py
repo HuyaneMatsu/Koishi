@@ -5,7 +5,7 @@ from random import choice, random
 from ...bot_utils.random import random_index
 
 from ..image_handling_core import ImageDetailMatcherContextSensitive
-from ..touhou_character_preference import get_more_touhou_character_preference
+from ..user_settings_core import user_settings_get_many
 
 
 OPTIMAL_GROUP_LENGTH = 6
@@ -17,7 +17,7 @@ async def get_preferred_image(image_handler, source_user, target_users):
     
     Parameters
     ----------
-    image_handler : `ImageHandlerBase`
+    image_handler : ``ImageHandlerBase``
         Image handler.
     source_user : ``ClientUserBase``
         Source user.
@@ -29,50 +29,54 @@ async def get_preferred_image(image_handler, source_user, target_users):
     selected : `None | ImageDetailBase`
         The selected image detail.
     """
-    character_preferences = await get_more_touhou_character_preference(
-        [source_user.id, *(user.id for user in target_users)],
-    )
-    if character_preferences is None:
+    user_settings_listing = await user_settings_get_many([source_user.id, *(user.id for user in target_users)])
+    for user_settings in user_settings_listing:
+        if (user_settings.preferred_touhou_character_id_listing is not None):
+            break
+    else:
         return None
     
-    source_and_target_system_names = process_character_preferences(character_preferences, source_user)
+    source_and_target_system_names = process_character_preferences(user_settings_listing, source_user.id)
     matcher = ImageDetailMatcherContextSensitive(*source_and_target_system_names)
     
     match_groups = get_match_groups(image_handler, matcher)
     return select_from_match_groups(match_groups)
 
 
-def process_character_preferences(character_preferences, source_user):
+def process_character_preferences(user_settings_listing, source_user_id):
     """
     Processes character preferences grouping them into source characters to match and target characters to match.
     
     Parameters
     ----------
-    character_preferences : `list<CharacterPreference>`
-        Character preferences to process.
+    user_settings_listing : ``list<UserSettings>``
+    source_user_id : `int`
     
     Returns
     -------
-    source_character_system_names : `None | set<str>`
-    target_character_system_names : `None | set<str>`
+    source_character_ids : `None | set<int>`
+    target_character_ids : `None | set<int>`
     """
-    source_user_id = source_user.id
-    source_character_system_names = None
-    target_character_system_names = None
+    source_character_ids = None
+    target_character_ids = None
     
-    for character_preference in character_preferences:
-        if character_preference.user_id == source_user_id:
-            if source_character_system_names is None:
-                source_character_system_names = set()
+    for user_settings in user_settings_listing:
+        preferred_touhou_character_id_listing = user_settings.preferred_touhou_character_id_listing
+        if (preferred_touhou_character_id_listing is None):
+            continue
+        
+        if user_settings.user_id == source_user_id:
+            if source_character_ids is None:
+                source_character_ids = set()
             
-            source_character_system_names.add(character_preference.system_name)
+            source_character_ids.update(preferred_touhou_character_id_listing)
         else:
-            if target_character_system_names is None:
-                target_character_system_names = set()
+            if target_character_ids is None:
+                target_character_ids = set()
             
-            target_character_system_names.add(character_preference.system_name)
+            target_character_ids.update(preferred_touhou_character_id_listing)
     
-    return source_character_system_names, target_character_system_names
+    return source_character_ids, target_character_ids
 
 
 def get_match_groups(image_handler, matcher):
@@ -81,7 +85,7 @@ def get_match_groups(image_handler, matcher):
     
     Parameters
     ----------
-    image_handler : `ImageHandlerBase`
+    image_handler : ``ImageHandlerBase``
         Image handler.
     matcher : ``ImageDetailMatcherBase``
         Matcher to use.
@@ -141,7 +145,7 @@ def select_from_match_groups(match_groups_by_weight):
         continue
     
     else:
-        # If we dont have enough images, randomly return
+        # If we don't have enough images, randomly return
         if random() * OPTIMAL_GROUP_LENGTH > counter:
             return
     

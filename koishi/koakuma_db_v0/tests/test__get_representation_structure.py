@@ -12,3 +12,4 @@ def test__get_representation_structure():
     instance = TestStructure(('shrimp', 56),)
     output = get_representation_structure(instance)
     vampytest.assert_instance(output, str)
+    vampytest.assert_eq(output, '<TestStructure name = \'shrimp\', value = 56>')

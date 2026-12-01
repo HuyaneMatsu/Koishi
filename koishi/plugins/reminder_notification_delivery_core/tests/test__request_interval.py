@@ -12,15 +12,15 @@ async def test__request_interval__interval_getter():
     Case: Using interval getter.
     """
     location = 'hell'
-    interval_default = 60.5
-    interval_custom = 60.0
+    interval_default = 62
+    interval_custom = 60
     
     async def interval_getter(input_interval_default):
         nonlocal interval_custom
         return interval_custom
     
     output = await request_interval(location, interval_default, interval_getter)
-    vampytest.assert_instance(output, float)
+    vampytest.assert_instance(output, int)
     vampytest.assert_eq(output, interval_custom)
 
 
@@ -33,9 +33,9 @@ async def test__request_interval__interval_default():
     Case: Using interval default.
     """
     location = 'hell'
-    interval_default = 60.5
+    interval_default = 60
     interval_getter = None
     
     output = await request_interval(location, interval_default, interval_getter)
-    vampytest.assert_instance(output, float)
+    vampytest.assert_instance(output, int)
     vampytest.assert_eq(output, interval_default)

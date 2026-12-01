@@ -9,6 +9,9 @@ from .adventure_rework_2026_09_04 import execute_migration as execute_migration_
 from .linked_quest_creation_migration_2026_09_04 import (
     execute_migration as execute_migration_linked_quest_creation_migration_2026_09_04
 )
+from .touhou_character_preference_2026_11_20 import (
+    execute_migration as execute_migration_touhou_character_preference_2026_11_20
+)
 
 
 MIGRATIONS = (
@@ -16,7 +19,8 @@ MIGRATIONS = (
     ('quest_reword_2026_03_10', execute_migration_quest_reword_2026_03_10),
     ('notification_rework_2026_05_02', execute_migration_notification_rework_2026_05_02),
     ('adventure_rework_2026_09_04', execute_migration_adventure_rework_2026_09_04),
-    ('linked_quest_creation_migration_2026_09_04', execute_migration_linked_quest_creation_migration_2026_09_04)
+    ('linked_quest_creation_migration_2026_09_04', execute_migration_linked_quest_creation_migration_2026_09_04),
+    ('touhou_character_preference_2026_11_20', execute_migration_touhou_character_preference_2026_11_20),
 )
 
 

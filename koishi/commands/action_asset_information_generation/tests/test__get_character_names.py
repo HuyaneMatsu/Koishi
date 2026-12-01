@@ -1,31 +1,23 @@
 import vampytest
 
-from ....plugins.touhou_core import YAKUMO_RAN, YAKUMO_YUKARI
+from ....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
 
 from ..building import _get_character_names
 
 
 def _iter_options():
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
+    
+    
     yield None, None
-    yield (YAKUMO_RAN,), (YAKUMO_RAN.name,)
-    yield (YAKUMO_RAN, YAKUMO_YUKARI), (YAKUMO_RAN.name, YAKUMO_YUKARI.name)
+    yield (ran_id,), ('Yakumo Ran',)
+    yield (ran_id, yukari_id), ('Yakumo Ran', 'Yakumo Yukari')
 
 
 @vampytest._(vampytest.call_from(_iter_options()).returning_last())
-def test_get_character_names(strings):
-    """
-    Tests whether ``_get_character_names`` works as intended.
-    
-    Parameters
-    ----------
-    characters : `None | tuple<TouhouCharacter>`
-        Characters to get their names of.
-    
-    Returns
-    -------
-    output : `None | tuple<str>`
-    """
-    output = _get_character_names(strings)
+def test_get_character_names(touhou_character_id_listing):
+    output = _get_character_names(touhou_character_id_listing)
     
     vampytest.assert_instance(output, tuple, nullable = True)
     if (output is not None):

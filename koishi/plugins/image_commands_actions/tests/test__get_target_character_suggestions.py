@@ -1,8 +1,6 @@
 import vampytest
 from hata import ApplicationCommandOptionType, InteractionEvent, InteractionOption, InteractionType
 
-from ...touhou_core import KAENBYOU_RIN, KOMEIJI_KOISHI, NAZRIN, REIUJI_UTSUHO
-
 from ..action_filtering import (
     PARAMETER_NAME_ACTION_TAG, PARAMETER_NAME_SOURCE, PARAMETER_NAME_TARGET, PARAMETER_WILD_CARD, get_target_character_suggestions
 )
@@ -22,7 +20,13 @@ def _iter_options():
             ],
         ),
         None,
-        [PARAMETER_WILD_CARD, 'Aki Minoriko', 'Aki Shizuha', 'Chen', 'Chiruno'],
+        [
+            PARAMETER_WILD_CARD,
+            'Aki Minoriko',
+            'Aki Shizuha',
+            'Chen',
+            'Chiruno',
+        ],
     )
     
     yield (
@@ -45,12 +49,17 @@ def _iter_options():
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_SOURCE,
-                    value = KAENBYOU_RIN.name,
+                    value = 'Kaenbyou Rin',
                 ),
             ],
         ),
         None,
-        [PARAMETER_WILD_CARD, KAENBYOU_RIN.name, NAZRIN.name, REIUJI_UTSUHO.name],
+        [
+            PARAMETER_WILD_CARD,
+            'Kaenbyou Rin',
+            'Nazrin',
+            'Reiuji Utsuho',
+        ],
     )
     
     yield (
@@ -95,7 +104,7 @@ def _iter_options():
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_SOURCE,
-                    value = KAENBYOU_RIN.name,
+                    value = 'Kaenbyou Rin',
                 ),
             ],
         ),
@@ -124,7 +133,7 @@ def _iter_options():
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_SOURCE,
-                    value = KOMEIJI_KOISHI.name,
+                    value = 'Komeiji Koishi',
                 ),
             ],
         ),
@@ -135,6 +144,7 @@ def _iter_options():
             'kaenbyou rin',
         ],
     )
+
 
 @vampytest._(vampytest.call_from(_iter_options()).returning_last())
 def test__get_target_character_suggestions(event, input_value):
@@ -158,6 +168,7 @@ def test__get_target_character_suggestions(event, input_value):
     if (output is not None):
         for element in output:
             vampytest.assert_instance(element, str)
+        
+        del output[5:]
     
-    del output[5:]
     return output

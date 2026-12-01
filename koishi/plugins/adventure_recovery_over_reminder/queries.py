@@ -9,17 +9,15 @@ from sqlalchemy.sql import asc, select
 
 from ...bot_utils.models import DB_ENGINE, USER_STATS_TABLE, user_stats_model, user_settings_model
 
-from ..user_settings import USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER
+from ..user_settings_core import USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER
 
-
-NOTIFICATION_FLAG_MASK = 1 << USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER
 
 RETRY_DELAY = TimeDelta(minutes = 30)
 
 
 if DB_ENGINE is None:
     from ..user_stats_core import USER_STATS_CACHE
-    from ..user_settings import USER_SETTINGS_CACHE, USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT
+    from ..user_settings_core import USER_SETTINGS_CACHE, USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT
 
 
 async def get_next_notification_unix_time_seconds():
@@ -42,7 +40,7 @@ async def get_next_notification_unix_time_seconds():
                 and_(
                     user_stats_model.user_id == user_settings_model.user_id,
                     user_stats_model.recovering_until_notification_at != None,
-                    user_settings_model.notification_flags.op('&')(NOTIFICATION_FLAG_MASK) != 0,
+                    user_settings_model.notification_flags.op('>>')(USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER).op('&')(1) != 0,
                 )
             ).order_by(
                 asc(user_stats_model.recovering_until_notification_at),
@@ -73,7 +71,7 @@ if DB_ENGINE is None:
             else:
                 notification_flags = user_settings.notification_flags
             
-            if not (notification_flags & NOTIFICATION_FLAG_MASK != 0):
+            if not (notification_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER) & 1:
                 continue
             
             recovering_until_notification_at = ceil(recovering_until_notification_at.timestamp())
@@ -110,7 +108,7 @@ async def get_entries_to_notify_with_connector(connector):
                 user_stats_model.user_id == user_settings_model.user_id,
                 user_stats_model.recovering_until_notification_at != None,
                 user_stats_model.recovering_until_notification_at <= DateTime.now(TimeZone.utc),
-                user_settings_model.notification_flags.op('&')(NOTIFICATION_FLAG_MASK) != 0,
+                user_settings_model.notification_flags.op('>>')(USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER).op('&')(1) != 0,
             ),
         ),
     )
@@ -140,7 +138,7 @@ if DB_ENGINE is None:
                 notification_flags = user_settings.notification_flags
                 preferred_client_id = user_settings.preferred_client_id
             
-            if not (notification_flags & NOTIFICATION_FLAG_MASK != 0):
+            if not (notification_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER) & 1:
                 continue
             
             results.append((

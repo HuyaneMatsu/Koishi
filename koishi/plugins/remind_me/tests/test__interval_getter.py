@@ -2,6 +2,7 @@ import vampytest
 
 from ....bot_utils.time import unix_time_seconds_get
 
+from ..constants import NOTIFICATION_AT_DEFAULT
 from ..looping import interval_getter
 
 
@@ -9,7 +10,7 @@ async def test__interval_getter__default():
     interval_default = 60
     
     async def get_next_notification_scheduled_for():
-        return None
+        return NOTIFICATION_AT_DEFAULT
     
     mocked = vampytest.mock_globals(
         interval_getter,

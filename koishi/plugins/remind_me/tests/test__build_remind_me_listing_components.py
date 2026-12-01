@@ -1,7 +1,7 @@
 import vampytest
 from hata import (
-    Component, Icon, IconType, User, create_button, create_container, create_row, create_section, create_separator,
-    create_text_display, create_thumbnail_media
+    ButtonStyle, Component, Icon, IconType, User, create_button, create_container, create_row, create_section,
+    create_separator, create_text_display, create_thumbnail_media
 )
 
 from ...unit_core import date_time_to_unix_time_seconds
@@ -127,7 +127,8 @@ def _iter_options():
             create_row(
                 create_button(
                     'Delete',
-                    custom_id = f'remind_me.listing.entry_delete.{user_id:x}.{1:x}.{entry_id_01:x}'
+                    custom_id = f'remind_me.listing.entry_delete.{user_id:x}.{1:x}.{entry_id_01:x}',
+                    style = ButtonStyle.red,
                 ),
             ),
             create_separator(),
@@ -135,7 +136,8 @@ def _iter_options():
             create_row(
                 create_button(
                     'Delete',
-                    custom_id = f'remind_me.listing.entry_delete.{user_id:x}.{1:x}.{entry_id_02:x}'
+                    custom_id = f'remind_me.listing.entry_delete.{user_id:x}.{1:x}.{entry_id_02:x}',
+                    style = ButtonStyle.red,
                 ),
             ),
             create_separator(),
@@ -146,7 +148,8 @@ def _iter_options():
             create_row(
                 create_button(
                     'Delete',
-                    custom_id = f'remind_me.listing.entry_delete.{user_id:x}.{1:x}.{entry_id_03:x}'
+                    custom_id = f'remind_me.listing.entry_delete.{user_id:x}.{1:x}.{entry_id_03:x}',
+                    style = ButtonStyle.red,
                 ),
             ),
             create_separator(),
@@ -157,7 +160,8 @@ def _iter_options():
             create_row(
                 create_button(
                     'Delete',
-                    custom_id = f'remind_me.listing.entry_delete.{user_id:x}.{1:x}.{entry_id_04:x}'
+                    custom_id = f'remind_me.listing.entry_delete.{user_id:x}.{1:x}.{entry_id_04:x}',
+                    style = ButtonStyle.red,
                 ),
             ),
             create_separator(),
@@ -165,7 +169,8 @@ def _iter_options():
             create_row(
                 create_button(
                     'Delete',
-                    custom_id = f'remind_me.listing.entry_delete.{user_id:x}.{1:x}.{entry_id_05:x}'
+                    custom_id = f'remind_me.listing.entry_delete.{user_id:x}.{1:x}.{entry_id_05:x}',
+                    style = ButtonStyle.red,
                 ),
             ),
             create_separator(),
@@ -190,8 +195,7 @@ def _iter_options():
             ),
         ],
     )
-    
-    
+
 
 @vampytest._(vampytest.call_from(_iter_options()).returning_last())
 def test__build_remind_me_listing_components(user, guild_id, remind_me_listing, now, page_index, action):

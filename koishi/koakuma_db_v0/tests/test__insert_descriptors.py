@@ -1,8 +1,6 @@
-from collections import _tuplegetter as TupleGetter
-
 import vampytest
 
-from ..data_base_field import DataBaseField
+from ..data_base_field import data_base_field_create
 from ..data_types import UINT64
 from ..structure import insert_descriptors
 
@@ -15,9 +13,9 @@ def test__insert_descriptors():
     
     insert_descriptors(
         (
-            DataBaseField('nyan', UINT64),
-            DataBaseField('rawr', UINT64),
-            DataBaseField('pyon', UINT64),
+            data_base_field_create('nyan', UINT64),
+            data_base_field_create('rawr', UINT64),
+            data_base_field_create('pyon', UINT64),
         ),
         type_attributes,
         1,

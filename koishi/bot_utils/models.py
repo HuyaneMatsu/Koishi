@@ -241,23 +241,16 @@ if (DB_ENGINE is not None):
     AUTOMATION_CONFIGURATION_TABLE = automation_configuration_model.__table__
     
     
-    class character_preference_model(BASE):
-        __tablename__ = 'CHARACTER_PREFERENCE'
-        id = Column(Int64, nullable = False, primary_key = True)
-        user_id = Column(Int64, nullable = False)
-        system_name = Column(String, nullable = True)
-    
-    CHARACTER_PREFERENCE_TABLE = character_preference_model.__table__
-    
-    
     class user_settings_model(BASE):
         __tablename__ = 'USER_SETTINGS'
         id = Column(Int64, nullable = False, primary_key = True)
         user_id = Column(Int64, nullable = False)
         feature_flags = Column(Int64, default = 0, nullable = False)
+        notification_acknowledgement_flags = Column(Int64, default = 0, nullable = False)
         notification_flags = Column(Int64, default = 0, nullable = False)
         preferred_client_id = Column(Int64, default = 0, nullable = False)
         preferred_image_source = Column(Int16, default = 0, nullable = False)
+        preferred_touhou_character_id_listing_data = Column(Binary(), default = None, nullable = True)
     
     
     USER_SETTINGS_TABLE = user_settings_model.__table__

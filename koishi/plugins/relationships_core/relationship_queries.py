@@ -524,7 +524,7 @@ async def save_relationship(relationship):
 
 async def query_save_relationship_loop(relationship):
     """
-    Runs the entry proxy saver.
+    Saves in a loop until finished.
     
     This method is a coroutine.
     

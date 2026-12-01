@@ -3,7 +3,7 @@ from io import BytesIO
 import vampytest
 from scarletio import get_event_loop
 
-from ..data_base_connected import _mark_as_space, DataBaseConnected
+from ..data_base_connected import _mark_as_space, data_base_connected_create
 
 from .helpers import TestEntry
 
@@ -14,7 +14,7 @@ async def test__mark_as_space():
     
     This function is a coroutine.
     """
-    file_path = '/tmp/test.kd'
+    file_path = '/tmp/test.kdb'
     entry_type = TestEntry
     event_loop = get_event_loop()
     sync_io = BytesIO()
@@ -26,7 +26,7 @@ async def test__mark_as_space():
     entries = {}
     spaces = {}
     
-    data_base_connected = DataBaseConnected(
+    data_base_connected = data_base_connected_create(
         file_path,
         entry_type,
         event_loop,
@@ -63,7 +63,7 @@ async def test__mark_as_space__end_of_file():
     
     Case: end of file.
     """
-    file_path = '/tmp/test.kd'
+    file_path = '/tmp/test.kdb'
     entry_type = TestEntry
     event_loop = get_event_loop()
     sync_io = BytesIO()
@@ -75,7 +75,7 @@ async def test__mark_as_space__end_of_file():
     entries = {}
     spaces = {}
     
-    data_base_connected = DataBaseConnected(
+    data_base_connected = data_base_connected_create(
         file_path,
         entry_type,
         event_loop,

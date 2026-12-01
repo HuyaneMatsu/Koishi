@@ -2,9 +2,6 @@ __all__ = ()
 
 from datetime import datetime as DateTime, timedelta as TimeDelta, timezone as TimeZone
 
-from hata import Embed, create_button
-
-from ...bot_utils.constants import COLOR__GAMBLING, EMOJI__HEART_CURRENCY
 from ...bot_utils.daily import calculate_daily_new, calculate_vote_for
 from ...bot_utils.user_getter import get_user
 from ...bot_utils.utils import send_embed_to
@@ -14,10 +11,13 @@ from ..user_balance import (
     user_balance_get, user_balance_save, user_balance_modify_balance_by, user_balance_set_streak,
     user_balance_set_daily_can_claim_at, user_balance_set_top_gg_voted_at, user_balance_increment_count_top_gg_vote
 )
-from ..user_settings import (
-    USER_SETTINGS_CUSTOM_ID_NOTIFICATION_VOTE_DISABLE, USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_VOTE,
-    get_one_user_settings, get_preferred_client_for_user
+from ..user_settings_core import (
+    USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_VOTE, preferred_client_get_for_user, user_settings_get,
+    user_settings_modify_notification_acknowledgement_flags, user_settings_save
 )
+
+from .component_building import build_notification_components
+
 
 DELTA_BETWEEN_VOTES_MIN = TimeDelta(minutes = 1)
 
@@ -54,22 +54,23 @@ async def handle_top_gg_vote(external_event):
     await user_balance_save(user_balance)
     
 
-    target_user_settings = await get_one_user_settings(external_event.user_id)
+    target_user_settings = await user_settings_get(external_event.user_id)
     if (target_user_settings.notification_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_VOTE) & 1:
-        await send_embed_to(
-            get_preferred_client_for_user(user, target_user_settings.preferred_client_id, MAIN_CLIENT),
-            user.id,
-            Embed(
-                f'You voted for me, Its so embarrassing. *blushes*',
-                (
-                    f'You received {received} {EMOJI__HEART_CURRENCY} and now you have '
-                    f'{balance_new} {EMOJI__HEART_CURRENCY}\n'
-                    f'You are on a {streak_new} day streak.'
-                ),
-                color = COLOR__GAMBLING,
-            ),
-            create_button(
-                'I don\'t want notifs, nya!!',
-                custom_id = USER_SETTINGS_CUSTOM_ID_NOTIFICATION_VOTE_DISABLE,
-            ),
+        add_disable_notifications_button = (
+            not ((target_user_settings.notification_acknowledgement_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_VOTE) & 1)
         )
+        await send_embed_to(
+            preferred_client_get_for_user(user, target_user_settings.preferred_client_id, MAIN_CLIENT),
+            user.id,
+            None,
+            build_notification_components(received, balance_new, streak_new, add_disable_notifications_button),
+        )
+        if add_disable_notifications_button:
+            user_settings_modify_notification_acknowledgement_flags(
+                target_user_settings,
+                (
+                    target_user_settings.notification_acknowledgement_flags |
+                    (1 << USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_VOTE)
+                )
+            )
+            await user_settings_save(target_user_settings)

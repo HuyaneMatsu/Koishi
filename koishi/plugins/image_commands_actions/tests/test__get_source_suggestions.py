@@ -1,10 +1,9 @@
 import vampytest
 from hata import ApplicationCommandOptionType, InteractionEvent, InteractionOption, InteractionType
 
-from ...touhou_core import CHEN, KAENBYOU_RIN, KOMEIJI_KOISHI, REIUJI_UTSUHO
-
 from ..action_filtering import (
-    PARAMETER_NAME_ACTION_TAG, PARAMETER_NAME_SOURCE, PARAMETER_NAME_TARGET, PARAMETER_WILD_CARD, get_source_character_suggestions
+    PARAMETER_NAME_ACTION_TAG, PARAMETER_NAME_SOURCE, PARAMETER_NAME_TARGET, PARAMETER_WILD_CARD,
+    get_source_character_suggestions
 )
 
 
@@ -22,7 +21,13 @@ def _iter_options():
             ],
         ),
         None,
-        [PARAMETER_WILD_CARD, 'Aki Minoriko', 'Aki Shizuha', 'Chen', 'Chiruno'],
+        [
+            PARAMETER_WILD_CARD,
+            'Aki Minoriko',
+            'Aki Shizuha',
+            'Chen',
+            'Chiruno',
+        ],
     )
     
     yield (
@@ -45,12 +50,18 @@ def _iter_options():
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_TARGET,
-                    value = KAENBYOU_RIN.name,
+                    value = 'Kaenbyou Rin',
                 ),
             ],
         ),
         None,
-        [PARAMETER_WILD_CARD, CHEN.name, KAENBYOU_RIN.name, KOMEIJI_KOISHI.name, REIUJI_UTSUHO.name],
+        [
+            PARAMETER_WILD_CARD,
+            'Chen',
+            'Kaenbyou Rin',
+            'Komeiji Koishi',
+            'Reiuji Utsuho',
+        ],
     )
     
     yield (
@@ -95,12 +106,15 @@ def _iter_options():
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_TARGET,
-                    value = KAENBYOU_RIN.name,
+                    value = 'Kaenbyou Rin',
                 ),
             ],
         ),
         'rei',
-        [REIUJI_UTSUHO.name.casefold(), 'rin'],
+        [
+            'reiuji utsuho',
+            'rin',
+        ],
     )
     
     # Allow duplication only if source == target
@@ -124,7 +138,7 @@ def _iter_options():
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_TARGET,
-                    value = KOMEIJI_KOISHI.name,
+                    value = 'Komeiji Koishi',
                 ),
             ],
         ),
@@ -157,6 +171,7 @@ def test__get_source_character_suggestions(event, input_value):
     if (output is not None):
         for element in output:
             vampytest.assert_instance(element, str)
+        
+        del output[5:]
     
-    del output[5:]
     return output

@@ -4,7 +4,7 @@ import vampytest
 from scarletio import skip_ready_cycle
 
 from ...reminder_notification_delivery_core import reminder_looper_create, reminder_looper_start, reminder_looper_stop
-from ...user_settings import user_settings_create_with_specification
+from ...user_settings_core import user_settings_create_with_specification
 from ...user_stats_core import user_stats_create, user_stats_set_recovering_until
 
 from .. import adventure_recover_over_reminder_option_hook

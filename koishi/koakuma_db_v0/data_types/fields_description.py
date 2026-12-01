@@ -3,7 +3,7 @@ __all__ = ('FIELDS_DESCRIPTION',)
 from ..constants import DATABASE_READING_ERROR_CODE_FIELD_EMPTY_NAME
 from ..data_base_reader import data_base_reader_read
 from ..data_base_reading_error import DataBaseReadingError
-from ..data_type import DataType
+from ..data_type import data_type_create
 from ..data_type_ids import DATA_TYPE_ID_FIELDS_DESCRIPTION
 from ..helpers import get_length_encoded_byte_count, produce_length_bytes, read_length
 
@@ -74,7 +74,7 @@ def get_length(fields_description):
     return cumulative_length
 
 
-FIELDS_DESCRIPTION = DataType(
+FIELDS_DESCRIPTION = data_type_create(
     DATA_TYPE_ID_FIELDS_DESCRIPTION,
     'fields description',
     str,

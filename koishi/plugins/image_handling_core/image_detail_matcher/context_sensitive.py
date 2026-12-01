@@ -12,9 +12,9 @@ class ImageDetailMatcherContextSensitive(ImageDetailMatcherBase):
     
     Attributes
     ----------
-    sources : `None | set<str>`
+    sources : `None | set<int>`
         Touhou character source system names to match.
-    targets : `None | set<str>`
+    targets : `None | set<int>`
         Touhou character target system names to match.
     """
     __slots__ = ('sources', 'targets')
@@ -25,71 +25,15 @@ class ImageDetailMatcherContextSensitive(ImageDetailMatcherBase):
         
         Parameters
         ----------
-        sources : `None | set<str>`
+        sources : `None | set<int>`
             Touhou character source system names to match.
-        targets : `None | set<str>`
+        targets : `None | set<int>`
             Touhou character target system names to match.
         """
         self = object.__new__(cls)
         self.sources = sources
         self.targets = targets
         return self
-    
-    
-    @copy_docs(ImageDetailMatcherBase._put_repr_parts_into)
-    def _put_repr_parts_into(self, repr_parts):
-        # sources
-        sources = self.sources
-        if (sources is not None):
-            repr_parts.append(' sources = ')
-            repr_parts.append(repr(sources))
-            
-            field_added = True
-        else:
-            field_added = False
-        
-        # targets
-        targets = self.targets
-        if (targets is not None):
-            if field_added:
-                repr_parts.append(',')
-            
-            repr_parts.append(' targets = ')
-            repr_parts.append(repr(targets))
-    
-    
-    @copy_docs(ImageDetailMatcherBase._put_repr_parts_into)
-    def __hash__(self):
-        hash_value = 0
-        
-        # sources
-        sources = self.sources
-        if (sources is not None):
-            hash_value ^= len(sources)
-            for source in sources:
-                hash_value ^= hash(source)
-        
-        # targets
-        targets = self.targets
-        if (targets is not None):
-            hash_value ^= len(targets) << 8
-            for target in targets:
-                hash_value ^= hash(target)
-        
-        return hash_value
-    
-    
-    @copy_docs(ImageDetailMatcherBase._is_equal_same_type)
-    def _is_equal_same_type(self, other):
-        # sources
-        if self.sources != other.sources:
-            return False
-        
-        # targets
-        if self.targets != other.targets:
-            return False
-        
-        return True
     
     
     @copy_docs(ImageDetailMatcherBase.get_match_rate_action)
@@ -100,26 +44,24 @@ class ImageDetailMatcherContextSensitive(ImageDetailMatcherBase):
         
         # source
         source = image_detail_action.source
-        if source is None:
+        if not source:
             match_rate += WEIGHT_NONE_MATCH
         else:
-            system_name = source.system_name
-            if (sources is not None) and (system_name in sources):
+            if (sources is not None) and (source in sources):
                 match_rate += WEIGHT_DIRECT_MATCH
         
-            if (targets is not None) and (system_name in targets):
+            if (targets is not None) and (source in targets):
                 match_rate += WEIGHT_OPPOSITE_MATCH
         
         # target
         target = image_detail_action.target
-        if target is None:
+        if not target:
             match_rate += WEIGHT_NONE_MATCH
         else:
-            system_name = target.system_name
-            if (targets is not None) and (system_name in targets):
+            if (targets is not None) and (target in targets):
                 match_rate += WEIGHT_DIRECT_MATCH
             
-            if (sources is not None) and (system_name in sources):
+            if (sources is not None) and (target in sources):
                 match_rate += WEIGHT_OPPOSITE_MATCH
         
         return match_rate

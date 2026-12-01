@@ -1,7 +1,8 @@
 import vampytest
 
+from ....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
+
 from ...image_handling_core import ImageDetailAction
-from ...touhou_core import KAENBYOU_RIN, REIUJI_UTSUHO, TouhouCharacter
 
 from ..action_filtering import (
     PARAMETER_NAME_ACTION_TAG, PARAMETER_NAME_NAME, PARAMETER_NAME_SOURCE, PARAMETER_NAME_TARGET, PARAMETER_WILD_CARD,
@@ -12,11 +13,14 @@ from ..asset_listings.constants import ACTION_TAG_HUG
 
 
 def _iter_options():
+    orin_id = get_touhou_character_by_system_name('kaenbyou_rin').id
+    okuu_id = get_touhou_character_by_system_name('reiuji_utsuho').id
+    
     yield (
         {},
         (
-            None,
-            None,
+            0,
+            0,
             None,
         ),
     )
@@ -28,24 +32,24 @@ def _iter_options():
             PARAMETER_NAME_NAME: PARAMETER_WILD_CARD,
         },
         (
-            None,
-            None,
+            0,
+            0,
             None,
         ),
     )
     
-    action = ImageDetailAction(ACTION_TAG_HUG, KAENBYOU_RIN, REIUJI_UTSUHO)
+    action = ImageDetailAction(ACTION_TAG_HUG, orin_id, okuu_id)
     
     yield (
         {
             PARAMETER_NAME_ACTION_TAG: 'hug',
-            PARAMETER_NAME_SOURCE: KAENBYOU_RIN.name,
-            PARAMETER_NAME_TARGET: REIUJI_UTSUHO.name,
+            PARAMETER_NAME_SOURCE: 'Kaenbyou Rin',
+            PARAMETER_NAME_TARGET: 'Reiuji Utsuho',
             PARAMETER_NAME_NAME: 'ok',
         },
         (
-            KAENBYOU_RIN,
-            REIUJI_UTSUHO,
+            orin_id,
+            okuu_id,
             [
                 image_detail for image_detail in TOUHOU_ACTION_ALL.iter_character_filterable()
                 if image_detail.name.startswith('okuu-orin-hug-') and (action in image_detail.iter_actions())
@@ -66,15 +70,15 @@ def test__get_image_details_from_parameters(parameters):
     
     Returns
     -------
-    output : `(None | TouhouCharacter, None | TouhouCharacter, None | list<ImageDetailBase>)`
+    output : `(int, int, None | list<ImageDetailBase>)`
     """
     output = get_image_details_from_parameters(parameters)
     vampytest.assert_instance(output, tuple)
     vampytest.assert_eq(len(output), 3)
     
     source, target, image_details = output
-    vampytest.assert_instance(source, TouhouCharacter, nullable = True)
-    vampytest.assert_instance(target, TouhouCharacter, nullable = True)
+    vampytest.assert_instance(source, int)
+    vampytest.assert_instance(target, int)
     vampytest.assert_instance(image_details, list)
     
     if image_details == TOUHOU_ACTION_ALL._images:

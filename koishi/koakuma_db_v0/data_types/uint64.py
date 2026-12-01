@@ -1,7 +1,7 @@
 __all__ = ('UINT64',)
 
 from ..data_base_reader import data_base_reader_read
-from ..data_type import DataType
+from ..data_type import data_type_create
 from ..data_type_ids import UINT64
 
 # Structure
@@ -21,7 +21,7 @@ def get_length(uint64):
     return 8
 
 
-UINT64 = DataType(
+UINT64 = data_type_create(
     UINT64,
     'unsigned integer 64',
     int,

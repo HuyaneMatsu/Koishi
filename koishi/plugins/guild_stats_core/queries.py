@@ -174,7 +174,7 @@ async def guild_stats_save(guild_stats):
 
 async def query_guild_stats_save_loop(guild_stats):
     """
-    Runs the entry proxy saver.
+    Saves in a loop until finished.
     
     This method is a coroutine.
     

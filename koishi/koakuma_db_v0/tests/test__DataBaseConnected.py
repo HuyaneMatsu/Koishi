@@ -3,19 +3,14 @@ from io import BytesIO
 import vampytest
 from scarletio import EventThread, get_event_loop
 
-from ..data_base_connected import DataBaseConnected
+from ..data_base_connected import DataBaseConnected, data_base_connected_create
 from ..structure import EntryStructure
 
 from .helpers import TestEntry
 
 
-async def test__DataBaseConnected__new():
-    """
-    Tests whether ``DataBaseConnected.__new__`` works as intended.
-    
-    This function is a coroutine.
-    """
-    file_path = '/tmp/test.kd'
+async def test__data_base_connected_create():
+    file_path = '/tmp/test.kdb'
     entry_type = TestEntry
     event_loop = get_event_loop()
     sync_io = BytesIO()
@@ -26,7 +21,7 @@ async def test__DataBaseConnected__new():
     entries = {}
     spaces = {}
     
-    data_base_connected = DataBaseConnected(
+    data_base_connected = data_base_connected_create(
         file_path,
         entry_type,
         event_loop,
@@ -68,12 +63,7 @@ async def test__DataBaseConnected__new():
 
 
 async def test__DataBaseConnected__repr():
-    """
-    Tests whether ``DataBaseConnected.__repr__`` works as intended.
-    
-    This function is a coroutine.
-    """
-    file_path = '/tmp/test.kd'
+    file_path = '/tmp/test.kdb'
     entry_type = TestEntry
     event_loop = get_event_loop()
     sync_io = BytesIO()
@@ -84,7 +74,7 @@ async def test__DataBaseConnected__repr():
     entries = {}
     spaces = {}
     
-    data_base_connected = DataBaseConnected(
+    data_base_connected = data_base_connected_create(
         file_path,
         entry_type,
         event_loop,

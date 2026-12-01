@@ -12,7 +12,8 @@ from ..relationships_core import (
     CUSTOM_ID_RELATIONSHIPS_REQUEST_DETAILS_BUILDER, RELATIONSHIP_TYPE_MAMA, RELATIONSHIP_TYPE_MISTRESS,
     RELATIONSHIP_TYPE_SISTER_BIG, RELATIONSHIP_TYPE_UNSET, RELATIONSHIP_TYPE_WAIFU, calculate_relationship_value
 )
-from ..user_settings import USER_SETTINGS_CUSTOM_ID_NOTIFICATION_PROPOSAL_DISABLE
+from ..user_settings_command import CUSTOM_ID_USER_SETTINGS_NOTIFICATION_FLAG_CHANGE_BUILDER
+from ..user_settings_core import USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_PROPOSAL
 
 from .constants import (
     ACTION_NAME_UNKNOWN, EMOJI_CLOSE, EMOJI_PAGE_DECREMENT, EMOJI_PAGE_INCREMENT, PAGE_SIZE_DEFAULT,
@@ -563,7 +564,7 @@ def build_relationship_request_rejected_components(
 
 
 def build_relationship_request_creation_notification_components(
-    source_user, relationship_request, target_user_id, guild_id
+    source_user, relationship_request, target_user_id, guild_id, add_disable_notifications_button
 ):
     """
     Builds relationship request creation notification components.
@@ -581,6 +582,8 @@ def build_relationship_request_creation_notification_components(
     
     guild_id : `int`
         The respective guild's identifier.
+    
+    add_disable_notifications_button : `int`
     
     Returns
     -------
@@ -602,28 +605,33 @@ def build_relationship_request_creation_notification_components(
     
     # Control
     
-    components.append(
-        create_row(
-            create_button(
-                'Accept',
-                custom_id = CUSTOM_ID_RELATIONSHIP_REQUEST_ACCEPT_BUILDER(
-                    target_user_id, False, 0, relationship_request.entry_id
-                ),
-                style = ButtonStyle.green,
+    control_components = [
+        create_button(
+            'Accept',
+            custom_id = CUSTOM_ID_RELATIONSHIP_REQUEST_ACCEPT_BUILDER(
+                target_user_id, False, 0, relationship_request.entry_id
             ),
-            create_button(
-                'Reject',
-                custom_id = CUSTOM_ID_RELATIONSHIP_REQUEST_REJECT_BUILDER(
-                    target_user_id, False, 0, relationship_request.entry_id
-                ),
-                style = ButtonStyle.red,
+            style = ButtonStyle.green,
+        ),
+        create_button(
+            'Reject',
+            custom_id = CUSTOM_ID_RELATIONSHIP_REQUEST_REJECT_BUILDER(
+                target_user_id, False, 0, relationship_request.entry_id
             ),
-            create_button(
-                'I don\'t want notifs, nya!!',
-                custom_id = USER_SETTINGS_CUSTOM_ID_NOTIFICATION_PROPOSAL_DISABLE,
+            style = ButtonStyle.red,
+        ),
+    ]
+    
+    if add_disable_notifications_button:
+        control_components.append(create_button(
+            'I don\'t want notifs, nya!!',
+            custom_id = CUSTOM_ID_USER_SETTINGS_NOTIFICATION_FLAG_CHANGE_BUILDER(
+                USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_PROPOSAL,
+                0,
             ),
-        )
-    )
+        ))
+    
+    components.append(create_row(*control_components))
     
     return components
 
@@ -692,7 +700,7 @@ def build_relationship_request_cancelled_components(
 
 
 def build_relationship_request_cancellation_notification_components(
-    source_user, relationship_request, guild_id
+    source_user, relationship_request, guild_id, add_disable_notifications_button
 ):
     """
     Builds relationship request cancellation notification components.
@@ -707,6 +715,8 @@ def build_relationship_request_cancellation_notification_components(
     
     guild_id : `int`
         The respective guild's identifier.
+    
+    add_disable_notifications_button : `int`
     
     Returns
     -------
@@ -728,14 +738,16 @@ def build_relationship_request_cancellation_notification_components(
     
     # Control
     
-    components.append(
-        create_row(
+    if add_disable_notifications_button:
+        components.append(create_row(
             create_button(
                 'I don\'t want notifs, nya!!',
-                custom_id = USER_SETTINGS_CUSTOM_ID_NOTIFICATION_PROPOSAL_DISABLE,
-            ),
+                custom_id = CUSTOM_ID_USER_SETTINGS_NOTIFICATION_FLAG_CHANGE_BUILDER(
+                    USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_PROPOSAL,
+                    0,
+                ),
+            ))
         )
-    )
     
     return components
 

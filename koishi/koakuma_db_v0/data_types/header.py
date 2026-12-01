@@ -1,7 +1,7 @@
 __all__ = ('HEADER',)
 
 from ..data_base_reader import data_base_reader_read
-from ..data_type import DataType
+from ..data_type import data_type_create
 from ..data_type_ids import DATA_TYPE_ID_HEADER
 
 # Structure
@@ -30,7 +30,7 @@ def get_length(header):
     return 16
 
 
-HEADER = DataType(
+HEADER = data_type_create(
     DATA_TYPE_ID_HEADER,
     'header',
     tuple,

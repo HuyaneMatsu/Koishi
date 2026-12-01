@@ -1,7 +1,8 @@
 import vampytest
-from hata import User
 
-from ...touhou_character_preference import CharacterPreference
+from ....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
+
+from ...user_settings_core import user_settings_create_with_specification
 
 from ..character_preference import process_character_preferences
 
@@ -10,16 +11,21 @@ def _iter_options():
     user_id_0 = 202309170070
     user_id_1 = 202309170071
     
-    user_0 = User.precreate(user_id_0)
+    koishi_id = get_touhou_character_by_system_name('komeiji_koishi').id
+    satori_id = get_touhou_character_by_system_name('komeiji_satori').id
+    
     
     yield (
         [
-            CharacterPreference(user_id_0, 'komeiji_koishi'),
+            user_settings_create_with_specification(
+                user_id_0,
+                preferred_touhou_character_id_listing = (koishi_id,),
+            ),
         ],
-        user_0,
+        user_id_0,
         (
             {
-                'komeiji_koishi',
+                koishi_id,
             },
             None,
         ),
@@ -27,14 +33,16 @@ def _iter_options():
 
     yield (
         [
-            CharacterPreference(user_id_0, 'komeiji_koishi'),
-            CharacterPreference(user_id_0, 'komeiji_satori'),
+            user_settings_create_with_specification(
+                user_id_0,
+                preferred_touhou_character_id_listing = (koishi_id, satori_id),
+            ),
         ],
-        user_0,
+        user_id_0,
         (
             {
-                'komeiji_koishi',
-                'komeiji_satori',
+                koishi_id,
+                satori_id,
             },
             None,
         ),
@@ -42,66 +50,76 @@ def _iter_options():
 
     yield (
         [
-            CharacterPreference(user_id_1, 'komeiji_koishi'),
+            
+            user_settings_create_with_specification(
+                user_id_1,
+                preferred_touhou_character_id_listing = (koishi_id,),
+            ),
         ],
-        user_0,
+        user_id_0,
         (
             None,
             {
-                'komeiji_koishi',
+                koishi_id,
             },
         ),
     )
     
     yield (
         [
-            CharacterPreference(user_id_1, 'komeiji_koishi'),
-            CharacterPreference(user_id_1, 'komeiji_satori'),
+            user_settings_create_with_specification(
+                user_id_1,
+                preferred_touhou_character_id_listing = (koishi_id, satori_id),
+            ),
         ],
-        user_0,
+        user_id_0,
         (
             None,
             {
-                'komeiji_koishi',
-                'komeiji_satori',
+                koishi_id,
+                satori_id,
             },
         ),
     )
 
     yield (
         [
-            CharacterPreference(user_id_0, 'komeiji_koishi'),
-            CharacterPreference(user_id_0, 'komeiji_satori'),
-            CharacterPreference(user_id_1, 'komeiji_koishi'),
-            CharacterPreference(user_id_1, 'komeiji_satori'),
+            user_settings_create_with_specification(
+                user_id_0,
+                preferred_touhou_character_id_listing = (koishi_id, satori_id),
+            ),
+            user_settings_create_with_specification(
+                user_id_1,
+                preferred_touhou_character_id_listing = (koishi_id, satori_id),
+            ),
         ],
-        user_0,
+        user_id_0,
         (
             {
-                'komeiji_koishi',
-                'komeiji_satori',
+                koishi_id,
+                satori_id,
             },
             {
-                'komeiji_koishi',
-                'komeiji_satori',
+                koishi_id,
+                satori_id,
             },
         ),
     )
 
 
 @vampytest._(vampytest.call_from(_iter_options()).returning_last())
-def test__process_character_preferences(character_preferences, source_user):
+def test__process_character_preferences(character_preferences, source_user_id):
     """
     Tests whether ``process_character_preferences`` works as intended.
     
     Parameters
     ----------
-    character_preferences : `list<CharacterPreference>`
-        Character preferences to process.
+    user_settings_listing : ``list<UserSettings>``
+    source_user_id : `int`
     
     Returns
     -------
-    source_character_system_names : `None | set<str>`
-    target_character_system_names : `None | set<str>`
+    source_character_ids : `None | set<int>`
+    target_character_ids : `None | set<int>`
     """
-    return process_character_preferences(character_preferences, source_user)
+    return process_character_preferences(character_preferences, source_user_id)

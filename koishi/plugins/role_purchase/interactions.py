@@ -12,8 +12,8 @@ from ..relationships_core import deepen_and_boost_relationship, get_relationship
 from ..user_balance import (
     user_balance_get, user_balance_accumulate_allocated_balance, user_balance_modify_balance_by
 )
-from ..user_settings import (
-    USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_GIFT, get_one_user_settings, get_preferred_client_for_user
+from ..user_settings_core import (
+    USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_GIFT, preferred_client_get_for_user, user_settings_get
 )
 
 from .constants import PURCHASABLE_ROLES
@@ -164,10 +164,10 @@ async def handle_buy_role_confirmation(
         )
         
         if (target_user is not None) and (not target_user.bot):
-            target_user_settings = await get_one_user_settings(target_user.id)
+            target_user_settings = await user_settings_get(target_user.id)
             if (target_user_settings.notification_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_GIFT) & 1:
                 await send_embed_to(
-                    get_preferred_client_for_user(target_user, target_user_settings.preferred_client_id, client),
+                    preferred_client_get_for_user(target_user, target_user_settings.preferred_client_id, client),
                     target_user,
                     None,
                     [

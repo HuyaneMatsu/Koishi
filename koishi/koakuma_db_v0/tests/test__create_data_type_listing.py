@@ -186,3 +186,15 @@ def test__create_data_type_listing__get_length__regular_length():
     output = data_type.get_length(listing)
     vampytest.assert_instance(output, int)
     vampytest.assert_eq(output, 16)
+
+
+def test__create_data_type_listing__get_length__extended_length():
+    data_type = create_data_type_listing(STRING)
+    
+    listing = (*(
+        'nyan' for _ in range(64)
+    ),)
+    
+    output = data_type.get_length(listing)
+    vampytest.assert_instance(output, int)
+    vampytest.assert_eq(output, 2 + 64 * 5)

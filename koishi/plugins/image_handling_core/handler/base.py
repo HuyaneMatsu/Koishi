@@ -2,7 +2,7 @@ __all__ = ('ImageHandlerBase', )
 
 from scarletio import RichAttributeErrorBaseType
 
-from ...user_settings import PREFERRED_IMAGE_SOURCE_NONE
+from ...user_settings_core import USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE
 
 
 class ImageHandlerBase(RichAttributeErrorBaseType):
@@ -123,7 +123,7 @@ class ImageHandlerBase(RichAttributeErrorBaseType):
         -------
         image_source : `int`
         """
-        return PREFERRED_IMAGE_SOURCE_NONE
+        return USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE
     
     
     def supports_weight_mapping(self):

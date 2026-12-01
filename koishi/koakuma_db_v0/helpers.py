@@ -23,14 +23,20 @@ def get_string_encoded_length(string):
     if (string is not None):
         for character in string:
             character_int = ord(character)
-            if character_int >= 0x10000 or character_int < 0:
+            if character_int < 0:
                 character_encoded_length = 4
             
-            elif character_int >= 0x100:
+            elif character_int < 0x100:
+                character_encoded_length = 1
+            
+            elif character_int < 0x800:
                 character_encoded_length = 2
+                
+            elif character_int < 0x10000:
+                character_encoded_length = 3
             
             else:
-                character_encoded_length = 1
+                character_encoded_length = 4
             
             string_encoded_length += character_encoded_length
     

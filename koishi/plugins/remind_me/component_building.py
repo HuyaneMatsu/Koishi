@@ -1,8 +1,8 @@
 __all__ = ()
 
 from hata import (
-    TIMESTAMP_STYLES, create_button, create_container, create_row, create_section, create_separator,
-    create_text_display, create_thumbnail_media, format_unix_time
+    ButtonStyle, InteractionForm, TIMESTAMP_STYLES, create_button, create_container, create_row, create_section,
+    create_separator, create_text_display, create_thumbnail_media, format_unix_time
 )
 
 from ..unit_core import (
@@ -11,7 +11,8 @@ from ..unit_core import (
 
 from .constants import (
     EMOJI_ALERT, EMOJI_CLOSE, EMOJI_PAGE_DECREMENT, EMOJI_PAGE_INCREMENT, REMIND_ME_LISTING_ACTION_ENTRY_DELETED,
-    REMIND_ME_LISTING_ACTION_NONE, REMIND_ME_LISTING_VIEW_PAGE_SIZE, REMIND_ME_THRESHOLD_UPPER
+    REMIND_ME_LISTING_ACTION_NONE, REMIND_ME_LISTING_ACTION_ENTRY_UNKNOWN, REMIND_ME_LISTING_VIEW_PAGE_SIZE,
+    REMIND_ME_THRESHOLD_UPPER
 )
 from .custom_ids import (
     CUSTOM_ID_REMIND_ME_CLOSE_BUILDER, CUSTOM_ID_REMIND_ME_LISTING_ENTRY_DELETE_BUILDER,
@@ -74,9 +75,8 @@ def produce_remind_me_listing_header(user, guild_id, remind_me_listing_length, p
     yield str(remind_me_listing_length)
     yield ' / '
     yield str(REMIND_ME_THRESHOLD_UPPER)
-    
-    
-    
+
+
 def build_remind_me_create_components(remind_me, now):
     """
     Builds remind me create components.
@@ -159,6 +159,8 @@ def build_remind_me_listing_components(user, guild_id, remind_me_listing, now, p
             break
         elif action == REMIND_ME_LISTING_ACTION_ENTRY_DELETED:
             note = 'Remind-me successfully deleted.'
+        elif action == REMIND_ME_LISTING_ACTION_ENTRY_UNKNOWN:
+            note = 'Cannot delete unknown remind-me.'
         else:
             break
         
@@ -187,6 +189,7 @@ def build_remind_me_listing_components(user, guild_id, remind_me_listing, now, p
                 custom_id = CUSTOM_ID_REMIND_ME_LISTING_ENTRY_DELETE_BUILDER(
                     remind_me.user_id, page_index, remind_me.entry_id
                 ),
+                style = ButtonStyle.red,
             )
         ))
         components.append(create_separator())
@@ -247,3 +250,35 @@ def build_notification_components(note):
         components.append(create_container(create_text_display(note)))
     
     return components
+
+
+def build_remind_me_deletion_confirmation_form(remind_me, now, page_index):
+    """
+    Builds a remind-me deletion configuration form.
+    
+    Parameters
+    ----------
+    remind_me : ``RemindMe``
+    now : `int`
+    page_index : `int`
+    
+    Yields
+    ------  
+    form : ``InteractionForm``
+    """
+    components = []
+    
+    components.append(create_text_display(
+        ''.join([*produce_remind_me_description(remind_me, now)])
+    ))
+    note = remind_me.note
+    if (note is not None):
+        components.append(create_text_display(note))
+    
+    return InteractionForm(
+        'Deleting remind-me',
+        components,
+        CUSTOM_ID_REMIND_ME_LISTING_ENTRY_DELETE_BUILDER(
+            remind_me.user_id, page_index, remind_me.entry_id
+        )
+    )

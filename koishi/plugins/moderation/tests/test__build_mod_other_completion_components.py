@@ -35,7 +35,7 @@ def _iter_options():
                     f'https://cdn.discordapp.com/avatars/{user_0.id}/00000000000000000000000000000002.png',
                 ),
             ),
-            create_text_display('Reason: \*none\*'),
+            create_text_display('Reason: \\*none\\*'),
             create_text_display('Notify user: no'),
             create_text_display('Delete messages duration: 0 second'),
         ],

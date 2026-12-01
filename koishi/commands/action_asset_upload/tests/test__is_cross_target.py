@@ -1,11 +1,14 @@
 import vampytest
 
-from ....plugins.touhou_core import CHEN, YAKUMO_RAN
+from ....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
 
 from ..rendering import is_cross_target
 
 
 def _iter_options():
+    chen_id = get_touhou_character_by_system_name('chen').id
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    
     yield (
         None,
         None,
@@ -14,21 +17,21 @@ def _iter_options():
     )
     
     yield (
-        {CHEN, YAKUMO_RAN},
+        {chen_id, ran_id},
         {'handhold', 'kiss'},
         None,
         False,
     )
     
     yield (
-        {CHEN, YAKUMO_RAN},
+        {chen_id, ran_id},
         {'handhold'},
         {'hey'},
         False,
     )
     
     yield (
-        {CHEN, YAKUMO_RAN},
+        {chen_id, ran_id},
         {'kiss'},
         None,
         False,
@@ -36,7 +39,7 @@ def _iter_options():
     
     for tag in ('handhold',):
         yield (
-            {CHEN, YAKUMO_RAN},
+            {chen_id, ran_id},
             {tag},
             None,
             True,

@@ -4,7 +4,7 @@ from hata import CLIENTS, KOKORO, Permission
 from threading import main_thread
 from signal import SIGKILL as SIGNAL_KILL, pthread_kill as  process_thread_kill
 
-from koishi.bots import COMMAND_CLIENT
+from ...bots import COMMAND_CLIENT
 
 
 @COMMAND_CLIENT.interactions(
@@ -28,7 +28,7 @@ async def command_execute(client, interaction_event):
         if not client.is_owner(interaction_event.user):
             error_message = 'Owner only.'
             break
-    
+        
         for client_ in CLIENTS.values():
             await client_.disconnect()
         

@@ -20,17 +20,17 @@ except ImportError:
 
 
 try:
-    from ..user_settings import (
-        OPTION_NOTIFICATION_ADVENTURE_RECOVERY_OVER, USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER,
-        get_one_user_settings
+    from ..user_settings_core import (
+        USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER,
+        user_settings_notification_flags_adventure_recovery_over_hook_set, user_settings_get
     )
 except ImportError:
     if not MARISA_MODE:
         raise
     
-    OPTION_NOTIFICATION_ADVENTURE_RECOVERY_OVER = None
+    user_settings_notification_flags_adventure_recovery_over_hook_set = None
     USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER = 0
-    get_one_user_settings = None
+    user_settings_get = None
 
 
 try:
@@ -62,7 +62,7 @@ async def set_closest_adventure_recovery_over_reminder(user_stats, date_time):
     date_time : `DateTime`
         Date time to set.
     """
-    user_settings = await get_one_user_settings(user_stats.user_id)
+    user_settings = await user_settings_get(user_stats.user_id)
     if (user_settings.notification_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER) & 1:
         reminder_looper_ensure_step_at_unix_time_seconds(
             ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER, ceil(date_time.timestamp())
@@ -70,7 +70,7 @@ async def set_closest_adventure_recovery_over_reminder(user_stats, date_time):
         user_stats_set_recovering_until_notification_at(user_stats, date_time)
 
 
-if (get_one_user_settings is None) or (ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER is None):
+if (user_settings_get is None) or (ADVENTURE_RECOVERY_OVER_REMINDER_LOOPER is None):
     @copy_docs(set_closest_adventure_recovery_over_reminder)
     async def set_closest_adventure_recovery_over_reminder(user_stats, date_time):
         return None
@@ -123,5 +123,5 @@ if (user_stats_get is None) or (user_stats_save is None) or (ADVENTURE_RECOVERY_
         return
 
 
-if (OPTION_NOTIFICATION_ADVENTURE_RECOVERY_OVER is not None):
-    OPTION_NOTIFICATION_ADVENTURE_RECOVERY_OVER.hook = adventure_recover_over_reminder_option_hook
+if (user_settings_notification_flags_adventure_recovery_over_hook_set is not None):
+    user_settings_notification_flags_adventure_recovery_over_hook_set(adventure_recover_over_reminder_option_hook)

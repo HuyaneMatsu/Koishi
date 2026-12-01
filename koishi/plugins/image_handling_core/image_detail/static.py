@@ -15,7 +15,7 @@ class ImageDetailStatic(ImageDetailBase):
         Cache slot for `.name`.
     actions : `None | tuple<ImageDetailAction>`
         Actions done on the image.
-    characters : `None`, `tuple<TouhouCharacter>`
+    characters : `None | tuple<int>`
         Touhou characters presented on the image.
     creators : `None | tuple<str>`
         Who created the image.

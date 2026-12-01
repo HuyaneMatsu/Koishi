@@ -3,12 +3,12 @@ from datetime import datetime as DateTime, timezone as TimeZone
 import vampytest
 
 from ..user_stats import (
-    USER_STATS_MODIFICATION_FLAG_CREDIBILITY, USER_STATS_MODIFICATION_FLAG_ITEM_ID_COSTUME,
-    USER_STATS_MODIFICATION_FLAG_ITEM_ID_HEAD, USER_STATS_MODIFICATION_FLAG_ITEM_ID_SPECIES,
-    USER_STATS_MODIFICATION_FLAG_ITEM_ID_WEAPON, USER_STATS_MODIFICATION_FLAG_RECOVERY_UNTIL,
-    USER_STATS_MODIFICATION_FLAG_RECOVERY_UNTIL_NOTIFICATION_AT, USER_STATS_MODIFICATION_FLAG_STAT_BEDROOM,
-    USER_STATS_MODIFICATION_FLAG_STAT_CHARM, USER_STATS_MODIFICATION_FLAG_STAT_CUTENESS,
-    USER_STATS_MODIFICATION_FLAG_STAT_HOUSEWIFE, USER_STATS_MODIFICATION_FLAG_STAT_LOYALTY, UserStats,
+    USER_STATS_MODIFICATION_MASK_CREDIBILITY, USER_STATS_MODIFICATION_MASK_ITEM_ID_COSTUME,
+    USER_STATS_MODIFICATION_MASK_ITEM_ID_HEAD, USER_STATS_MODIFICATION_MASK_ITEM_ID_SPECIES,
+    USER_STATS_MODIFICATION_MASK_ITEM_ID_WEAPON, USER_STATS_MODIFICATION_MASK_RECOVERY_UNTIL,
+    USER_STATS_MODIFICATION_MASK_RECOVERY_UNTIL_NOTIFICATION_AT, USER_STATS_MODIFICATION_MASK_STAT_BEDROOM,
+    USER_STATS_MODIFICATION_MASK_STAT_CHARM, USER_STATS_MODIFICATION_MASK_STAT_CUTENESS,
+    USER_STATS_MODIFICATION_MASK_STAT_HOUSEWIFE, USER_STATS_MODIFICATION_MASK_STAT_LOYALTY, UserStats,
     user_stats_calculate, user_stats_collect_modifications, user_stats_create, user_stats_create_from_entry,
     user_stats_modify_credibility_by, user_stats_modify_stat_bedroom_by, user_stats_modify_stat_charm_by,
     user_stats_modify_stat_cuteness_by, user_stats_modify_stat_housewife_by, user_stats_modify_stat_loyalty_by,
@@ -167,7 +167,7 @@ def test__user_stats_modify_stat_housewife_by():
     user_stats_modify_stat_housewife_by(user_stats, amount)
     
     vampytest.assert_eq(user_stats.stat_housewife, current + amount)
-    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_FLAG_STAT_HOUSEWIFE)
+    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_MASK_STAT_HOUSEWIFE)
 
 
 
@@ -183,7 +183,7 @@ def test__user_stats_modify_stat_cuteness_by():
     user_stats_modify_stat_cuteness_by(user_stats, amount)
     
     vampytest.assert_eq(user_stats.stat_cuteness, current + amount)
-    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_FLAG_STAT_CUTENESS)
+    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_MASK_STAT_CUTENESS)
 
 
 def test__user_stats_modify_stat_bedroom_by():
@@ -198,7 +198,7 @@ def test__user_stats_modify_stat_bedroom_by():
     user_stats_modify_stat_bedroom_by(user_stats, amount)
     
     vampytest.assert_eq(user_stats.stat_bedroom, current + amount)
-    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_FLAG_STAT_BEDROOM)
+    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_MASK_STAT_BEDROOM)
 
 
 def test__user_stats_modify_stat_charm_by():
@@ -213,7 +213,7 @@ def test__user_stats_modify_stat_charm_by():
     user_stats_modify_stat_charm_by(user_stats, amount)
     
     vampytest.assert_eq(user_stats.stat_charm, current + amount)
-    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_FLAG_STAT_CHARM)
+    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_MASK_STAT_CHARM)
 
 
 def test__user_stats_modify_stat_loyalty_by():
@@ -228,7 +228,7 @@ def test__user_stats_modify_stat_loyalty_by():
     user_stats_modify_stat_loyalty_by(user_stats, amount)
     
     vampytest.assert_eq(user_stats.stat_loyalty, current + amount)
-    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_FLAG_STAT_LOYALTY)
+    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_MASK_STAT_LOYALTY)
 
 
 def test__user_stats_set_recovering_until():
@@ -243,7 +243,7 @@ def test__user_stats_set_recovering_until():
     user_stats_set_recovering_until(user_stats, amount)
     
     vampytest.assert_eq(user_stats.recovering_until, amount)
-    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_FLAG_RECOVERY_UNTIL)
+    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_MASK_RECOVERY_UNTIL)
 
 
 def test__user_stats_set_set_recovering_until_notification_at():
@@ -258,7 +258,7 @@ def test__user_stats_set_set_recovering_until_notification_at():
     user_stats_set_recovering_until_notification_at(user_stats, amount)
     
     vampytest.assert_eq(user_stats.recovering_until_notification_at, amount)
-    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_FLAG_RECOVERY_UNTIL_NOTIFICATION_AT)
+    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_MASK_RECOVERY_UNTIL_NOTIFICATION_AT)
 
 
 def test__user_stats_modify_credibility_by():
@@ -273,7 +273,7 @@ def test__user_stats_modify_credibility_by():
     user_stats_modify_credibility_by(user_stats, amount)
     
     vampytest.assert_eq(user_stats.credibility, current + amount)
-    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_FLAG_CREDIBILITY)
+    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_MASK_CREDIBILITY)
 
 
 def test__user_stats_set_item_id_costume():
@@ -288,7 +288,7 @@ def test__user_stats_set_item_id_costume():
     user_stats_set_item_id_costume(user_stats, item_id)
     
     vampytest.assert_eq(user_stats.item_id_costume, item_id)
-    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_FLAG_ITEM_ID_COSTUME)
+    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_MASK_ITEM_ID_COSTUME)
 
 
 def test__user_stats_set_item_id_head():
@@ -303,7 +303,7 @@ def test__user_stats_set_item_id_head():
     user_stats_set_item_id_head(user_stats, item_id)
     
     vampytest.assert_eq(user_stats.item_id_head, item_id)
-    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_FLAG_ITEM_ID_HEAD)
+    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_MASK_ITEM_ID_HEAD)
 
 
 def test__user_stats_set_item_id_species():
@@ -318,7 +318,7 @@ def test__user_stats_set_item_id_species():
     user_stats_set_item_id_species(user_stats, item_id)
     
     vampytest.assert_eq(user_stats.item_id_species, item_id)
-    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_FLAG_ITEM_ID_SPECIES)
+    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_MASK_ITEM_ID_SPECIES)
 
 
 def test__user_stats_set_item_id_weapon():
@@ -333,7 +333,7 @@ def test__user_stats_set_item_id_weapon():
     user_stats_set_item_id_weapon(user_stats, item_id)
     
     vampytest.assert_eq(user_stats.item_id_weapon, item_id)
-    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_FLAG_ITEM_ID_WEAPON)
+    vampytest.assert_true(user_stats.modification_flags & USER_STATS_MODIFICATION_MASK_ITEM_ID_WEAPON)
 
 
 def test__user_stats_collect_modifications():

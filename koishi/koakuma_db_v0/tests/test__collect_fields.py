@@ -1,7 +1,7 @@
 import vampytest
 
-from ..data_base_field import DataBaseField
-from ..data_types import UINT64
+from ..data_base_field import data_base_field_create
+from ..data_types import ENTRY_ID, UINT64
 from ..structure import collect_fields
 
 
@@ -14,8 +14,8 @@ def test__collect_fields():
         (),
         {
             '__fields__': (
-                DataBaseField('nyan', UINT64),
-                DataBaseField('rawr', UINT64),
+                data_base_field_create('nyan', UINT64),
+                data_base_field_create('rawr', UINT64),
             ),
         },
     )
@@ -31,9 +31,9 @@ def test__collect_fields():
     vampytest.assert_eq(
         output,
         (
-            DataBaseField('nyan', UINT64),
-            DataBaseField('rawr', UINT64),
-            DataBaseField('pyon', UINT64),
+            data_base_field_create('nyan', UINT64),
+            data_base_field_create('pyon', UINT64),
+            data_base_field_create('rawr', UINT64),
         ),
     )
 
@@ -47,8 +47,8 @@ def test__collect_fields__multiple_bases():
         (),
         {
             '__fields__': (
-                DataBaseField('nyan', UINT64),
-                DataBaseField('rawr', UINT64),
+                data_base_field_create('nyan', UINT64),
+                data_base_field_create('rawr', UINT64),
             ),
         },
     )
@@ -61,3 +61,24 @@ def test__collect_fields__multiple_bases():
                 'pyon': UINT64,
             },
         )
+
+
+def test__collect_fields__order_mismatch_resolved():
+    vampytest.assert_eq(
+        collect_fields(
+            type,
+            (),
+            {
+                'id': UINT64,
+                'pyon': UINT64,
+            },
+        ),
+        collect_fields(
+            type,
+            (),
+            {
+                'pyon': UINT64,
+                'id': UINT64,
+            },
+        ),
+    )

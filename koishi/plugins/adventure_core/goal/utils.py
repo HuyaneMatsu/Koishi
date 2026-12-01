@@ -61,4 +61,4 @@ def produce_goal(goal):
     
     else:
         # No other cases
-        yield '\*none\*'
+        yield '\\*none\\*'

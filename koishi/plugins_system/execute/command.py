@@ -5,7 +5,7 @@ from hata import Permission, attachment_request_create_regular_create
 from .execution import LOCK, run
 from .helpers import STRIP_STATE_EMPTY, STRIP_STATE_UNCLOSED, strip_content
 
-from koishi.bots import COMMAND_CLIENT
+from ...bots import COMMAND_CLIENT
 
 
 @COMMAND_CLIENT.interactions(

@@ -3,9 +3,13 @@ __all__ = ('EntryStructure', 'Structure',)
 from collections import _tuplegetter as TupleGetter
 
 from .constants import FIELD_FLAG_LISTING
-from .data_base_field import DataBaseField
+from .data_base_field import data_base_field_create
 from .data_type import DataType
 from .data_types import ENTRY_ID
+
+
+def _data_base_field_sort_key(data_base_field):
+    return data_base_field.data_type.id, data_base_field.name
 
 
 def collect_fields(meta_type, base_types, type_attributes):
@@ -40,7 +44,9 @@ def collect_fields(meta_type, base_types, type_attributes):
     
     for attribute_name, attribute_value in type_attributes.items():
         if isinstance(attribute_value, DataType):
-            fields.append(DataBaseField(attribute_name, attribute_value))
+            fields.append(data_base_field_create(attribute_name, attribute_value))
+    
+    fields.sort(key = _data_base_field_sort_key)
     
     return tuple(fields)
 
@@ -140,7 +146,10 @@ def get_representation_structure(structure):
     
     for value, field in zip(structure, structure.__fields__):
         if field_added:
-            repr_parts.append(', ')
+            repr_parts.append(',')
+        else:
+            field_added = True
+        repr_parts.append(' ')
         repr_parts.append(field.name)
         repr_parts.append(' = ')
         repr_parts.append(repr(value))
@@ -163,15 +172,16 @@ def get_representation_entry_structure(entry_structure):
     representation : `str`
     """
     repr_parts = ['<', type(entry_structure).__name__]
-    field_added = False
     
     fields = entry_structure.__fields__
     for index in range(len(fields)):
-        value = entry_structure[index]
+        value = entry_structure[index + 2]
         field = fields[index]
         
-        if field_added:
-            repr_parts.append(', ')
+        if index:
+            repr_parts.append(',')
+        
+        repr_parts.append(' ')
         repr_parts.append(field.name)
         repr_parts.append(' = ')
         repr_parts.append(repr(value))

@@ -1,0 +1,5 @@
+__all__ = ()
+
+
+PREFERRED_NOTHING_NAME_FOR_AUTO_COMPLETE = '*none*'
+PREFERRED_NOTHING_NAME = '\\*none\\*'

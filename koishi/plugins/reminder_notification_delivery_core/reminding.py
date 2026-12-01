@@ -113,7 +113,7 @@ async def request_interval(location, interval_default, interval_getter):
     location : `str`
         Location name to use for exception handler.
     
-    interval_default : `float`
+    interval_default : `int`
         The amount of seconds between runs.
     
     interval_getter : `None | CoroutineFunctionType`
@@ -121,7 +121,7 @@ async def request_interval(location, interval_default, interval_getter):
     
     Returns
     -------
-    interval : `float`
+    interval : `int`
     """
     if interval_getter is None:
         interval = interval_default

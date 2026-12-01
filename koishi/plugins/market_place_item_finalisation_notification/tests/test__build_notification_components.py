@@ -27,6 +27,7 @@ def _iter_options():
         5,
         0,
         1000,
+        0,
         [
             create_text_display(
                 f'Hey mister, you purchased {5} {item_peach.emoji} '
@@ -37,10 +38,6 @@ def _iter_options():
                     'Claim',
                     custom_id = f'market_place.inbox.claim_one.{user_id_0:x}.{0:x}.{9:x}.{230:x}.{1:x}',
                     style = ButtonStyle.green,
-                ),
-                create_button(
-                    'I don\'t want notifs, nya!!',
-                    custom_id = 'user_settings.market_place_item_finalisation.disable',
                 ),
             ),
         ],
@@ -56,6 +53,7 @@ def _iter_options():
         5,
         0,
         1000,
+        1,
         [
             create_text_display(
                 f'Nee-sama, you purchased {5} {item_peach.emoji} '
@@ -69,7 +67,7 @@ def _iter_options():
                 ),
                 create_button(
                     'Go back to your basement!!',
-                    custom_id = 'user_settings.market_place_item_finalisation.disable',
+                    custom_id = 'user_settings.notification_flags.change.4.0',
                 ),
             ),
         ],
@@ -87,43 +85,8 @@ def test__build_notification_components(
     item_amount,
     seller_balance_amount,
     purchaser_balance_amount,
+    add_disable_notifications_button,
 ):
-    """
-    Tests whether ``build_notification_components`` works as intended.
-    
-    Parameters
-    ----------
-    preferred_client_id : `int`
-        The notifier client's identifier to select style for.
-    
-    user_id : `int`
-        The point of view user's identifier.
-    
-    entry_id : `int`
-        The entry's identifier.
-    
-    seller_user_id : `int`
-        The seller user's identifier.
-    
-    purchaser_user_id : `int`
-        The purchaser user's identifier.
-    
-    item_id : `int`
-        The item's identifier.
-    
-    item_amount : ``int`
-        The sold items' amount.
-    
-    seller_balance_amount : `int`
-        The minimal amount of balance the seller requested.
-    
-    purchaser_balance_amount : `int`
-        The amount of balance the purchaser bid with.
-    
-    Returns
-    -------
-    output : ``list<Component>``
-    """
     output = build_notification_components(
         preferred_client_id,
         user_id,
@@ -134,6 +97,7 @@ def test__build_notification_components(
         item_amount,
         seller_balance_amount,
         purchaser_balance_amount,
+        add_disable_notifications_button,
     )
     vampytest.assert_instance(output, list)
     for element in output:

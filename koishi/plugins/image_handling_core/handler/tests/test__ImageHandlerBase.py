@@ -1,6 +1,6 @@
 import vampytest
 
-from ....user_settings import PREFERRED_IMAGE_SOURCE_NONE
+from ....user_settings_core import USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE
 
 from ...image_detail import ImageDetailBase
 
@@ -108,7 +108,7 @@ def _iter_options__cg_get_image_weighted():
         {},
         None,
         {
-            PREFERRED_IMAGE_SOURCE_NONE : 1.0,
+            USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE : 1.0,
         },
         [],
     )
@@ -267,7 +267,7 @@ def _iter_options__get_image_source():
     yield (
         {},
         None,
-        PREFERRED_IMAGE_SOURCE_NONE,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE,
     )
 
 

@@ -439,7 +439,7 @@ async def user_balance_save(user_balance):
 
 async def query_user_balance_save_loop(user_balance):
     """
-    Runs the entry proxy saver.
+    Saves in a loop until finished.
     
     This method is a coroutine.
     

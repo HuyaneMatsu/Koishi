@@ -9,7 +9,7 @@ def test___open_and_write_initial_data_sync():
     """
     Tests whether ``_open_and_write_initial_data_sync`` works as intended.
     """
-    file_path = '/tmp/test.kd'
+    file_path = '/tmp/test.kdb'
     position = 20
     initial_data = b'nyan'
     open_called = False

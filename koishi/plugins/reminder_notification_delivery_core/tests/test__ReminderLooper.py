@@ -15,7 +15,7 @@ def assert_reminder_looper_fields_set(reminder_looper):
     vampytest.assert_instance(reminder_looper, ReminderLooper)
     vampytest.assert_instance(reminder_looper.entries_getter, FunctionType)
     vampytest.assert_instance(reminder_looper.handle, TimerHandle, nullable = True)
-    vampytest.assert_instance(reminder_looper.interval_default, float)
+    vampytest.assert_instance(reminder_looper.interval_default, int)
     vampytest.assert_instance(reminder_looper.interval_getter, FunctionType, nullable = True)
     vampytest.assert_instance(reminder_looper.location, str)
     vampytest.assert_instance(reminder_looper.notifier, FunctionType)
@@ -31,7 +31,7 @@ def test__reminder_looper_create():
     async def notifier(entry):
         return True
     
-    interval_default = 0.0001
+    interval_default = 0
     
     async def interval_getter(input_interval_default):
         return input_interval_default

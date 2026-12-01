@@ -24,20 +24,20 @@ __all__ = (
 )
 
 
-from ..adventure_core import set_adventure_action_notifier, set_adventure_return_notifier
+from ..adventure_core import adventure_action_notifier_set, adventure_return_notifier_set
 
 
 def setup(module):
     """
     Called when the plugin is loaded. Sets notifiers.
     """
-    set_adventure_action_notifier(adventure_action_notifier)
-    set_adventure_return_notifier(adventure_return_notifier)
+    adventure_action_notifier_set(adventure_action_notifier)
+    adventure_return_notifier_set(adventure_return_notifier)
 
 
 def teardown(module):
     """
     Called when the plugin is unloaded. Removes the notifiers.
     """
-    set_adventure_action_notifier(None)
-    set_adventure_return_notifier(None)
+    adventure_action_notifier_set(None)
+    adventure_return_notifier_set(None)

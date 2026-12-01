@@ -18,6 +18,7 @@ def generate_action_assets():
     """
     # import plugins
     try:
+        import_plugin(__package__[: __package__.find('.')] + '.plugins_system')
         import_plugin(__package__[: __package__.find('.')] + '.plugins')
     except BaseException as exception:
         write_exception_sync(exception, filter = frame_filter)

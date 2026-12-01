@@ -1,6 +1,6 @@
 __all__ = (
-    'adventure_cancel_after', 'adventure_cancel_now', 'scheduled_adventure_arrival', 'set_adventure_action_notifier',
-    'set_adventure_return_notifier'
+    'adventure_cancel_after', 'adventure_cancel_now', 'scheduled_adventure_arrival', 'adventure_action_notifier_set',
+    'adventure_return_notifier_set'
 )
 
 from random import Random
@@ -15,7 +15,7 @@ from ....bot_utils.getter_setter_pair import getter_setter_pair_create
 from ....bot_utils.time import unix_time_seconds_get
 
 from ...inventory_core import get_inventory, save_inventory
-from ...user_stats_core import user_stats_get, user_stats_save, user_stats_set_recovering_until
+from ...user_stats_core import user_stats_calculate, user_stats_get, user_stats_save, user_stats_set_recovering_until
 from ...seeding import step_seed, step_seed_initial
 
 from ..action import (
@@ -50,8 +50,8 @@ except ImportError:
 
 LOOP = get_event_loop()
 
-get_adventure_action_notifier, set_adventure_action_notifier = getter_setter_pair_create()
-get_adventure_return_notifier, set_adventure_return_notifier = getter_setter_pair_create()
+adventure_action_notifier_get, adventure_action_notifier_set = getter_setter_pair_create()
+adventure_return_notifier_get, adventure_return_notifier_set = getter_setter_pair_create()
 
 
 async def scheduled_adventure_arrival(adventure):
@@ -304,9 +304,9 @@ async def adventure_action_step(adventure):
         adventure,
     )
     
-    notifier = get_adventure_action_notifier()
+    notifier = adventure_action_notifier_get()
     if (notifier is not None):
-        await notifier(adventure, adventure_action)
+        await notifier(adventure, adventure_action, user_stats_calculate(user_stats).extra_inventory, inventory.weight)
 
 
 async def adventure_cancel_now(adventure):
@@ -461,7 +461,7 @@ async def adventure_return(adventure):
     
     
     # Notify
-    notifier = get_adventure_return_notifier()
+    notifier = adventure_return_notifier_get()
     if (notifier is not None):
         await notifier(adventure)
 

@@ -1,14 +1,17 @@
 import vampytest
 
-from ....plugins.touhou_core import CHEN, YAKUMO_RAN
+from ....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
 
 from ..rendering import producer_cross_target
 
 
 def _iter_options():
+    chen = get_touhou_character_by_system_name('chen')
+    ran = get_touhou_character_by_system_name('yakumo_ran')
+    
     yield (
-        CHEN,
-        YAKUMO_RAN,
+        chen,
+        ran,
         'handhold',
         'sister',
         'https://orindance.party/miau',
@@ -16,8 +19,8 @@ def _iter_options():
             'TOUHOU_ACTION_ALL.add(\n'
             '    \'https://orindance.party/miau\',\n'
             ').with_actions(\n'
-            '    (ACTION_TAG_HANDHOLD, CHEN, YAKUMO_RAN),\n'
-            '    (ACTION_TAG_HANDHOLD, YAKUMO_RAN, CHEN),\n'
+            '    (ACTION_TAG_HANDHOLD, chen_id, yakumo_ran_id),\n'
+            '    (ACTION_TAG_HANDHOLD, yakumo_ran_id, chen_id),\n'
             ').with_creator(\n'
             '    \'sister\',\n'
             ')\n'

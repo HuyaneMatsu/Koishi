@@ -23,6 +23,7 @@ def _iter_options():
         user_0,
         relationship_request_0,
         0,
+        1,
         [
             create_text_display(
                 f'Satori cancelled their marriage proposal towards you, '
@@ -32,7 +33,7 @@ def _iter_options():
             create_row(
                 create_button(
                     'I don\'t want notifs, nya!!',
-                    custom_id = 'user_settings.notification_proposal.disable',
+                    custom_id = 'user_settings.notification_flags.change.5.0',
                 ),
             ),
         ],
@@ -41,7 +42,7 @@ def _iter_options():
 
 @vampytest._(vampytest.call_from(_iter_options()).returning_last())
 def test__build_relationship_request_cancellation_notification_components(
-    source_user, relationship_request, guild_id
+    source_user, relationship_request, guild_id, add_disable_notifications_button
 ):
     """
     Tests whether ``build_relationship_request_cancellation_notification_components`` works as intended.
@@ -57,12 +58,14 @@ def test__build_relationship_request_cancellation_notification_components(
     guild_id : `int`
         The respective guild's identifier.
     
+    add_disable_notifications_button : `int`
+    
     Returns
     -------
     output : ``list<Component>``
     """
     output = build_relationship_request_cancellation_notification_components(
-        source_user, relationship_request, guild_id
+        source_user, relationship_request, guild_id, add_disable_notifications_button
     )
     vampytest.assert_instance(output, list)
     

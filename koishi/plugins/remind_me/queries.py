@@ -1,22 +1,23 @@
 __all__ = ('remind_me_delete', 'remind_me_insert', 'remind_me_listing_get')
 
-from itertools import count
-
-from scarletio import copy_docs, get_event_loop, Task, Future
+from scarletio import Future, Task, copy_docs, get_event_loop
 from sqlalchemy import and_
-from sqlalchemy.sql import asc, select
+from sqlalchemy.sql import asc, exists, literal, select
 
-from ...bot_utils.time import unix_time_seconds_get
 from ...bot_utils.models import DB_ENGINE, REMIND_ME_TABLE, remind_me_model, user_settings_model
+from ...bot_utils.time import unix_time_seconds_get
 
-
-from .constants import NOTIFICATION_AT_DEFAULT, RETRY_DELAY, REMIND_ME_LISTING_BY_USER_ID_CACHE, \
-    REMIND_ME_LISTING_QUERY_TASKS, REMIND_NE_LISTING_BY_USER_ID_SIZE
+from .constants import (
+    NOTIFICATION_AT_DEFAULT, REMIND_ME_LISTING_BY_USER_ID_CACHE, REMIND_ME_LISTING_QUERY_TASKS,
+    REMIND_NE_LISTING_BY_USER_ID_SIZE, RETRY_DELAY
+)
 from .remind_me import remind_me_create_from_entry
 
+
 if DB_ENGINE is None:
+    from itertools import count
+    from ..user_settings_core import USER_SETTINGS_CACHE
     REMIND_ME_CACHE = {}
-    from ..user_settings import USER_SETTINGS_CACHE
     COUNTER = iter(count(1))
 
 
@@ -60,14 +61,14 @@ if DB_ENGINE is None:
     @copy_docs(get_next_notification_scheduled_for)
     async def get_next_notification_scheduled_for():
         remind_before = unix_time_seconds_get()
-        best = None
+        best = NOTIFICATION_AT_DEFAULT
         
         for remind_me in REMIND_ME_CACHE.values():
             notification_scheduled_for = remind_me.notification_scheduled_for
             if not (notification_scheduled_for <= remind_before):
                 continue
             
-            if (best is None) or (notification_scheduled_for < best):
+            if (best == NOTIFICATION_AT_DEFAULT) or (notification_scheduled_for < best):
                 best = notification_scheduled_for
         
         return best
@@ -88,6 +89,7 @@ async def get_entries_to_notify_with_connector(connector):
     -------
     results : `list<sqlalchemy.engine.result.RowProxy<id: int, user_id: int, note: None | str, preferred_client_id: int>>`
     """
+    # I could not figure out how to do this normally...
     response = await connector.execute(
         select(
             [
@@ -98,13 +100,41 @@ async def get_entries_to_notify_with_connector(connector):
             ],
         ).where(
             and_(
-                remind_me_model.user_id == user_settings_model.user_id,
                 remind_me_model.notification_scheduled_for <= unix_time_seconds_get(),
+                remind_me_model.user_id == user_settings_model.user_id,
             ),
         ),
     )
     
-    return await response.fetchall()
+    results_0 = await response.fetchall()
+    
+    response = await connector.execute(
+        select(
+            [
+                remind_me_model.id,
+                remind_me_model.user_id,
+                remind_me_model.note,
+                literal(0).label('preferred_client_id'),
+            ],
+        ).where(
+            and_(
+                remind_me_model.notification_scheduled_for <= unix_time_seconds_get(),
+                ~exists().where(remind_me_model.user_id == user_settings_model.user_id)
+            ),
+        ),
+    )
+    
+    results_1 = await response.fetchall()
+    
+    if not results_0:
+        results = results_1
+    elif not results_1:
+        results = results_0
+    else:
+        results = [*results_0, *results_1]
+    
+    return results
+
 
 
 if DB_ENGINE is None:

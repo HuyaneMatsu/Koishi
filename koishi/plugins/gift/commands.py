@@ -2,24 +2,23 @@ __all__ = ()
 
 from math import floor, inf, isnan as is_nan
 
-from hata import ClientUserBase, create_button
-from hata.ext.slash import P, abort
+from hata import ClientUserBase
+from hata.ext.slash import P
 
 from ...bot_utils.utils import send_embed_to
 from ...bots import FEATURE_CLIENTS
 
-from ..gift_common import check_can_gift, identify_targeted_user
+from ..gift_common import can_gift, identify_targeted_user, produce_gift_requirements_unsatisfied_error_message
 from ..relationships_core import autocomplete_relationship_extended_user_name
 from ..user_balance import (
-    user_balance_get, user_balance_save, user_balance_accumulate_allocated_balance, user_balance_modify_balance_by
+    user_balance_accumulate_allocated_balance, user_balance_get, user_balance_modify_balance_by, user_balance_save
 )
-from ..user_settings import (
-    USER_SETTINGS_CUSTOM_ID_NOTIFICATION_GIFT_DISABLE, USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_GIFT,
-    get_one_user_settings, get_preferred_client_for_user
+from ..user_settings_core import (
+    USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_GIFT, preferred_client_get_for_user, user_settings_get,
+    user_settings_modify_notification_acknowledgement_flags, user_settings_save
 )
 
-from .checks import check_is_amount_valid, check_is_balance_sufficient, check_is_target_valid
-from .embed_builders import build_notification_embed, build_success_embed
+from .component_building import build_notification_components, build_success_components
 
 
 @FEATURE_CLIENTS.interactions(
@@ -94,60 +93,102 @@ async def gift(
         show_for_invoking_user_only = True,
     )
     
-    source_user = interaction_event.user
+    while True:
+        source_user = interaction_event.user
+        
+        target_user_and_relationship_to_deepen = await identify_targeted_user(
+            source_user, target_related_name, target_user, interaction_event.guild_id
+        )
+        if target_user_and_relationship_to_deepen is None:
+            error_message = 'Could not match anyone.'
+            break
+        
+        target_user, relationship_to_deepen = target_user_and_relationship_to_deepen
+        
+        if not can_gift(source_user, relationship_to_deepen):
+            error_message =''.join([*produce_gift_requirements_unsatisfied_error_message()])
+            break
+        
+        if target_user is None:
+            error_message = 'Please select a target user to gift to.'
+            break
+        
+        if source_user is target_user:
+            error_message = 'You cannot gift hearts to yourself, my little lonely potato.'
+            break
+        
+        if (not gift_all) and (amount <= 0):
+            error_message = 'Cannot gift non-positive amount of hearts. >:3'
+            break
+        
+        source_user_balance = await user_balance_get(source_user.id)
+        
+        source_balance =  source_user_balance.balance
+        source_allocated = user_balance_accumulate_allocated_balance(source_user_balance)
+        
+        if source_balance - source_allocated <= 0:
+            if source_balance > 0:
+                error_message = 'Like a flower...\nWhithering to the dust.'
+            else:
+                error_message = 'You do not have any hearts to gift.'
+            break
+        
+        target_user_balance = await user_balance_get(target_user.id)
+        target_balance = target_user_balance.balance
+        
+        source_available_balance = source_balance - source_allocated
+        if gift_all:
+            amount = source_available_balance
+        else:
+            amount = min(source_available_balance, amount)
+        
+        user_balance_modify_balance_by(source_user_balance, -amount)
+        await user_balance_save(source_user_balance)
+        
+        user_balance_modify_balance_by(target_user_balance, amount)
+        await user_balance_save(target_user_balance)
+        
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
+        await client.interaction_response_message_delete(interaction_event)
+        
+        await client.interaction_followup_message_create(
+            interaction_event,
+            components = build_success_components(
+                source_balance, target_balance, amount, target_user, interaction_event.guild_id, message
+            ),
+        )
+        
+        if (not target_user.bot):
+            target_user_settings = await user_settings_get(target_user.id)
+            if (target_user_settings.notification_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_GIFT) & 1:
+                add_disable_notifications_button = (
+                    not ((target_user_settings.notification_acknowledgement_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_GIFT) & 1)
+                )
+                await send_embed_to(
+                    preferred_client_get_for_user(target_user, target_user_settings.preferred_client_id, client),
+                    target_user.id,
+                    None,
+                    build_notification_components(
+                        target_balance,
+                        amount,
+                        source_user,
+                        interaction_event.guild_id,
+                        message,
+                        add_disable_notifications_button,
+                    ),
+                )
+                if add_disable_notifications_button:
+                    user_settings_modify_notification_acknowledgement_flags(
+                        target_user_settings,
+                        (
+                            target_user_settings.notification_acknowledgement_flags |
+                            (1 << USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_GIFT)
+                        )
+                    )
+                    await user_settings_save(target_user_settings)
+        return
     
-    target_user_and_relationship_to_deepen = await identify_targeted_user(
-        source_user, target_related_name, target_user, interaction_event.guild_id
-    )
-    if target_user_and_relationship_to_deepen is None:
-        return abort('Could not match anyone.')
-    
-    target_user, relationship_to_deepen = target_user_and_relationship_to_deepen
-    
-    check_can_gift(source_user, relationship_to_deepen)
-    check_is_target_valid(source_user, target_user)
-    if not gift_all:
-        check_is_amount_valid(amount)
-    
-    source_user_balance = await user_balance_get(source_user.id)
-    
-    source_balance =  source_user_balance.balance
-    source_allocated = user_balance_accumulate_allocated_balance(source_user_balance)
-    
-    check_is_balance_sufficient(source_balance, source_allocated)
-    
-    target_user_balance = await user_balance_get(target_user.id)
-    target_balance = target_user_balance.balance
-    
-    source_available_balance = source_balance - source_allocated
-    if gift_all:
-        amount = source_available_balance
-    else:
-        amount = min(source_available_balance, amount)
-    
-    user_balance_modify_balance_by(source_user_balance, -amount)
-    await user_balance_save(source_user_balance)
-    
-    user_balance_modify_balance_by(target_user_balance, amount)
-    await user_balance_save(target_user_balance)
-    
-    await client.interaction_response_message_edit(interaction_event, '-# _ _')
-    await client.interaction_response_message_delete(interaction_event)
-    
-    await client.interaction_followup_message_create(
+    await client.interaction_response_message_edit(
         interaction_event,
-        embed = build_success_embed(source_balance, target_balance, amount, target_user, interaction_event.guild_id, message),
+        content = error_message,
     )
-    
-    if (not target_user.bot):
-        target_user_settings = await get_one_user_settings(target_user.id)
-        if (target_user_settings.notification_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_GIFT) & 1:
-            await send_embed_to(
-                get_preferred_client_for_user(target_user, target_user_settings.preferred_client_id, client),
-                target_user.id,
-                build_notification_embed(target_balance, amount, source_user, interaction_event.guild_id, message),
-                create_button(
-                    'I don\'t want notifs, nya!!',
-                    custom_id = USER_SETTINGS_CUSTOM_ID_NOTIFICATION_GIFT_DISABLE,
-                ),
-            )

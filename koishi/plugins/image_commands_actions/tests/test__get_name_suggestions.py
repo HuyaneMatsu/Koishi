@@ -1,8 +1,6 @@
 import vampytest
 from hata import ApplicationCommandOptionType, InteractionEvent, InteractionOption, InteractionType
 
-from ...touhou_core import KAENBYOU_RIN, REIUJI_UTSUHO
-
 from ..action_filtering import (
     PARAMETER_NAME_ACTION_TAG, PARAMETER_NAME_NAME, PARAMETER_NAME_SOURCE, PARAMETER_NAME_TARGET, PARAMETER_WILD_CARD,
     get_name_suggestions
@@ -52,13 +50,13 @@ def _iter_options():
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_SOURCE,
-                    value = KAENBYOU_RIN.name,
+                    value = 'Kaenbyou Rin',
                 ),
                 InteractionOption(
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_TARGET,
-                    value = REIUJI_UTSUHO.name,
+                    value = 'Reiuji Utsuho',
                 ),
             ],
         ),
@@ -113,13 +111,13 @@ def _iter_options():
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_SOURCE,
-                    value = KAENBYOU_RIN.name,
+                    value = 'Kaenbyou Rin',
                 ),
                 InteractionOption(
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_TARGET,
-                    value = REIUJI_UTSUHO.name,
+                    value = 'Reiuji Utsuho',
                 ),
             ],
         ),
@@ -151,6 +149,7 @@ def test__get_name_suggestions(event, input_value):
     if (output is not None):
         for element in output:
             vampytest.assert_instance(element, str)
+        
+        del output[5:]
     
-    del output[5:]
     return output

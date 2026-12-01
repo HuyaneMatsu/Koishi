@@ -10,7 +10,8 @@ from ..market_place_core import MARKET_PLACE_INBOX_PAGE_SIZE_DEFAULT, CUSTOM_ID_
 
 from ..item_core import get_item
 from ..unit_core import produce_kilogram
-from ..user_settings import USER_SETTINGS_CUSTOM_ID_NOTIFICATION_MARKET_PLACE_ITEM_FINALISATION_DISABLE
+from ..user_settings_command import CUSTOM_ID_USER_SETTINGS_NOTIFICATION_FLAG_CHANGE_BUILDER
+from ..user_settings_core import USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_MARKET_PLACE_ITEM_FINALISATION
 
 
 def produce_notification_content(
@@ -116,6 +117,7 @@ def build_notification_components(
     item_amount,
     seller_balance_amount,
     purchaser_balance_amount,
+    add_disable_notifications_button,
 ):
     """
     Notification builder.
@@ -149,10 +151,16 @@ def build_notification_components(
     purchaser_balance_amount : `int`
         The amount of balance the purchaser bid with.
     
+    add_disable_notifications_button : `int`
+    
     Returns
     -------
     components : ``list<Component>``
     """
+    components = []
+    
+    # Content
+    
     if preferred_client_id == FLANDRE_ID:
         notification_content_prefix = 'Nee-sama'
         disable_notification_button_text = 'Go back to your basement!!'
@@ -160,28 +168,38 @@ def build_notification_components(
         notification_content_prefix = 'Hey mister'
         disable_notification_button_text = 'I don\'t want notifs, nya!!'
     
-    return [
-        create_text_display(''.join([*produce_notification_content(
-            user_id,
-            seller_user_id,
-            purchaser_user_id,
-            item_id,
-            item_amount,
-            seller_balance_amount,
-            purchaser_balance_amount,
-            notification_content_prefix,
-        )])),
-        create_row(
-            create_button(
-                'Claim',
-                custom_id = CUSTOM_ID_MARKET_PLACE_INBOX_CLAIM_ONE_BUILDER(
-                    user_id, 0, MARKET_PLACE_INBOX_PAGE_SIZE_DEFAULT, entry_id, True
-                ),
-                style = ButtonStyle.green,
+    components.append(create_text_display(''.join([*produce_notification_content(
+        user_id,
+        seller_user_id,
+        purchaser_user_id,
+        item_id,
+        item_amount,
+        seller_balance_amount,
+        purchaser_balance_amount,
+        notification_content_prefix,
+    )])))
+    
+    # Control
+    
+    control_components = [
+        create_button(
+            'Claim',
+            custom_id = CUSTOM_ID_MARKET_PLACE_INBOX_CLAIM_ONE_BUILDER(
+                user_id, 0, MARKET_PLACE_INBOX_PAGE_SIZE_DEFAULT, entry_id, True
             ),
-            create_button(
-                disable_notification_button_text,
-                custom_id = USER_SETTINGS_CUSTOM_ID_NOTIFICATION_MARKET_PLACE_ITEM_FINALISATION_DISABLE,
-            ),
+            style = ButtonStyle.green,
         ),
     ]
+    
+    if add_disable_notifications_button:
+        control_components.append(create_button(
+            disable_notification_button_text,
+            custom_id = CUSTOM_ID_USER_SETTINGS_NOTIFICATION_FLAG_CHANGE_BUILDER(
+                USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_MARKET_PLACE_ITEM_FINALISATION,
+                0,
+            ),
+        ))
+    
+    components.append(create_row(*control_components))
+    
+    return components

@@ -13,11 +13,11 @@ class ImageDetailMatcherCustom(ImageDetailMatcherBase):
     ----------
     action_tag : `None | str`
         Action tag to match.
-    source : `None | TouhouCharacter`
+    source : `int`
         Source user to match.
     name : `None | str`
         Name to match.
-    target : `None | TouhouCharacter`
+    target : `int`
         Target user to match.
     """
     __slots__ = ('action_tag', 'source', 'name', 'target')
@@ -30,9 +30,9 @@ class ImageDetailMatcherCustom(ImageDetailMatcherBase):
         ----------
         action_tag : `None | str`
             Action tag to match.
-        source : `None | TouhouCharacter`
+        source : `int`
             Source user to match.
-        target : `None | TouhouCharacter`
+        target : `int`
             Target user to match.
         name : `None | str`
             Name to match.
@@ -43,98 +43,6 @@ class ImageDetailMatcherCustom(ImageDetailMatcherBase):
         self.target = target
         self.name = name
         return self
-    
-    
-    @copy_docs(ImageDetailMatcherBase._put_repr_parts_into)
-    def _put_repr_parts_into(self, repr_parts):
-        # action_tag
-        action_tag = self.action_tag
-        if (action_tag is not None):
-            repr_parts.append(' action_tag = ')
-            repr_parts.append(repr(action_tag))
-            
-            field_added = True
-        else:
-            field_added = False
-        
-        # source
-        source = self.source
-        if (source is not None):
-            if field_added:
-                repr_parts.append(',')
-            else:
-                field_added = True
-            
-            repr_parts.append(' source = ')
-            repr_parts.append(repr(source))
-        
-        # target
-        target = self.target
-        if (target is not None):
-            if field_added:
-                repr_parts.append(',')
-            else:
-                field_added = True
-            
-            repr_parts.append(' target = ')
-            repr_parts.append(repr(target))
-        
-        # name
-        name = self.name
-        if (name is not None):
-            if field_added:
-                repr_parts.append(',')
-            
-            repr_parts.append(' name = ')
-            repr_parts.append(repr(name))
-    
-    
-    @copy_docs(ImageDetailMatcherBase._put_repr_parts_into)
-    def __hash__(self):
-        hash_value = 0
-        
-        # action_tag
-        action_tag = self.action_tag
-        if (action_tag is not None):
-            hash_value ^= hash(action_tag)
-        
-        # source
-        source = self.source
-        if (source is not None):
-            hash_value ^= hash(source)
-        
-        # name
-        name = self.name
-        if (name is not None):
-            hash_value ^= hash(name)
-        
-        # target
-        target = self.target
-        if (target is not None):
-            hash_value ^= hash(target)
-        
-        return hash_value
-    
-    
-    @copy_docs(ImageDetailMatcherBase._is_equal_same_type)
-    def _is_equal_same_type(self, other):
-        # action_tag
-        if self.action_tag != other.action_tag:
-            return False
-        
-        # source
-        if self.source != other.source:
-            return False
-        
-        # name
-        if self.name != other.name:
-            return False
-        
-        # target
-        if self.target != other.target:
-            return False
-        
-        return True
     
     
     @copy_docs(ImageDetailMatcherBase.get_match_rate)
@@ -159,12 +67,12 @@ class ImageDetailMatcherCustom(ImageDetailMatcherBase):
         
         # source
         source = self.source
-        if (source is not None) and (source is not image_detail_action.source):
+        if source and (source != image_detail_action.source):
             return 0
         
         # target
         target = self.target
-        if (target is not None) and (target is not image_detail_action.target):
+        if target and (target != image_detail_action.target):
             return 0
         
         return 1

@@ -1,7 +1,7 @@
 __all__ = ('ENTRY_ID',)
 
 from ..data_base_reader import data_base_reader_read
-from ..data_type import DataType
+from ..data_type import data_type_create
 from ..data_type_ids import DATA_TYPE_ID_ENTRY_ID
 
 # Structure
@@ -21,7 +21,7 @@ def get_length(entry_id):
     return 8
 
 
-ENTRY_ID = DataType(
+ENTRY_ID = data_type_create(
     DATA_TYPE_ID_ENTRY_ID,
     'entry id',
     int,

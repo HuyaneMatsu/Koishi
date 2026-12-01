@@ -2,7 +2,7 @@ from collections import _tuplegetter as TupleGetter
 
 import vampytest
 
-from ..data_base_field import DataBaseField
+from ..data_base_field import data_base_field_create
 from ..data_types import ENTRY_ID, STRING, UINT64
 from ..structure import EntryStructure
 
@@ -20,9 +20,9 @@ def test__EntryStructure():
     vampytest.assert_eq(
         TestType.__fields__,
         (
-            DataBaseField('id', ENTRY_ID),
-            DataBaseField('name', STRING),
-            DataBaseField('value', UINT64),
+            data_base_field_create('id', ENTRY_ID),
+            data_base_field_create('name', STRING),
+            data_base_field_create('value', UINT64),
         ),
     )
     vampytest.assert_instance(TestType.id, TupleGetter)

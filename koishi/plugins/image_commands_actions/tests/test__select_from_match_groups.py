@@ -1,22 +1,26 @@
 import vampytest
 
+from ....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
+
 from ...image_handling_core import WEIGHT_DIRECT_MATCH, ImageDetailStatic
-from ...touhou_core import KOMEIJI_KOISHI, KOMEIJI_SATORI
 
 from ..character_preference import select_from_match_groups
 
 
 def _iter_options():
+    koishi_id = get_touhou_character_by_system_name('komeiji_koishi').id
+    satori_id = get_touhou_character_by_system_name('komeiji_satori').id
+    
     image_detail_0 = ImageDetailStatic(
         'https://orindance.party/',
     ).with_action(
-        'kiss', KOMEIJI_KOISHI, KOMEIJI_SATORI,
+        'kiss', koishi_id, satori_id,
     )
     
     image_detail_1 = ImageDetailStatic(
         'https://orindance.party/'
     ).with_action(
-        'kiss', KOMEIJI_SATORI, KOMEIJI_KOISHI,
+        'kiss', satori_id, koishi_id,
     )
     
     yield (

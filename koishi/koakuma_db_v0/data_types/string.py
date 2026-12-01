@@ -1,7 +1,7 @@
 __all__ = ('STRING',)
 
 from ..data_base_reader import data_base_reader_read
-from ..data_type import DataType
+from ..data_type import data_type_create
 from ..data_type_ids import DATA_TYPE_ID_STRING
 from ..helpers import (
     get_length_encoded_byte_count, get_string_encoded_length, produce_length_bytes, read_length
@@ -42,7 +42,7 @@ def get_length(string):
     return get_length_encoded_byte_count(length) + length
 
 
-STRING = DataType(
+STRING = data_type_create(
     DATA_TYPE_ID_STRING,
     'string',
     str,

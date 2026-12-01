@@ -8,7 +8,7 @@ from ...bot_utils.constants import (
 )
 from ...bots import FEATURE_CLIENTS
 
-from ..user_settings import OPTION_PREFERRED_CLIENT_ID, get_one_user_settings, set_user_settings_option
+from ..user_settings_core import user_settings_get, user_settings_modify_preferred_client_id, user_settings_save
 
 from .constants import (
     BOT_ACCESS_ROLES, CUSTOM_ID_CLAIM_ROLE_ANNOUNCEMENTS, CUSTOM_ID_CLAIM_ROLE_BOT_ACCESS, CUSTOM_ID_CLAIM_ROLE_POLLS,
@@ -200,8 +200,9 @@ async def claim_bot_access_role(client, event, *, selected_bot_ids):
         await client.user_role_add(user, selected_role)
         
         # update preference
-        user_settings = await get_one_user_settings(user.id)
-        await set_user_settings_option(user_settings, OPTION_PREFERRED_CLIENT_ID, selected_bot_id)
+        user_settings = await user_settings_get(user.id)
+        user_settings_modify_preferred_client_id(user_settings, selected_bot_id)
+        await user_settings_save(user_settings)
         
         response = f'You selected {selected_role.name} <3.'
     

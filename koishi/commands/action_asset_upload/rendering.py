@@ -52,18 +52,18 @@ def _produce_action_internal(action_tag, source_character, target_character):
     yield ', '
     
     if source_character is None:
-        character_variable_name = 'None'
+        yield '0'
     else:
-        character_variable_name = source_character.system_name.upper()
-    yield character_variable_name
+        yield source_character.system_name
+        yield '_id'
     
     yield ', '
     
     if target_character is None:
-        character_variable_name = 'None'
+        yield '0'
     else:
-        character_variable_name = target_character.system_name.upper()
-    yield character_variable_name
+        yield target_character.system_name
+        yield '_id'
 
 
 def _produce_single_action(action_tag, source_character, target_character):
@@ -167,8 +167,8 @@ def _produce_characters(characters):
         
         for character_name in sorted(character.system_name for character in characters):
             yield '    '
-            yield character_name.upper()
-            yield ',\n'
+            yield character_name
+            yield '_id,\n'
         
         yield ')'
 

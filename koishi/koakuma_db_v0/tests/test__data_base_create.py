@@ -3,23 +3,22 @@ from io import BytesIO
 import vampytest
 from scarletio import get_event_loop
 
-from ..data_base_connected import DataBaseConnected, data_base_create
+from ..data_base_connected import DataBaseConnected, data_base_create, data_base_create_or_connect
 from ..data_types import FIELDS_DESCRIPTION, HEADER
 from ..structure import get_fields_description
 
 from .helpers import TestEntry
 
 
-async def test__data_base_create():
-    """
-    Tests whether ``data_base_create`` works as intended.
-    
-    This function is a coroutine.
-    """
-    file_path = '/tmp/test.kd'
+@vampytest.call_from((
+    data_base_create,
+    data_base_create_or_connect,
+))
+async def test__data_base_create(function):
+    file_path = '/tmp/test.kdb'
     sync_io = BytesIO()
     
-    file_path = '/tmp/test.kd'
+    file_path = '/tmp/test.kdb'
     entry_type = TestEntry
     event_loop = get_event_loop()
     sync_io = BytesIO()
@@ -31,6 +30,16 @@ async def test__data_base_create():
     header = (0, 0)
     fields_description = get_fields_description(entry_type.__fields__)
     end_position = start_position + HEADER.get_length(header) + FIELDS_DESCRIPTION.get_length(fields_description)
+    
+    def exists_patched(input_file_path):
+        nonlocal file_path
+        vampytest.assert_eq(input_file_path, file_path)
+        return False
+    
+    def is_file_patched(input_file_path):
+        nonlocal file_path
+        vampytest.assert_eq(input_file_path, file_path)
+        return False
     
     def open_and_write_initial_data_sync_patched(input_file_path, input_position, initial_data):
         nonlocal file_path
@@ -44,8 +53,10 @@ async def test__data_base_create():
     
     
     mocked = vampytest.mock_globals(
-        data_base_create,
+        function,
         _open_and_write_initial_data_sync = open_and_write_initial_data_sync_patched,
+        exists = exists_patched,
+        is_file = is_file_patched,
     )
     
     output = await mocked(file_path, entry_type, start_position)

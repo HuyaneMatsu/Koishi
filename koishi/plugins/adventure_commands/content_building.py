@@ -1,9 +1,6 @@
 __all__ = ()
 
-from dateutil.relativedelta import relativedelta as RelativeDelta
-from hata import (
-    DATETIME_FORMAT_CODE, TIMESTAMP_STYLES, elapsed_time, format_datetime, format_unix_time, unix_time_to_datetime
-)
+from hata import TIMESTAMP_STYLES, format_unix_time
 
 from ...bot_utils.time import unix_time_seconds_get
 
@@ -18,8 +15,9 @@ from ..adventure_core import (
     recovery_duration_seconds_get
 )
 from ..item_core import get_item
-from ..unit_core import produce_duration_sophisticated, produce_kilogram, produce_kilogram_ratio
-
+from ..unit_core import (
+    produce_duration_sophisticated, produce_kilogram, produce_kilogram_ratio, produce_unix_time_seconds_as_date_time
+)
 from .constants import (
     ADVENTURE_CANCELLATION_MODE_AFTER, ADVENTURE_CANCELLATION_MODE_NOW, ADVENTURE_LOOT_LISTING_MODE_DEFAULT,
     ADVENTURE_LOOT_LISTING_MODE_THIS_STEP, ADVENTURE_LOOT_LISTING_MODE_TOTAL
@@ -235,7 +233,7 @@ def produce_adventure_return_notification_description(adventure):
     until_seconds = adventure.updated_at + duration_seconds
     
     yield 'You are recovering for '
-    yield elapsed_time(RelativeDelta(seconds = duration_seconds))
+    yield from produce_duration_sophisticated(duration_seconds)
     yield ', until '
     yield format_unix_time(until_seconds, TIMESTAMP_STYLES.long_time)
     yield '.'
@@ -263,6 +261,35 @@ def produce_adventure_action_notification_header(adventure, adventure_action):
     yield from _produce_adventure_action_type_for_headers(adventure_action)
     yield ' at '
     yield from _produce_adventure_location_for_headers(adventure)
+
+
+def produce_adventure_action_notification_description(adventure, inventory_total, inventory_exhausted):
+    """
+    Produces adventure action notification description.
+    
+    Parameters
+    ----------
+    adventure : ``Adventure``
+    inventory_total : `int`
+    inventory_exhausted : `int`
+    
+    Yields
+    ------
+    part : `str`
+    """
+    yield 'Energy: '
+    energy_initial = adventure.energy_initial
+    yield str(energy_initial - adventure.energy_exhausted)
+    yield ' / '
+    yield str(energy_initial)
+    
+    yield '\nTime: '
+    yield from produce_duration_sophisticated(adventure.updated_at - adventure.created_at)
+    yield ' / '
+    yield from produce_duration_sophisticated(adventure.initial_duration_seconds)
+    
+    yield '\nUsed inventory: '
+    yield from produce_kilogram_ratio(inventory_exhausted, inventory_total)
 
 
 def produce_adventure_action_listing_view_header(adventure, page_index):
@@ -325,7 +352,7 @@ def produce_adventure_short_representation(adventure):
     ------
     part : `str`
     """
-    yield format(unix_time_to_datetime(adventure.created_at), DATETIME_FORMAT_CODE)
+    yield from produce_unix_time_seconds_as_date_time(adventure.created_at)
     yield ' UTC '
     yield from _produce_adventure_location_for_headers(adventure)
 
@@ -386,7 +413,7 @@ def produce_adventure_view_description(adventure, inventory_total, inventory_exh
     part : `str`
     """
     yield 'Departed at: '
-    yield format(unix_time_to_datetime(adventure.created_at), DATETIME_FORMAT_CODE)
+    yield from produce_unix_time_seconds_as_date_time(adventure.created_at)
     yield ' UTC\nUsed health: '
     yield str(adventure.health_exhausted)
     yield ' / '
@@ -398,23 +425,18 @@ def produce_adventure_view_description(adventure, inventory_total, inventory_exh
     
     if adventure.state == ADVENTURE_STATE_FINALISED:
         yield '\nTotal duration: '
-        yield elapsed_time(RelativeDelta(
-            unix_time_to_datetime(adventure.updated_at),
-            unix_time_to_datetime(adventure.created_at),
-        ))
+        yield from produce_duration_sophisticated(adventure.updated_at - adventure.created_at)
         yield '\nRecovery time: '
-        yield elapsed_time(RelativeDelta(seconds = recovery_duration_seconds_get(adventure)))
+        yield from produce_duration_sophisticated(recovery_duration_seconds_get(adventure))
     
     else:
         yield '\nUsed inventory: '
         yield from produce_kilogram_ratio(inventory_exhausted, inventory_total)
         yield '\nElapsed time: '
-        yield elapsed_time(RelativeDelta(
-            unix_time_to_datetime(unix_time_seconds_get()),
-            unix_time_to_datetime(adventure.created_at),
-        ))
+        yield from produce_duration_sophisticated(unix_time_seconds_get() - adventure.created_at)
         
         yield from _produce_adventure_in_progress_state_description(adventure.state)
+
 
 
 def produce_adventure_view_description_detailed_listing(adventure, inventory_total, inventory_exhausted):
@@ -439,7 +461,7 @@ def produce_adventure_view_description_detailed_listing(adventure, inventory_tot
     part : `str`
     """
     yield '- Departed at\n  - '
-    yield format(unix_time_to_datetime(adventure.created_at), DATETIME_FORMAT_CODE)
+    yield from produce_unix_time_seconds_as_date_time(adventure.created_at)
     yield ' UTC\n- Used health\n  - '
     yield str(adventure.health_exhausted)
     yield ' / '
@@ -451,21 +473,15 @@ def produce_adventure_view_description_detailed_listing(adventure, inventory_tot
     
     if adventure.state == ADVENTURE_STATE_FINALISED:
         yield '\n- Total duration\n  - '
-        yield elapsed_time(RelativeDelta(
-            unix_time_to_datetime(adventure.updated_at),
-            unix_time_to_datetime(adventure.created_at),
-        ))
+        yield from produce_duration_sophisticated(adventure.updated_at - adventure.created_at)
         yield '\n- Recovery time\n  - '
-        yield elapsed_time(RelativeDelta(seconds = recovery_duration_seconds_get(adventure)))
+        yield from produce_duration_sophisticated(recovery_duration_seconds_get(adventure))
     
     else:
         yield '\n- Used inventory\n  - '
         yield from produce_kilogram_ratio(inventory_exhausted, inventory_total)
         yield '\n- Elapsed time\n  - '
-        yield elapsed_time(RelativeDelta(
-            unix_time_to_datetime(unix_time_seconds_get()),
-            unix_time_to_datetime(adventure.created_at),
-        ))
+        yield from produce_duration_sophisticated(unix_time_seconds_get() - adventure.created_at)
     
     yield '\n- Adventure settings\n  - Duration\n    - '
     
@@ -694,10 +710,10 @@ def produce_error_message_adventure_depart_on_recovery(recovering_until, now):
     
     Parameters
     ----------
-    recovering_until : `DateTine`
+    recovering_until : `int`
         Until when the user is recovering.
     
-    now : `DateTime`
+    now : `int`
         The current time.
     
     Yields
@@ -705,9 +721,9 @@ def produce_error_message_adventure_depart_on_recovery(recovering_until, now):
     part : `str`
     """
     yield 'You are currently recovering for '
-    yield elapsed_time(RelativeDelta(recovering_until, now))
+    yield from produce_duration_sophisticated(recovering_until - now)
     yield ', until '
-    yield format_datetime(recovering_until, TIMESTAMP_STYLES.long_time)
+    yield format_unix_time(recovering_until, TIMESTAMP_STYLES.long_time)
     yield '.\nYou cannot go on an adventure in the meantime.'
 
 
@@ -947,10 +963,10 @@ def produce_butcher_recovering_until_footer(now, recovering_until):
     
     Parameters
     ----------
-    now : `DateTime`
-        The current date time.
+    now : `int`
+        The current unix time in seconds.
     
-    recovering_until : `DateTime`
+    recovering_until : `int`
         Until when the user is recovering for.
     
     Yields
@@ -958,7 +974,7 @@ def produce_butcher_recovering_until_footer(now, recovering_until):
     part : `str`
     """
     yield 'You are recovering for '
-    yield elapsed_time(RelativeDelta(recovering_until, now))
+    yield from produce_duration_sophisticated(recovering_until - now)
     yield ', until '
-    yield format_datetime(recovering_until, TIMESTAMP_STYLES.long_time)
+    yield format_unix_time(recovering_until, TIMESTAMP_STYLES.long_time)
     yield '.'

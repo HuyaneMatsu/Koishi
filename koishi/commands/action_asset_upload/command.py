@@ -51,6 +51,7 @@ def upload_action_assets(
     """
     # import plugins
     try:
+        import_plugin(__package__[: __package__.find('.')] + '.plugins_system')
         import_plugin(__package__[: __package__.find('.')] + '.plugins')
     except BaseException as exception:
         write_exception_sync(exception, filter = frame_filter)
@@ -58,7 +59,7 @@ def upload_action_assets(
     
     from ...bots.koishi import Koishi
     from ...plugins.image_commands_actions import TOUHOU_ACTION_ALL
-    from ...plugins.touhou_core import get_touhou_character_like
+    from ...plugins_system.touhou_core_v2 import get_touhou_character_like
     channel_id = 568837922288173058
     
     asset_entries = filter_new_asset_entries(

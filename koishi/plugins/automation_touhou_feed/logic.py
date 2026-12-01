@@ -10,9 +10,10 @@ from ...bot_utils.multi_client_utils import (
     get_first_client_in_guild_from, get_first_client_with_message_create_permissions_from
 )
 from ...bots import FEATURE_CLIENTS
+from ...plugins_system.touhou_core_v2 import get_touhou_character_like, parse_touhou_characters_from_tags, produce_touhou_character_name
 
 from ..automation_core import get_touhou_feed_enabled
-from ..touhou_core import TouhouHandlerKey, get_touhou_character_like, parse_touhou_characters_from_tags
+from ..touhou_core_imaging import TouhouHandlerKey
 
 from .constants import (
     DEFAULT_INTERVAL, FEEDERS, INTERVAL_RP, INTERVAL_UNIT_RP, MAX_INTERVAL, MIN_INTERVAL, PERMISSION_MASK_EMBED_LINKS,
@@ -244,7 +245,7 @@ def join_names_of_touhou_characters(characters, join_with):
         character = characters[index]
         index += 1
         
-        built.append(character.name)
+        built.extend(produce_touhou_character_name(character))
         
         if index == character_count:
             break
@@ -500,7 +501,7 @@ class Feeder:
                     cg_get_image.aclose().close()
                 
                 if (image_detail is not None):
-                    touhou_characters = parse_touhou_characters_from_tags(image_detail)
+                    touhou_characters = parse_touhou_characters_from_tags(image_detail.tags)
                     if len(touhou_characters) <= 12 or random() > 0.8:
                         break
                     

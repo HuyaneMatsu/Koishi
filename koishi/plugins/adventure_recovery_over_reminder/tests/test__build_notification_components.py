@@ -10,20 +10,30 @@ def _iter_options():
     yield (
         'default',
         0,
+        True,
         [
             create_text_display('Hey mister, you look all recovered!'),
             create_row(
                 create_button(
                     'I don\'t want notifs, nya!!',
-                    custom_id = 'user_settings.adventure_recovery_over.disable',
+                    custom_id = 'user_settings.notification_flags.change.0.0',
                 ),
             ),
         ],
     )
+    yield (
+        'no disable notification button',
+        0,
+        False,
+        [
+            create_text_display('Hey mister, you look all recovered!'),
+        ],
+    )
     
     yield (
-        'default',
+        'Orin',
         ORIN_ID,
+        True,
         [
             create_text_display(
                 'I am pleased to inform you, that you are all well rested and ready to head out on a corpse voyage.\n'
@@ -32,7 +42,7 @@ def _iter_options():
             create_row(
                 create_button(
                     'I do not deserve such notifications.',
-                    custom_id = 'user_settings.adventure_recovery_over.disable',
+                    custom_id = 'user_settings.notification_flags.change.0.0',
                 ),
             ),
         ],
@@ -40,20 +50,8 @@ def _iter_options():
 
 
 @vampytest._(vampytest.call_from(_iter_options()).named_first().returning_last())
-def test__build_notification_components(preferred_client_id):
-    """
-    Tests whether ``build_notification_components``.
-    
-    Parameters
-    ----------
-    preferred_client_id : `int`
-        The notifier client's identifier to select style for.
-    
-    Returns
-    -------
-    output : ``list<Component>``
-    """
-    output = build_notification_components(preferred_client_id)
+def test__build_notification_components(preferred_client_id, add_disable_notifications_button):
+    output = build_notification_components(preferred_client_id, add_disable_notifications_button)
     vampytest.assert_instance(output, list)
     for element in output:
         vampytest.assert_instance(element, Component)

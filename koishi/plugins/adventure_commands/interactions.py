@@ -174,7 +174,9 @@ async def depart(
         recovering_until = user_stats.recovering_until
         now = DateTime.now(TimeZone.utc)
         if (recovering_until is not None) and (recovering_until > now):
-            error_message = ''.join([*produce_error_message_adventure_depart_on_recovery(recovering_until, now)])
+            error_message = ''.join([*produce_error_message_adventure_depart_on_recovery(
+                int(recovering_until.timestamp()), now
+            )])
             break
         
         # Check whether the inventory weight is greater than the available.

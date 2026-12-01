@@ -1,7 +1,10 @@
 __all__ = ()
 
+from ...plugins_system.touhou_core_v2 import (
+    TOUHOU_CHARACTER_DATA_BASE, get_touhou_character_like, get_touhou_character_names_like_from,
+    produce_touhou_character_name
+)
 from ..image_handling_core import ImageDetailMatcherCustom
-from ..touhou_core import get_touhou_character_like, get_touhou_character_names_like_from
 
 from .actions import ACTIONS
 from .asset_listings import TOUHOU_ACTION_ALL
@@ -20,7 +23,7 @@ PARAMETER_NAME_NAME = 'image'
 ACTION_TAG_TO_ACTION = {}
 ACTION_NAME_TO_TAG = {}
 ACTION_TAG_TO_NAME = {}
-
+    
 for action in ACTIONS:
     action_tag = action.get_action_tag()
     if (action_tag is not None):
@@ -90,7 +93,7 @@ def get_selected_character(character_name):
     
     Returns
     -------
-    character : `None | TouhouCharacter`
+    character : ``None | TouhouCharacter``
     """
     if (character_name is None):
         return None
@@ -136,52 +139,66 @@ def get_image_details_from_parameters(parameters):
     
     Returns
     -------
-    source : `None | TouhouCharacter`
-    target : `None | TouhouCharacter`
-    image_details : `list<ImageDetailBase>`
+    source : ``None | TouhouCharacter``
+    target : ``None | TouhouCharacter``
+    image_details : ``list<ImageDetailBase>``
     """
     action_tag = get_selected_action_tag(parameters.get(PARAMETER_NAME_ACTION_TAG, None))
     source = get_selected_character(parameters.get(PARAMETER_NAME_SOURCE, None))
     target = get_selected_character(parameters.get(PARAMETER_NAME_TARGET, None))
     name = get_selected_name(parameters.get(PARAMETER_NAME_NAME, None))
     
-    matcher = ImageDetailMatcherCustom(action_tag, source, target, name)
+    source_id = 0 if source is None else source.id
+    target_id = 0 if target is None else target.id
+    
+    matcher = ImageDetailMatcherCustom(action_tag, source_id, target_id, name)
     image_details = [
         image_detail for image_detail in TOUHOU_ACTION_ALL.iter_character_filterable()
         if matcher.get_match_rate(image_detail)
     ]
-    return source, target, image_details
+    return source_id, target_id, image_details
 
 
-def get_character_suggestions(characters, allow_wild_card, input_value):
+def get_character_suggestions(touhou_character_ids, allow_wild_card, input_value):
     """
     Gets character suggestions for the given characters.
     
     Parameters
     ----------
-    characters : `set<TouhouCharacter>`
-        Characters to auto complete from.
+    touhou_character_ids : `set<int>`
+        Character identifiers to auto complete from.
     allow_wild_card : `bool`
         Whether wild card option is allowed.
-    input_value : `None`, `str`
+    input_value : `None | str`
         Characters to auto complete from.
     
     Returns
     -------
     suggestions : `list<str>`
     """
-    if not characters:
+    if not touhou_character_ids:
         if allow_wild_card:
             return [PARAMETER_WILD_CARD]
         
         return None
     
+    touhou_characters = []
+    for touhou_character_id in touhou_character_ids:
+        try:
+            touhou_character = TOUHOU_CHARACTER_DATA_BASE.entries[touhou_character_id]
+        except KeyError:
+            pass
+        else:
+            touhou_characters.append(touhou_character)
+    
     if input_value is None:
-        suggestions = sorted(character.name for character in characters)
+        suggestions = sorted(
+            ''.join([*produce_touhou_character_name(touhou_character)]) for touhou_character in touhou_characters
+        )
         suggestions.insert(0, PARAMETER_WILD_CARD)
         return suggestions
     
-    return get_touhou_character_names_like_from(input_value, characters)
+    return get_touhou_character_names_like_from(input_value, touhou_characters)
 
 
 def get_action_tag_suggestions(event, input_value):
@@ -214,7 +231,7 @@ def get_action_tag_suggestions(event, input_value):
             if action_tag_name.startswith(input_value)
         )
     
-    source, target, image_details = get_image_details_from_parameters(parameters)
+    source_id, target_id, image_details = get_image_details_from_parameters(parameters)
     
     action_tags = set()
     for image_detail in image_details:
@@ -256,24 +273,24 @@ def get_source_character_suggestions(event, input_value):
     -------
     suggestions : `None | list<str>`
     """
-    source, target, image_details = get_image_details_from_parameters(event.get_non_focused_values())
+    source_id, target_id, image_details = get_image_details_from_parameters(event.get_non_focused_values())
     
-    characters = set()
+    touhou_character_ids = set()
     allow_wild_card = False
     
     for image_detail in image_details:
         for action in image_detail.iter_actions():
             action_source = action.source
-            if (action_source is None):
+            if not action_source:
                 allow_wild_card = True
                 continue
             
-            if (target is not None) and (target is not action.target):
+            if target_id and (target_id != action.target):
                 continue
             
-            characters.add(action_source)
+            touhou_character_ids.add(action_source)
     
-    return get_character_suggestions(characters, allow_wild_card, input_value)
+    return get_character_suggestions(touhou_character_ids, allow_wild_card, input_value)
 
 
 def get_target_character_suggestions(event, input_value):
@@ -292,24 +309,24 @@ def get_target_character_suggestions(event, input_value):
     -------
     suggestions : `None | list<str>`
     """
-    source, target, image_details = get_image_details_from_parameters(event.get_non_focused_values())
+    source_id, target_id, image_details = get_image_details_from_parameters(event.get_non_focused_values())
     
-    characters = set()
+    touhou_character_ids = set()
     allow_wild_card = False
     
     for image_detail in image_details:
         for action in image_detail.iter_actions():
             action_target = action.target
-            if (action_target is None):
+            if not action_target:
                 allow_wild_card = True
                 continue
             
-            if (source is not None) and (source is not action.source):
+            if source_id and (source_id != action.source):
                 continue
             
-            characters.add(action_target)
+            touhou_character_ids.add(action_target)
     
-    return get_character_suggestions(characters, allow_wild_card, input_value)
+    return get_character_suggestions(touhou_character_ids, allow_wild_card, input_value)
 
 
 def get_name_suggestions(event, input_value):
@@ -320,14 +337,14 @@ def get_name_suggestions(event, input_value):
     ----------
     event : ``InteractionEvent``
         The received event.
-    input_value : `None`, `str`
+    input_value : `None | str`
         The value to autocomplete.
     
     Returns
     -------
     suggestions : `None | list<str>`
     """
-    source, target, image_details = get_image_details_from_parameters(event.get_non_focused_values())
+    source_id, target_id, image_details = get_image_details_from_parameters(event.get_non_focused_values())
     
     names = [image_detail.name for image_detail in image_details]
     
@@ -388,7 +405,9 @@ def get_action_and_image_detail(action_tag_name, source_character_name, target_c
     target = get_selected_character(target_character_name)
     name = get_selected_name(image_name)
     
-    matcher = ImageDetailMatcherCustom(action_tag, source, target, name)
+    matcher = ImageDetailMatcherCustom(
+        action_tag, (0 if source is None else source.id), (0 if target is None else target.id), name
+    )
     image_details = [
         image_detail for image_detail in TOUHOU_ACTION_ALL.iter_character_filterable()
         if matcher.get_match_rate(image_detail)

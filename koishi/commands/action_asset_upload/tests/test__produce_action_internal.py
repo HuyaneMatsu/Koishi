@@ -1,44 +1,48 @@
 import vampytest
 
-from ....plugins.touhou_core import CHEN, YAKUMO_RAN, YAKUMO_YUKARI
+from ....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
 
 from ..rendering import _produce_action_internal
 
 
 def _iter_options():
+    chen = get_touhou_character_by_system_name('chen')
+    ran = get_touhou_character_by_system_name('yakumo_ran')
+    yukari = get_touhou_character_by_system_name('yakumo_yukari')
+    
     yield (
         'kiss',
         None,
         None,
         (
-            'ACTION_TAG_KISS, None, None'
+            'ACTION_TAG_KISS, 0, 0'
         ),
     )
     
     yield (
         'kiss',
-        CHEN,
+        chen,
         None,
         (
-            'ACTION_TAG_KISS, CHEN, None'
+            'ACTION_TAG_KISS, chen_id, 0'
         ),
     )
     
     yield (
         'kiss',
         None,
-        CHEN,
+        chen,
         (
-            'ACTION_TAG_KISS, None, CHEN'
+            'ACTION_TAG_KISS, 0, chen_id'
         ),
     )
     
     yield (
         'kiss',
-        YAKUMO_RAN,
-        YAKUMO_YUKARI,
+        ran,
+        yukari,
         (
-            'ACTION_TAG_KISS, YAKUMO_RAN, YAKUMO_YUKARI'
+            'ACTION_TAG_KISS, yakumo_ran_id, yakumo_yukari_id'
         ),
     )
 

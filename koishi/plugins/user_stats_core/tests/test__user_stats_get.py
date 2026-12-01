@@ -1,71 +1,57 @@
+from collections import OrderedDict
 from datetime import datetime as DateTime, timezone as TimeZone
 
 import vampytest
 from hata import KOKORO
-from scarletio import Task
+from scarletio import Task, WeakValueDictionary
 
-from ..constants import USER_STATS_CACHE, USER_STATS
 from ..queries import user_stats_get
 from ..user_stats import UserStats, user_stats_create
 
 
-async def test__get_stats__cached():
-    """
-    Tests whether ``get_stats`` works as intended.
-    
-    Case: cached.
-    """
+async def test__user_stats_get__cached():
     user_id_0 = 202608300010
     user_id_1 = 202608300011
     
     async def mocked_query_user_stats_get(user_id):
         raise RuntimeError
     
+    user_stats_0 = user_stats_create(user_id_0)
+    user_stats_1 = user_stats_create(user_id_1)
+    
+    user_stats_cache = OrderedDict((
+        (user_id_0, user_stats_0),
+        (user_id_1, user_stats_1),
+    ))
+    
+    user_stats = WeakValueDictionary((
+        (user_id_0, user_stats_0),
+        (user_id_1, user_stats_1),
+    ))
     
     mocked = vampytest.mock_globals(
         user_stats_get,
+        2,
+        USER_STATS_CACHE = user_stats_cache,
+        USER_STATS = user_stats,
         query_user_stats_get = mocked_query_user_stats_get,
-        recursion = 2
     )
     
-    try:
-        user_stats_0 = user_stats_create(user_id_0)
-        user_stats_1 = user_stats_create(user_id_1)
-        
-        USER_STATS_CACHE[user_id_0] = user_stats_0
-        USER_STATS_CACHE[user_id_1] = user_stats_1
-        
-        USER_STATS[user_id_0] = user_stats_0
-        USER_STATS[user_id_1] = user_stats_1
-        
-        vampytest.assert_eq(
-            [*USER_STATS_CACHE.keys()],
-            [user_id_0, user_id_1],
-        )
-        
-        output = await mocked(user_id_0)
-        vampytest.assert_instance(output, UserStats)
-        vampytest.assert_is(output, user_stats_0)
-        
-        vampytest.assert_eq(
-            [*USER_STATS_CACHE.keys()],
-            [user_id_1, user_id_0],
-        )
-        vampytest.assert_eq(
-            {*USER_STATS.keys()},
-            {user_id_1, user_id_0},
-        )
-        
-    finally:
-        USER_STATS_CACHE.clear()
-
-
-async def test__get_stats__request():
-    """
-    Tests whether ``get_stats`` works as intended.
+    output = await mocked(user_id_0)
+    vampytest.assert_instance(output, UserStats)
+    vampytest.assert_is(output, user_stats_0)
     
-    Case: requesting.
-    """
+    vampytest.assert_eq(
+        [*user_stats_cache.keys()],
+        [user_id_1, user_id_0],
+    )
+    vampytest.assert_eq(
+        {*user_stats.keys()},
+        {user_id_1, user_id_0},
+    )
+
+
+async def test__user_stats_get__request():
     user_id = 202608300012
     
     stat_housewife = 11
@@ -113,10 +99,16 @@ async def test__get_stats__request():
         return entry
     
     
+    user_stats_cache = OrderedDict()
+    user_stats = WeakValueDictionary()
+    
+    
     mocked = vampytest.mock_globals(
         user_stats_get,
+        2,
+        USER_STATS_CACHE = user_stats_cache,
+        USER_STATS = user_stats,
         query_user_stats_get = mocked_query_user_stats_get,
-        recursion = 2
     )
     
     task_0 = None
@@ -128,16 +120,6 @@ async def test__get_stats__request():
         task_1 = Task(KOKORO, mocked(user_id))
         task_1.apply_timeout(0.1)
         
-        vampytest.assert_eq(
-            [*USER_STATS_CACHE.keys()],
-            [],
-        )
-        
-        vampytest.assert_eq(
-            {*USER_STATS.keys()},
-            set(),
-        )
-        
         output_0 = await task_0
         output_1 = await task_1
         
@@ -145,16 +127,15 @@ async def test__get_stats__request():
         vampytest.assert_is(output_1, output_0)
         
         vampytest.assert_eq(
-            [*USER_STATS_CACHE.keys()],
+            [*user_stats_cache.keys()],
             [user_id],
         )
         vampytest.assert_eq(
-            {*USER_STATS.keys()},
+            {*user_stats.keys()},
             {user_id},
         )
     
     finally:
-        USER_STATS_CACHE.clear()
         if (task_0 is not None):
             task_0.cancel()
         

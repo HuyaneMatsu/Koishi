@@ -1,6 +1,6 @@
 import vampytest
 
-from ....user_settings import PREFERRED_IMAGE_SOURCE_NONE, PREFERRED_IMAGE_SOURCE_TOUHOU
+from ....user_settings_core import USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE, USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU
 
 from ...image_detail import ImageDetailBase, ImageDetailStatic
 
@@ -111,7 +111,7 @@ def _iter_options__cg_get_image():
     image_detail_0 = ImageDetailStatic('https://orindance.party/')
     
     image_handler_2 = ImageHandlerStatic(
-        PREFERRED_IMAGE_SOURCE_TOUHOU,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
         [
             image_detail_0,
         ],
@@ -177,14 +177,14 @@ def _iter_options__cg_get_image_weighted():
     image_detail_1 = ImageDetailStatic('https://orindance.party/nyan')
     
     image_handler_0 = ImageHandlerStatic(
-        PREFERRED_IMAGE_SOURCE_TOUHOU,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
         [
             image_detail_0,
         ],
     )
     
     image_handler_1 = ImageHandlerStatic(
-        PREFERRED_IMAGE_SOURCE_NONE,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE,
         [
             image_detail_1,
         ],
@@ -198,7 +198,7 @@ def _iter_options__cg_get_image_weighted():
         ],
         None,
         {
-            PREFERRED_IMAGE_SOURCE_NONE : 1.0,
+            USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE : 1.0,
         },
         [
             image_detail_1,
@@ -212,7 +212,7 @@ def _iter_options__cg_get_image_weighted():
         ],
         None,
         {
-            PREFERRED_IMAGE_SOURCE_TOUHOU : 1.0,
+            USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU : 1.0,
         },
         [
             image_detail_0,
@@ -263,7 +263,7 @@ def _iter_options__is_character_filterable():
     image_detail_0 = ImageDetailStatic('https://orindance.party/')
     
     image_handler_2 = ImageHandlerStatic(
-        PREFERRED_IMAGE_SOURCE_TOUHOU,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
         [
             image_detail_0,
         ],
@@ -326,7 +326,7 @@ def _iter_options__iter_character_filterable():
     image_detail_0 = ImageDetailStatic('https://orindance.party/')
     
     image_handler_2 = ImageHandlerStatic(
-        PREFERRED_IMAGE_SOURCE_TOUHOU,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
         [
             image_detail_0,
         ],
@@ -392,7 +392,7 @@ def _iter_options__supports_weight_mapping():
     image_detail_0 = ImageDetailStatic('https://orindance.party/')
     
     image_handler_2 = ImageHandlerStatic(
-        PREFERRED_IMAGE_SOURCE_TOUHOU,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
         [
             image_detail_0,
         ],

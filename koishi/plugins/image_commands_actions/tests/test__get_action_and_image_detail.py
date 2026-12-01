@@ -1,7 +1,5 @@
 import vampytest
 
-from ...touhou_core import KAENBYOU_RIN, REIUJI_UTSUHO
-
 from ..action_filtering import get_action_and_image_detail
 from ..actions import ACTIONS
 from ..asset_listings import TOUHOU_ACTION_ALL
@@ -27,8 +25,8 @@ def _iter_options():
     
     yield (
         None,
-        KAENBYOU_RIN.name,
-        REIUJI_UTSUHO.name,
+        'Kaenbyou Rin',
+        'Reiuji Utsuho',
         None,
         (
             next((action for action in ACTIONS if action.name == 'handhold'), None),
@@ -44,8 +42,8 @@ def _iter_options():
     
     yield (
         'kiss',
-        KAENBYOU_RIN.name,
-        REIUJI_UTSUHO.name,
+        'Kaenbyou Rin',
+        'Reiuji Utsuho',
         None,
         (
             next((action for action in ACTIONS if action.name == 'kiss'), None),
@@ -55,8 +53,8 @@ def _iter_options():
     
     yield (
         'umuscope',
-        KAENBYOU_RIN.name,
-        REIUJI_UTSUHO.name,
+        'Kaenbyou Rin',
+        'Reiuji Utsuho',
         'miau',
         (
             None,
@@ -66,8 +64,8 @@ def _iter_options():
     
     yield (
         'hug',
-        KAENBYOU_RIN.name,
-        REIUJI_UTSUHO.name,
+        'Kaenbyou Rin',
+        'Reiuji Utsuho',
         'okuu-orin-hug-0002',
         (
             next((action for action in ACTIONS if action.name == 'hug'), None),

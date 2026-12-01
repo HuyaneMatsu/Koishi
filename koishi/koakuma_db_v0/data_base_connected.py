@@ -1,19 +1,22 @@
 __all__ = (
-    'data_base_create', 'data_base_connect', 'data_base_connected_entry_create', 'data_base_connected_entry_delete',
-    'data_base_connected_entry_modify', 'data_base_connected_save',
+    'data_base_create', 'data_base_create_or_connect', 'data_base_connect', 'data_base_connected_ensure_clean',
+    'data_base_connected_entry_create', 'data_base_connected_entry_delete', 'data_base_connected_entry_modify',
+    'data_base_connected_save', 'data_base_connected_transhumance',
 )
 
+from collections import _tuplegetter as TupleGetter
 from functools import partial as partial_function
-from os.path import abspath as get_absolute_path
+from os.path import abspath as get_absolute_path, exists, isfile as is_file
 
-from scarletio import RichAttributeErrorBaseType
+from scarletio import RICH_TYPE_FEATURE_FLAG_ATTRIBUTE_ERROR, RichType
 from scarletio import get_event_loop
 
 from .constants import DATABASE_READING_ERROR_CODE_FIELDS_DESCRIPTION_MISMATCH
 from .data_base_reader import DataBaseReader, data_base_reader_begin, data_base_reader_skip
 from .data_base_reading_error import DataBaseReadingError
+from .data_type_ids import DATA_TYPE_ID_ENTRY_ID
 from .data_types import ENTRY_HEAD, FIELDS_DESCRIPTION, HEADER
-from .helpers import build_length_bytes, build_space_bytes
+from .helpers import build_length_bytes, build_space_bytes, get_length_encoded_byte_count
 from .structure import get_fields_description
 
 
@@ -31,6 +34,24 @@ def _open_sync(file_path):
     sync_io : `_io._IOBase`
     """
     return open(file_path, 'rb+')
+
+
+def _get_initial_data(entry_type):
+    """
+    Creates data base initial data.
+    
+    Parameters
+    ----------
+    entry_type : ``instance<instance<EntryStructure>>``
+    
+    Returns
+    -------
+    initial_data : `bytes`
+    """
+    return b''.join([
+        b'\000' * 16,
+        *FIELDS_DESCRIPTION.producer(get_fields_description(entry_type.__fields__)),
+    ])
 
 
 async def data_base_connect(file_path, entry_type, position):
@@ -64,7 +85,7 @@ async def data_base_connect(file_path, entry_type, position):
     entry_count_allocated, entry_count_created, entries, spaces, end_position = await _data_base_read(
         event_loop, entry_type, sync_io, position
     )
-    return DataBaseConnected(
+    return data_base_connected_create(
         file_path,
         entry_type,
         event_loop,
@@ -119,18 +140,18 @@ async def data_base_create(file_path, entry_type, position):
     position : `int`
         Position to start reading at.
     
+    Returns
+    -------
+    data_base_connected : ``DataBaseConnected``
     """
     file_path = get_absolute_path(file_path)
     event_loop = get_event_loop()
-    initial_data = b''.join([
-        b'\000' * 16,
-        *FIELDS_DESCRIPTION.producer(get_fields_description(entry_type.__fields__)),
-    ])
+    initial_data = _get_initial_data(entry_type)
     sync_io = await event_loop.run_in_executor(
         partial_function(_open_and_write_initial_data_sync, file_path, position, initial_data)
     )
     
-    return DataBaseConnected(
+    return data_base_connected_create(
         file_path,
         entry_type,
         event_loop,
@@ -141,6 +162,66 @@ async def data_base_create(file_path, entry_type, position):
         0,
         {},
         {},
+    )
+
+
+async def data_base_create_or_connect(file_path, entry_type, position):
+    """
+    Function to either create or connect to a data base.
+    
+    This function is a coroutine.
+    
+    Parameters
+    ----------
+    file_path : `str`
+        Path to the file.
+    
+    entry_type : ``instance<instance<EntryStructure>>``
+        Data base entry type to match and read into.
+    
+    position : `int`
+        Position to start reading at.
+    
+    Returns
+    -------
+    data_base_connected : ``DataBaseConnected``
+    """
+    file_path = get_absolute_path(file_path)
+    event_loop = get_event_loop()
+    while True:
+        if not exists(file_path):
+            initial_data = _get_initial_data(entry_type)
+            sync_io = await event_loop.run_in_executor(
+                partial_function(_open_and_write_initial_data_sync, file_path, position, initial_data)
+            )
+            
+            end_position = position + len(initial_data)
+            entry_count_allocated = 0
+            entry_count_created = 0
+            entries = {}
+            spaces = {}
+            break
+        
+        if is_file(file_path):
+            sync_io = await event_loop.run_in_executor(partial_function(_open_sync, file_path))
+            entry_count_allocated, entry_count_created, entries, spaces, end_position = await _data_base_read(
+                event_loop, entry_type, sync_io, position
+            )
+            break
+        
+        raise RuntimeError(f'{file_path!r} exists, but not a file.')
+    
+    return data_base_connected_create(
+        file_path,
+        entry_type,
+        event_loop,
+        sync_io,
+        position,
+        end_position,
+        entry_count_allocated,
+        entry_count_created,
+        entries,
+        spaces,
     )
 
 
@@ -182,7 +263,7 @@ async def _data_base_read(event_loop, entry_type, sync_io, position):
     if fields_description_received != fields_description_expected:
         raise DataBaseReadingError(
             DATABASE_READING_ERROR_CODE_FIELDS_DESCRIPTION_MISMATCH,
-            (fields_description_received, fields_description_expected),
+            (fields_description_expected, fields_description_received),
         )
     
     readers = (*(field.data_type.reader for field in entry_type.__fields__),)
@@ -301,6 +382,10 @@ def _find_insertion_fit(data_base_connected, header_length, entry_length):
     
     entry_length : `int`
         Entry length that can fit in size.
+    
+    Returns
+    -------
+    start_position : `int`
     """
     spaces = data_base_connected.spaces
     try:
@@ -345,7 +430,7 @@ def _insert_to_write_queue(data_base_connected, start_position, data):
         write_queue.append(item)
 
 
-def data_base_connected_entry_create(data_base_connected, **keyword_parameters):
+def data_base_connected_entry_create(data_base_connected, values):
     """
     Crates a data base entry.
     
@@ -354,8 +439,8 @@ def data_base_connected_entry_create(data_base_connected, **keyword_parameters):
     data_base_connected : ``DataBaseConnected``
         The connected data base.
     
-    **keyword_parameters : KeyWord parameters
-        Keyword parameters to create the entry with.
+    values : `None | iterable<str, object>`
+        Values to create the entry with.
     
     Returns
     -------
@@ -369,27 +454,39 @@ def data_base_connected_entry_create(data_base_connected, **keyword_parameters):
     fields = entry_type.__fields__
     for index in range(1, len(fields)):
         field = fields[index]
-        try:
-            value = keyword_parameters[field.name]
-        except KeyError as exception:
-            raise RuntimeError(f'f{field.name} is required, but not present.') from exception
         
-        if __debug__:
+        hit = False
+        if (values is not None):
+            field_name = field.name
+            for key, value in values:
+                if key == field_name:
+                    hit = True
+                    break
+        
+        if not hit:
             data_type = field.data_type
-            type_representation = data_type.type_representation
-            type_representation_nullable = data_type.type_representation_nullable
-            type_representation_wrapped_into_list = data_type.type_representation_wrapped_into_list
-            
-            if type_representation_wrapped_into_list:
-                if (value is not None):
-                    assert (type(value) is tuple)
-                    for element in value:
-                        assert (type(element) is type_representation)
+            if data_type.type_representation_nullable:
+                value = None
             else:
-                if type_representation_nullable:
-                    assert (value is None) or (type(value) is type_representation)
+                value = data_type.type_representation()
+        
+        else:
+            if __debug__:
+                data_type = field.data_type
+                type_representation = data_type.type_representation
+                type_representation_nullable = data_type.type_representation_nullable
+                type_representation_wrapped_into_list = data_type.type_representation_wrapped_into_list
+                
+                if type_representation_wrapped_into_list:
+                    if (value is not None):
+                        assert (type(value) is tuple)
+                        for element in value:
+                            assert (type(element) is type_representation)
                 else:
-                    assert (type(value) is type_representation)
+                    if type_representation_nullable:
+                        assert (value is None) or (type(value) is type_representation)
+                    else:
+                        assert (type(value) is type_representation)
         
         entry_values.append(value)
     
@@ -415,7 +512,7 @@ def data_base_connected_entry_create(data_base_connected, **keyword_parameters):
     return entry
 
 
-def data_base_connected_entry_modify(data_base_connected, entry, **keyword_parameters):
+def data_base_connected_entry_modify(data_base_connected, entry, changes):
     """
     Modified a data base entry.
     
@@ -427,8 +524,8 @@ def data_base_connected_entry_modify(data_base_connected, entry, **keyword_param
     entry : `data_base_connected.entry_type`
         The entry to modify.
     
-    **keyword_parameters : KeyWord parameters
-        Keyword parameters to modify the entry with.
+    changes : `iterable<(str, object>)`
+        Fields to modify the entry with.
     
     Returns
     -------
@@ -446,16 +543,15 @@ def data_base_connected_entry_modify(data_base_connected, entry, **keyword_param
         field = fields[index]
         data_type = field.data_type
         old_value = entry[index + 2]
-        try:
-            new_value = keyword_parameters[field.name]
-        except KeyError:
-            new_value = old_value
         
+        field_name = field.name
+        for key, new_value in changes:
+            if key == field_name:
+                get_length = data_type.get_length
+                length_difference += get_length(new_value) - get_length(old_value)
+                break
         else:
-            get_length = data_type.get_length
-            length_difference += get_length(new_value) - get_length(old_value)
-            
-            assert type(new_value) is field.data_type.type_representation
+            new_value = old_value
         
         entry_values.append(new_value)
     
@@ -529,7 +625,130 @@ async def data_base_connected_save(data_base_connected):
     )
 
 
-class DataBaseConnected(RichAttributeErrorBaseType):
+def data_base_connected_transhumance(data_base_connected_source, data_base_connected_target, transitions):
+    """
+    Moves the livestock from one grazing ground to an other.
+    
+    Parameters
+    ----------
+    data_base_connected_source : ``DataBaseConnected``
+    data_base_connected_target : ``DataBaseConnected``
+    transitions : ``None | iterable<(str, FunctionType)>`
+    """
+    assert data_base_connected_target.entry_count_created == 0
+    assert data_base_connected_target.write_queue is None
+    
+    entry_type_source = data_base_connected_source.entry_type
+    entry_type_target = data_base_connected_target.entry_type
+    fields_source = entry_type_source.__fields__
+    fields_target = entry_type_target.__fields__
+    
+    # Collect id extractor since that is required and we know how it works.
+    for field_source in fields_source:
+        if field_source.data_type.id == DATA_TYPE_ID_ENTRY_ID:
+            break
+    else:
+        field_source = None
+    assert field_source is not None
+    
+    entry_id_descriptor = getattr(entry_type_source, field_source.name)
+    
+    # Collect additional field extractors.
+    field_extractors = []
+    for field_target in fields_target:
+        data_type = field_target.data_type
+        if data_type.id == DATA_TYPE_ID_ENTRY_ID:
+            continue
+        
+        field_name = field_target.name
+        
+        while True:
+            herding_mode = 0
+            
+            if (transitions is not None):
+                for transitioned_field_name, transitioner in transitions:
+                    if transitioned_field_name == field_name:
+                        herding_mode = 1
+                        herder = transitioner
+                        break
+            
+            if herding_mode:
+                break
+            
+            for field_source in fields_source:
+                if field_source.name == field_name and field_source.data_type == data_type:
+                    herding_mode = 2
+                    herder = getattr(entry_type_source, field_name)
+                    break
+            
+            if herding_mode:
+                break
+            
+            if data_type.type_representation_nullable:
+                herder = None
+            else:
+                herder = data_type.type_representation()
+            break
+            
+        field_extractors.append((herding_mode, herder))
+    
+    end_position = data_base_connected_target.end_position
+    data_base_connected_target.write_queue = write_queue = []
+    
+    # Transfer data.
+    for entry in data_base_connected_source.entries.values():
+        entry_id = TupleGetter.__get__(entry_id_descriptor, entry, entry_type_source)
+        entry_values = [end_position, 0, entry_id]
+        for herding_mode, herder in field_extractors:
+            if herding_mode == 2:
+                value = TupleGetter.__get__(herder, entry, entry_type_source)
+            elif herding_mode == 1:
+                value = herder(entry)
+            else:
+                value = herder
+            
+            entry_values.append(value)
+            continue
+        
+        serialised_entry_parts = _make_serialised_entry_parts(entry_type_target, entry_values)
+        entry_length = sum(len(part) for part in serialised_entry_parts)
+        
+        length_bytes = build_length_bytes(entry_length)
+        serialised_entry_parts[0] = length_bytes
+        
+        header_length = len(length_bytes)
+        serialised_entry = b''.join(serialised_entry_parts)
+        
+        entry_values[1] = entry_length
+        data_base_connected_target.entries[entry_id] = entry_type_target(entry_values)
+        
+        write_queue.append((end_position, serialised_entry))
+        end_position += header_length + entry_length
+        continue
+    
+    # Update the target data base.
+    data_base_connected_target.entry_count_created = data_base_connected_source.entry_count_created
+    data_base_connected_target.entry_count_allocated = len(data_base_connected_source.entries)
+    data_base_connected_target.end_position = end_position
+    return
+
+
+def data_base_connected_ensure_clean(data_base_connected):
+    """
+    Ensures that the data base is clean (there is no leftover data in spaces).
+    
+    Parameters
+    ----------
+    data_base_connected : ``DataBaseConnected``
+    """
+    for length, positions in data_base_connected.spaces.items():
+        length_bytes_length = get_length_encoded_byte_count(length)
+        data = b'\000' * length
+        for position in positions:
+            _insert_to_write_queue(data_base_connected, position + length_bytes_length, data)
+
+
+class DataBaseConnected(metaclass = RichType, rich_type_feature_flags = RICH_TYPE_FEATURE_FLAG_ATTRIBUTE_ERROR):
     """
     A connected data base.
     
@@ -576,70 +795,6 @@ class DataBaseConnected(RichAttributeErrorBaseType):
         'event_loop', 'file_path', 'spaces', 'start_position', 'sync_io', 'write_queue'
     )
     
-    def __new__(
-        cls,
-        file_path,
-        entry_type,
-        event_loop,
-        sync_io,
-        start_position,
-        end_position,
-        entry_count_allocated,
-        entry_count_created,
-        entries,
-        spaces,
-    ):
-        """
-        Creates a new connected data base.
-        
-        Parameters
-        ----------
-        file_path : `str`
-            The location of the data base.
-            
-        entry_type : ``EntryStructure``
-            The held entries' type.
-        
-        event_loop : ``EventThread``
-            Event loop used for writing / reading.
-        
-        sync_io : `_io._IOBase`
-            Io to use.
-        
-        start_position : `int`
-            Where the data base starts in the file.
-        
-        end_position : `int`
-            Where the data base ends in the file.
-        
-        entry_count_allocated : `int`
-            How much entries are allocated.
-        
-        entry_count_created : `int`
-            How much entries were created.
-        
-        entries : `dict<int, .entry_type>`
-            The entries of the data base.
-        
-        spaces : `dict<int, list<int>>`
-            Unused allocations.
-        """
-        self = object.__new__(cls)
-        self.end_position = end_position
-        self.end_position_real = end_position
-        self.entries = entries
-        self.entry_count_allocated = entry_count_allocated
-        self.entry_count_created = entry_count_created
-        self.entry_type = entry_type
-        self.event_loop = event_loop
-        self.file_path = file_path
-        self.spaces = spaces
-        self.start_position = start_position
-        self.sync_io = sync_io
-        self.write_queue = None
-        return self
-    
-    
     def __repr__(self):
         """Returns repr(self)."""
         repr_parts = ['<', type(self).__name__]
@@ -652,3 +807,70 @@ class DataBaseConnected(RichAttributeErrorBaseType):
         
         repr_parts.append('>')
         return ''.join(repr_parts)
+
+
+def data_base_connected_create(
+    file_path,
+    entry_type,
+    event_loop,
+    sync_io,
+    start_position,
+    end_position,
+    entry_count_allocated,
+    entry_count_created,
+    entries,
+    spaces,
+):
+    """
+    Creates a new connected data base.
+    
+    Parameters
+    ----------
+    file_path : `str`
+        The location of the data base.
+        
+    entry_type : ``EntryStructure``
+        The held entries' type.
+    
+    event_loop : ``EventThread``
+        Event loop used for writing / reading.
+    
+    sync_io : `_io._IOBase`
+        Io to use.
+    
+    start_position : `int`
+        Where the data base starts in the file.
+    
+    end_position : `int`
+        Where the data base ends in the file.
+    
+    entry_count_allocated : `int`
+        How much entries are allocated.
+    
+    entry_count_created : `int`
+        How much entries were created.
+    
+    entries : `dict<int, .entry_type>`
+        The entries of the data base.
+    
+    spaces : `dict<int, list<int>>`
+        Unused allocations.
+    
+    Returns
+    -------
+    data_base_connected : ``DataBaseConnected``
+    """
+    data_base_connected = object.__new__(DataBaseConnected)
+    data_base_connected.end_position = end_position
+    data_base_connected.end_position_real = end_position
+    data_base_connected.entries = entries
+    data_base_connected.entry_count_allocated = entry_count_allocated
+    data_base_connected.entry_count_created = entry_count_created
+    data_base_connected.entry_type = entry_type
+    data_base_connected.event_loop = event_loop
+    data_base_connected.file_path = file_path
+    data_base_connected.spaces = spaces
+    data_base_connected.start_position = start_position
+    data_base_connected.sync_io = sync_io
+    data_base_connected.write_queue = None
+    return data_base_connected

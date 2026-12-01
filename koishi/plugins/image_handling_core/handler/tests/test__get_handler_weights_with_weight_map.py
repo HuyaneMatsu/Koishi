@@ -1,7 +1,7 @@
 import vampytest
 
-from ....user_settings import (
-    PREFERRED_IMAGE_SOURCE_NONE, PREFERRED_IMAGE_SOURCE_TOUHOU, PREFERRED_IMAGE_SOURCE_WAIFU_PICS
+from ....user_settings_core import (
+    USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE, USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU, USER_SETTINGS_PREFERRED_IMAGE_SOURCE_WAIFU_PICS
 )
 
 from ..base import ImageHandlerBase
@@ -19,8 +19,8 @@ def test__get_handler_weights_with_weight_map__undefined_for_handlers():
     image_handler_1 = ImageHandlerWaifuPics('awoo', True)
     
     weight_map = {
-        PREFERRED_IMAGE_SOURCE_NONE: 1.0,
-        PREFERRED_IMAGE_SOURCE_TOUHOU: 2.0,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE: 1.0,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU: 2.0,
     }
     
     output = get_handler_weights_with_weight_map([image_handler_0, image_handler_1], weight_map)
@@ -45,7 +45,7 @@ def test__get_handler_weights_with_weight_map__defined_for_single():
     image_handler_1 = ImageHandlerWaifuPics('awoo', True)
     
     weight_map = {
-        PREFERRED_IMAGE_SOURCE_WAIFU_PICS: 2.0,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_WAIFU_PICS: 2.0,
     }
     
     output = get_handler_weights_with_weight_map([image_handler_0, image_handler_1], weight_map)

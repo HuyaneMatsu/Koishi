@@ -7,6 +7,7 @@ def _iter_options():
     yield None, 0
     yield 'aya', 3
     yield 'yű', 3
+    yield '燐', 3
     yield 'y\U0002ffff', 5
 
 

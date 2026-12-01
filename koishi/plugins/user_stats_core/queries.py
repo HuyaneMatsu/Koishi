@@ -162,17 +162,23 @@ async def user_stats_save(user_stats):
     user_stats : ``UserStats``
         User stats to save.
     """
+    user_id = user_stats.user_id
     try:
-        task = USER_STATS_SAVE_TASKS[user_stats.user_id]
+        USER_STATS_CACHE.move_to_end(user_id)
     except KeyError:
-        USER_STATS_SAVE_TASKS[user_stats.user_id] = task = Task(EVENT_LOOP, query_user_stats_save_loop(user_stats))
+        USER_STATS_CACHE[user_id] = user_stats
+    
+    try:
+        task = USER_STATS_SAVE_TASKS[user_id]
+    except KeyError:
+        USER_STATS_SAVE_TASKS[user_id] = task = Task(EVENT_LOOP, query_user_stats_save_loop(user_stats))
     
     await shield(task, EVENT_LOOP)
 
 
 async def query_user_stats_save_loop(user_stats):
     """
-    Runs the entry proxy saver.
+    Saves in a loop until finished.
     
     This method is a coroutine.
     

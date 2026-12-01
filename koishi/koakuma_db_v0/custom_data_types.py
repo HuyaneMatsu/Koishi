@@ -1,6 +1,6 @@
 __all__ = ('create_data_type_custom', 'create_data_type_listing')
 
-from .data_type import DataType
+from .data_type import DataType, data_type_create
 from .helpers import convert_length_to_extended_length_byte_count, produce_length_bytes, read_length
 from .structure import Structure
 
@@ -50,7 +50,7 @@ def create_data_type_custom(structure):
         return length
     
     
-    return DataType(
+    return data_type_create(
         0,
         structure.__name__,
         structure,
@@ -110,8 +110,9 @@ def create_data_type_listing(data_type):
         nonlocal data_type_get_length
         length = 1
         if (value is not None):
-            if length > 63:
-                length += convert_length_to_extended_length_byte_count(len(value))
+            element_count = len(value)
+            if element_count > 63:
+                length += convert_length_to_extended_length_byte_count(element_count)
             
             for element in value:
                 length += data_type_get_length(element)
@@ -119,7 +120,7 @@ def create_data_type_listing(data_type):
         return length
     
     
-    data_type_listing = DataType(
+    data_type_listing = data_type_create(
         data_type.id,
         f'{data_type.name!s} listing',
         data_type.type_representation,

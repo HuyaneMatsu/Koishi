@@ -9,12 +9,17 @@ from ...bots import FEATURE_CLIENTS
 
 from ..reminder_notification_delivery_core import reminder_looper_ensure_step_at_unix_time_seconds
 from ..unit_core import (
-    check_relative_date_ranges, date_time_to_unix_time_seconds, get_time_zone_suggestions, parse_time_zone_offset,
-    unix_time_seconds_add_relative_date_delta
+    check_relative_date_ranges, date_time_to_unix_time_seconds, get_time_zone_suggestions, parse_duration,
+    parse_time_zone_offset, unix_time_seconds_add_relative_date_delta
 )
 
-from .component_building import build_remind_me_create_components, build_remind_me_listing_components
-from .constants import REMIND_ME_LISTING_ACTION_ENTRY_DELETED, REMIND_ME_LISTING_ACTION_NONE, REMIND_ME_THRESHOLD_UPPER
+from .component_building import (
+    build_remind_me_create_components, build_remind_me_deletion_confirmation_form, build_remind_me_listing_components
+)
+from .constants import (
+    REMIND_ME_LISTING_ACTION_ENTRY_DELETED, REMIND_ME_LISTING_ACTION_NONE, REMIND_ME_LISTING_ACTION_ENTRY_UNKNOWN,
+    REMIND_ME_THRESHOLD_UPPER
+)
 from .custom_ids import (
     CUSTOM_ID_REMIND_ME_CLOSE_PATTERN, CUSTOM_ID_REMIND_ME_LISTING_ENTRY_DELETE_PATTERN,
     CUSTOM_ID_REMIND_ME_LISTING_PAGE_VIEW_DECREMENT_DISABLED, CUSTOM_ID_REMIND_ME_LISTING_PAGE_VIEW_INCREMENT_DISABLED,
@@ -189,6 +194,80 @@ async def command_remind_me_after(
     client,
     interaction_event,
     note : P(str, min_length = 0, max_length = 500, name = 'note') = None,
+    duration_string : P(str, 'The duration to remind you after', 'duration') = None,
+):
+    """
+    Reminds you at the given duration.
+    
+    This function is a coroutine.
+    
+    Parameters
+    ----------
+    client : ``Client``
+        The client receiving this interaction.
+    
+    interaction_event : ``InteractionEvent``
+        The received interaction event.
+    
+    duration_string : `None | str` = `None`, Optional
+        Duration to remind after.
+    """
+    await client.interaction_application_command_acknowledge(
+        interaction_event,
+        show_for_invoking_user_only = True,
+        wait = False,
+    )
+    
+    while True:
+        if (note is not None) and (len(note) > 500):
+            error_message = 'Note cannot be longer than 500 code points'
+            break
+        
+        duration = parse_duration(duration_string)
+        if duration <= 0:
+            error_message = 'Cannot remind you in the past.'
+            break
+        
+        now = unix_time_seconds_get()
+        unix_time_seconds = now + duration
+        
+        remind_me_listing = await remind_me_listing_get(interaction_event.user_id)
+        if (remind_me_listing is not None) and (len(remind_me_listing) > REMIND_ME_THRESHOLD_UPPER):
+            error_message = f'You cannot add more than {REMIND_ME_THRESHOLD_UPPER} remind-me-s.'
+            break
+        
+        remind_me = remind_me_create(
+            interaction_event.user_id,
+            unix_time_seconds,
+            note,
+        )
+        await remind_me_insert(remind_me)
+        reminder_looper_ensure_step_at_unix_time_seconds(REMINDER_LOOPER, unix_time_seconds)
+        
+        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_delete(interaction_event)
+        
+        await client.interaction_followup_message_create(
+            interaction_event,
+            allowed_mentions = None,
+            components = build_remind_me_create_components(remind_me, now),
+        )
+        return
+    
+    
+    await client.interaction_response_message_edit(
+        interaction_event,
+        content = error_message,
+    )
+
+
+@CATEGORY_REMIND_ME.interactions(
+    name = 'after-relative',
+)
+async def command_remind_me_after_relative(
+    client,
+    interaction_event,
+    note : P(str, min_length = 0, max_length = 500, name = 'note') = None,
     years : P('number', 'years', min_value = 0, max_value = 100) = 0,
     months: P('number', 'months', min_value = 0, max_value = 11) = 0,
     days: P('number', 'days', min_value = 0, max_value = 30) = 0,
@@ -212,7 +291,7 @@ async def command_remind_me_after(
     note : `None | str` = `None, Optional
         Not to notify with.
     
-    year : `int` = `1`, Optional
+    years : `int` = `1`, Optional
         Absolute years.
     
     months : `int` = `1`, Optional
@@ -440,11 +519,92 @@ async def handle_listing_entry_delete(client, interaction_event, user_id, page_i
         Page index to show encoded as hexadecimal.
     
     entry_id : `str`
-        The entry's identifier as 
+        The entry's identifier as hexadecimal.
     """
     try:
         user_id = int(user_id, 16)
         page_index = int(page_index, 16)
+        entry_id = int(entry_id, 16)
+    except ValueError:
+        return
+    
+    if user_id != interaction_event.user_id:
+        return
+    
+    remind_me_listing = await remind_me_listing_get(interaction_event.user_id)
+    if (remind_me_listing is None):
+        remind_me = None
+    else:
+        for remind_me in remind_me_listing:
+            if remind_me.entry_id == entry_id:
+                break
+        else:
+            remind_me = None
+    
+    while True:
+        if (remind_me is None):
+            action = REMIND_ME_LISTING_ACTION_ENTRY_UNKNOWN
+            break
+        
+        if remind_me.notify_at == remind_me.notification_scheduled_for:
+            await client.interaction_form_send(
+                interaction_event,
+                build_remind_me_deletion_confirmation_form(remind_me, unix_time_seconds_get(), page_index),
+            )
+            return
+    
+        await client.interaction_component_acknowledge(
+            interaction_event,
+            wait = False,
+        )
+        
+        await remind_me_delete(user_id, entry_id)
+        action = REMIND_ME_LISTING_ACTION_ENTRY_DELETED
+        break
+    
+    await client.interaction_response_message_edit(
+        interaction_event,
+        components = build_remind_me_listing_components(
+            interaction_event.user,
+            interaction_event.guild_id,
+            remind_me_listing,
+            unix_time_seconds_get(),
+            page_index,
+            action,
+        ),
+        allowed_mentions = None,
+    )
+
+
+@FEATURE_CLIENTS.interactions(
+    custom_id = CUSTOM_ID_REMIND_ME_LISTING_ENTRY_DELETE_PATTERN,
+    target = 'form',
+)
+async def handle_listing_entry_delete_form_submit(client, interaction_event, user_id, page_index, entry_id):
+    """
+    handles a listing delete entry form submit interaction.
+    
+    Parameters
+    ----------
+    client : ``Client``
+        The client receiving this interaction.
+    
+    interaction_event : ``InteractionEvent``
+        The received interaction event.
+    
+    user_id : `str`
+        The source user's identifier encoded as hexadecimal.
+    
+    page_index : `str`
+        Page index to show encoded as hexadecimal.
+    
+    entry_id : `str`
+        The entry's identifier as hexadecimal.
+    """
+    try:
+        user_id = int(user_id, 16)
+        page_index = int(page_index, 16)
+        entry_id = int(entry_id, 16)
     except ValueError:
         return
     

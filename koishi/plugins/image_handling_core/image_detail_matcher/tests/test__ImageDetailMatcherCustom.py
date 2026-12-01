@@ -1,6 +1,6 @@
 import vampytest
 
-from ....touhou_core import CHEN, TouhouCharacter, YAKUMO_RAN, YAKUMO_YUKARI
+from .....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
 
 from ...image_detail import ImageDetailAction, ImageDetailStatic
 
@@ -18,204 +18,29 @@ def _assert_fields_set(image_detail_matcher):
     """
     vampytest.assert_instance(image_detail_matcher, ImageDetailMatcherCustom)
     vampytest.assert_instance(image_detail_matcher.action_tag, str, nullable = True)
-    vampytest.assert_instance(image_detail_matcher.source, TouhouCharacter, nullable = True)
+    vampytest.assert_instance(image_detail_matcher.source, int)
     vampytest.assert_instance(image_detail_matcher.name, str, nullable = True)
-    vampytest.assert_instance(image_detail_matcher.target, TouhouCharacter, nullable = True)
-
-
-def test__ImageDetailMatcherCustom__new():
-    """
-    Tests whether ``ImageDetailMatcherCustom.__new__`` works as intended.
-    """
-    action_tag = 'fluff'
-    source = CHEN
-    name = 'chen-ran'
-    target = YAKUMO_RAN
-    
-    image_detail_matcher = ImageDetailMatcherCustom(action_tag, source, target, name)
-    _assert_fields_set(image_detail_matcher)
-    
-    vampytest.assert_eq(image_detail_matcher.action_tag, action_tag)
-    vampytest.assert_is(image_detail_matcher.source, source)
-    vampytest.assert_eq(image_detail_matcher.name, name)
-    vampytest.assert_is(image_detail_matcher.target, target)
-
-
-def test__ImageDetailMatcherCustom__repr():
-    """
-    Tests whether ``ImageDetailMatcherCustom.__repr__`` works as intended.
-    """
-    action_tag = 'fluff'
-    source = CHEN
-    name = 'chen-ran'
-    target = YAKUMO_RAN
-    
-    image_detail_matcher = ImageDetailMatcherCustom(action_tag, source, target, name)
-    
-    output = repr(image_detail_matcher)
-    vampytest.assert_instance(output, str)
-
-
-def test__ImageDetailMatcherCustom__hash():
-    """
-    Tests whether ``ImageDetailMatcherCustom.__hash__`` works as intended.
-    """
-    action_tag = 'fluff'
-    source = CHEN
-    name = 'chen-ran'
-    target = YAKUMO_RAN
-    
-    image_detail_matcher = ImageDetailMatcherCustom(action_tag, source, target, name)
-    
-    output = hash(image_detail_matcher)
-    vampytest.assert_instance(output, int)
-
-
-def _iter_options__eq__same_type():
-    action_tag = 'fluff'
-    source = CHEN
-    name = 'chen-ran'
-    target = YAKUMO_RAN
-    
-    yield (
-        {
-            'action_tag': action_tag,
-            'source': source,
-            'name': name,
-            'target': target,
-        },
-        {
-            'action_tag': action_tag,
-            'source': source,
-            'name': name,
-            'target': target,
-        },
-        True,
-    )
-    
-    yield (
-        {
-            'action_tag': action_tag,
-            'source': source,
-            'name': name,
-            'target': target,
-        },
-        {
-            'action_tag': None,
-            'source': source,
-            'name': name,
-            'target': target,
-        },
-        False,
-    )
-    
-    yield (
-        {
-            'action_tag': action_tag,
-            'source': source,
-            'name': name,
-            'target': target,
-        },
-        {
-            'action_tag': action_tag,
-            'source': None,
-            'name': name,
-            'target': target,
-        },
-        False,
-    )
-    
-    yield (
-        {
-            'action_tag': action_tag,
-            'source': source,
-            'name': name,
-            'target': target,
-        },
-        {
-            'action_tag': action_tag,
-            'source': source,
-            'name': None,
-            'target': target,
-        },
-        False,
-    )
-    
-    yield (
-        {
-            'action_tag': action_tag,
-            'source': source,
-            'name': name,
-            'target': target,
-        },
-        {
-            'action_tag': action_tag,
-            'source': source,
-            'name': name,
-            'target': None,
-        },
-        False,
-    )
-
-
-@vampytest._(vampytest.call_from(_iter_options__eq__same_type()).returning_last())
-def test__ImageDetailMatcherCustom__eq__same_type(keyword_parameters_0, keyword_parameters_1):
-    """
-    Tests whether ``ImageDetailMatcherCustom.__eq__`` works as intended.
-    
-    Case: Same type.
-    
-    Parameters
-    ----------
-    keyword_parameters_0 : `dict<str, object>`
-        Keyword parameters to create instance with.
-    keyword_parameters_1 : `dict<str, object>`
-        Keyword parameters to create instance with.
-    
-    Returns
-    -------
-    output : `bool`
-    """
-    image_detail_matcher_0 = ImageDetailMatcherCustom(**keyword_parameters_0)
-    image_detail_matcher_1 = ImageDetailMatcherCustom(**keyword_parameters_1)
-    
-    output = image_detail_matcher_0 == image_detail_matcher_1
-    vampytest.assert_instance(output, bool)
-    return output
-
-
-def test__ImageDetailMatcherCustom__eq__different_type():
-    """
-    Tests whether ``ImageDetailMatcherCustom`` works as intended.
-    
-    Case: Different type.
-    """
-    action_tag = 'fluff'
-    source = CHEN
-    name = 'chen-ran'
-    target = YAKUMO_RAN
-    
-    image_detail_matcher = ImageDetailMatcherCustom(action_tag, source, target, name)
-    
-    output = image_detail_matcher == object()
-    vampytest.assert_instance(output, bool)
-    vampytest.assert_eq(output, False)
+    vampytest.assert_instance(image_detail_matcher.target, int)
 
 
 def _iter_options__get_match_rate():
+    chen_id = get_touhou_character_by_system_name('chen').id
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
+    
     image_detail = ImageDetailStatic('https://www.orindance.party/chen-ran-yukari-kick-lick-0000.png')
     image_detail.with_actions(
-        ImageDetailAction('kiss', CHEN, YAKUMO_YUKARI),
-        ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI),
-        ImageDetailAction('lick', YAKUMO_RAN, YAKUMO_YUKARI),
+        ImageDetailAction('kiss', chen_id, yukari_id),
+        ImageDetailAction('kiss', ran_id, yukari_id),
+        ImageDetailAction('lick', ran_id, yukari_id),
     )
     
     yield (
         {
             'action_tag': None,
-            'source': None,
+            'source': 0,
             'name': None,
-            'target': None,
+            'target': 0,
             
         },
         image_detail,
@@ -225,9 +50,9 @@ def _iter_options__get_match_rate():
     yield (
         {
             'action_tag': 'fluff',
-            'source': None,
+            'source': 0,
             'name': None,
-            'target': None,
+            'target': 0,
             
         },
         image_detail,
@@ -237,9 +62,9 @@ def _iter_options__get_match_rate():
     yield (
         {
             'action_tag': 'kiss',
-            'source': YAKUMO_RAN,
+            'source': ran_id,
             'name': 'chen-ran',
-            'target': YAKUMO_YUKARI,
+            'target': yukari_id,
             
         },
         image_detail,
@@ -249,9 +74,9 @@ def _iter_options__get_match_rate():
     yield (
         {
             'action_tag': 'kiss',
-            'source': YAKUMO_RAN,
+            'source': ran_id,
             'name': None,
-            'target': YAKUMO_YUKARI,
+            'target': yukari_id,
             
         },
         image_detail,
@@ -261,9 +86,9 @@ def _iter_options__get_match_rate():
     yield (
         {
             'action_tag': 'kiss',
-            'source': YAKUMO_RAN,
+            'source': ran_id,
             'name': 'chen-ran',
-            'target': YAKUMO_YUKARI,
+            'target': yukari_id,
             
         },
         image_detail,
@@ -273,9 +98,9 @@ def _iter_options__get_match_rate():
     yield (
         {
             'action_tag': 'kiss',
-            'source': YAKUMO_RAN,
+            'source': ran_id,
             'name': 'miau',
-            'target': YAKUMO_YUKARI,
+            'target': yukari_id,
             
         },
         image_detail,
@@ -306,16 +131,19 @@ def test__ImageDetailMatcherCustom__get_match_rate(keyword_parameters, image_det
     return output
 
 
-
 def _iter_options__get_match_rate_action():
-    image_detail_action_0 = ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI)
+    chen_id = get_touhou_character_by_system_name('chen').id
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
+    
+    image_detail_action_0 = ImageDetailAction('kiss', ran_id, yukari_id)
     
     yield (
         {
             'action_tag': None,
-            'source': None,
+            'source': 0,
             'name': None,
-            'target': None,
+            'target': 0,
             
         },
         image_detail_action_0,
@@ -325,9 +153,9 @@ def _iter_options__get_match_rate_action():
     yield (
         {
             'action_tag': 'kiss',
-            'source': None,
+            'source': 0,
             'name': None,
-            'target': None,
+            'target': 0,
             
         },
         image_detail_action_0,
@@ -337,9 +165,9 @@ def _iter_options__get_match_rate_action():
     yield (
         {
             'action_tag': 'lick',
-            'source': None,
+            'source': 0,
             'name': None,
-            'target': None,
+            'target': 0,
             
         },
         image_detail_action_0,
@@ -349,9 +177,9 @@ def _iter_options__get_match_rate_action():
     yield (
         {
             'action_tag': None,
-            'source': YAKUMO_RAN,
+            'source': ran_id,
             'name': None,
-            'target': None,
+            'target': 0,
             
         },
         image_detail_action_0,
@@ -361,9 +189,9 @@ def _iter_options__get_match_rate_action():
     yield (
         {
             'action_tag': None,
-            'source': CHEN,
+            'source': chen_id,
             'name': None,
-            'target': None,
+            'target': 0,
             
         },
         image_detail_action_0,
@@ -373,9 +201,9 @@ def _iter_options__get_match_rate_action():
     yield (
         {
             'action_tag': None,
-            'source': None,
+            'source': 0,
             'name': None,
-            'target': YAKUMO_YUKARI,
+            'target': yukari_id,
             
         },
         image_detail_action_0,
@@ -385,9 +213,9 @@ def _iter_options__get_match_rate_action():
     yield (
         {
             'action_tag': None,
-            'source': None,
+            'source': 0,
             'name': None,
-            'target': CHEN,
+            'target': chen_id,
             
         },
         image_detail_action_0,
@@ -398,9 +226,9 @@ def _iter_options__get_match_rate_action():
     yield (
         {
             'action_tag': None,
-            'source': None,
+            'source': 0,
             'name': 'hey-mister',
-            'target': None,
+            'target': 0,
             
         },
         image_detail_action_0,

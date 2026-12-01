@@ -3,7 +3,7 @@ from io import BytesIO
 import vampytest
 from scarletio import get_event_loop
 
-from ..data_base_connected import data_base_connected_save, DataBaseConnected
+from ..data_base_connected import data_base_connected_create, data_base_connected_save
 
 from .helpers import TestEntry
 
@@ -14,7 +14,7 @@ async def test__data_base_connected_save():
     
     This function is a coroutine.
     """
-    file_path = '/tmp/test.kd'
+    file_path = '/tmp/test.kdb'
     entry_type = TestEntry
     event_loop = get_event_loop()
     sync_io = BytesIO()
@@ -26,7 +26,7 @@ async def test__data_base_connected_save():
     entries = {}
     spaces = {}
     
-    data_base_connected = DataBaseConnected(
+    data_base_connected = data_base_connected_create(
         file_path,
         entry_type,
         event_loop,
@@ -81,7 +81,7 @@ async def test__data_base_connected_save__end_of_file():
     
     Case: end of file.
     """
-    file_path = '/tmp/test.kd'
+    file_path = '/tmp/test.kdb'
     entry_type = TestEntry
     event_loop = get_event_loop()
     sync_io = BytesIO()
@@ -93,7 +93,7 @@ async def test__data_base_connected_save__end_of_file():
     entries = {}
     spaces = {}
     
-    data_base_connected = DataBaseConnected(
+    data_base_connected = data_base_connected_create(
         file_path,
         entry_type,
         event_loop,

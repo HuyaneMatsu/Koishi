@@ -1,11 +1,14 @@
 import vampytest
 
-from ....plugins.touhou_core import YAKUMO_RAN, YAKUMO_YUKARI
+from ....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
 
 from ..rendering import _produce_multiple_action
 
 
 def _iter_options():
+    ran = get_touhou_character_by_system_name('yakumo_ran')
+    yukari = get_touhou_character_by_system_name('yakumo_yukari')
+    
     yield (
         (
             (
@@ -15,14 +18,14 @@ def _iter_options():
             ),
             (
                 'kiss',
-                YAKUMO_RAN,
-                YAKUMO_YUKARI,
+                ran,
+                yukari,
             ),
         ),
         (
             '.with_actions(\n'
-            '    (ACTION_TAG_KISS, None, None),\n'
-            '    (ACTION_TAG_KISS, YAKUMO_RAN, YAKUMO_YUKARI),\n'
+            '    (ACTION_TAG_KISS, 0, 0),\n'
+            '    (ACTION_TAG_KISS, yakumo_ran_id, yakumo_yukari_id),\n'
             ')'
         ),
     )

@@ -8,7 +8,7 @@ def _iter_options():
         {'kiss'},
         (
             '.with_action(\n'
-            '    ACTION_TAG_KISS, None, None,\n'
+            '    ACTION_TAG_KISS, 0, 0,\n'
             ')'
         ),
     )
@@ -17,8 +17,8 @@ def _iter_options():
         {'kiss', 'hug'},
         (
             '.with_actions(\n'
-            '    (ACTION_TAG_HUG, None, None),\n'
-            '    (ACTION_TAG_KISS, None, None),\n'
+            '    (ACTION_TAG_HUG, 0, 0),\n'
+            '    (ACTION_TAG_KISS, 0, 0),\n'
             ')'
         ),
     )

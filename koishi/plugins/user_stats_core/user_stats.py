@@ -15,18 +15,18 @@ from .helpers import generate_user_stats_defaults
 from .user_stats_calculated import user_stats_calculated_create
 
 
-USER_STATS_MODIFICATION_FLAG_CREDIBILITY = 1 << 0
-USER_STATS_MODIFICATION_FLAG_ITEM_ID_COSTUME = 1 << 1
-USER_STATS_MODIFICATION_FLAG_ITEM_ID_HEAD = 1 << 2
-USER_STATS_MODIFICATION_FLAG_ITEM_ID_SPECIES = 1 << 3
-USER_STATS_MODIFICATION_FLAG_ITEM_ID_WEAPON = 1 << 4
-USER_STATS_MODIFICATION_FLAG_RECOVERY_UNTIL = 1 << 5
-USER_STATS_MODIFICATION_FLAG_RECOVERY_UNTIL_NOTIFICATION_AT = 1 << 6
-USER_STATS_MODIFICATION_FLAG_STAT_BEDROOM = 1 << 7
-USER_STATS_MODIFICATION_FLAG_STAT_CHARM = 1 << 8
-USER_STATS_MODIFICATION_FLAG_STAT_CUTENESS = 1 << 9
-USER_STATS_MODIFICATION_FLAG_STAT_HOUSEWIFE = 1 << 10
-USER_STATS_MODIFICATION_FLAG_STAT_LOYALTY = 1 << 11
+USER_STATS_MODIFICATION_MASK_CREDIBILITY = 1 << 0
+USER_STATS_MODIFICATION_MASK_ITEM_ID_COSTUME = 1 << 1
+USER_STATS_MODIFICATION_MASK_ITEM_ID_HEAD = 1 << 2
+USER_STATS_MODIFICATION_MASK_ITEM_ID_SPECIES = 1 << 3
+USER_STATS_MODIFICATION_MASK_ITEM_ID_WEAPON = 1 << 4
+USER_STATS_MODIFICATION_MASK_RECOVERY_UNTIL = 1 << 5
+USER_STATS_MODIFICATION_MASK_RECOVERY_UNTIL_NOTIFICATION_AT = 1 << 6
+USER_STATS_MODIFICATION_MASK_STAT_BEDROOM = 1 << 7
+USER_STATS_MODIFICATION_MASK_STAT_CHARM = 1 << 8
+USER_STATS_MODIFICATION_MASK_STAT_CUTENESS = 1 << 9
+USER_STATS_MODIFICATION_MASK_STAT_HOUSEWIFE = 1 << 10
+USER_STATS_MODIFICATION_MASK_STAT_LOYALTY = 1 << 11
 
 
 class UserStats(RichAttributeErrorBaseType):
@@ -231,7 +231,7 @@ def user_stats_modify_stat_housewife_by(user_stats, value):
         value to modify by.
     """
     user_stats.stat_housewife = max(user_stats.stat_housewife + value, 0)
-    user_stats.modification_flags |= USER_STATS_MODIFICATION_FLAG_STAT_HOUSEWIFE
+    user_stats.modification_flags |= USER_STATS_MODIFICATION_MASK_STAT_HOUSEWIFE
     user_stats._cache_user_stats_calculated = None
 
 
@@ -248,7 +248,7 @@ def user_stats_modify_stat_cuteness_by(user_stats, value):
         value to modify by.
     """
     user_stats.stat_cuteness = max(user_stats.stat_cuteness + value, 0)
-    user_stats.modification_flags |= USER_STATS_MODIFICATION_FLAG_STAT_CUTENESS
+    user_stats.modification_flags |= USER_STATS_MODIFICATION_MASK_STAT_CUTENESS
     user_stats._cache_user_stats_calculated = None
 
 
@@ -265,7 +265,7 @@ def user_stats_modify_stat_bedroom_by(user_stats, value):
         value to modify by.
     """
     user_stats.stat_bedroom = max(user_stats.stat_bedroom + value, 0)
-    user_stats.modification_flags |= USER_STATS_MODIFICATION_FLAG_STAT_BEDROOM
+    user_stats.modification_flags |= USER_STATS_MODIFICATION_MASK_STAT_BEDROOM
     user_stats._cache_user_stats_calculated = None
 
 
@@ -282,7 +282,7 @@ def user_stats_modify_stat_charm_by(user_stats, value):
         value to modify by.
     """
     user_stats.stat_charm = max(user_stats.stat_charm + value, 0)
-    user_stats.modification_flags |= USER_STATS_MODIFICATION_FLAG_STAT_CHARM
+    user_stats.modification_flags |= USER_STATS_MODIFICATION_MASK_STAT_CHARM
     user_stats._cache_user_stats_calculated = None
 
 
@@ -299,7 +299,7 @@ def user_stats_modify_stat_loyalty_by(user_stats, value):
         value to modify by.
     """
     user_stats.stat_loyalty = max(user_stats.stat_loyalty + value, 0)
-    user_stats.modification_flags |= USER_STATS_MODIFICATION_FLAG_STAT_LOYALTY
+    user_stats.modification_flags |= USER_STATS_MODIFICATION_MASK_STAT_LOYALTY
     user_stats._cache_user_stats_calculated = None
 
 
@@ -316,7 +316,7 @@ def user_stats_set_recovering_until(user_stats, date_time):
         Amount to set to.
     """
     user_stats.recovering_until = date_time
-    user_stats.modification_flags |= USER_STATS_MODIFICATION_FLAG_RECOVERY_UNTIL
+    user_stats.modification_flags |= USER_STATS_MODIFICATION_MASK_RECOVERY_UNTIL
     user_stats._cache_user_stats_calculated = None
 
 
@@ -333,7 +333,7 @@ def user_stats_set_recovering_until_notification_at(user_stats, date_time):
         Amount to set to.
     """
     user_stats.recovering_until_notification_at = date_time
-    user_stats.modification_flags |= USER_STATS_MODIFICATION_FLAG_RECOVERY_UNTIL_NOTIFICATION_AT
+    user_stats.modification_flags |= USER_STATS_MODIFICATION_MASK_RECOVERY_UNTIL_NOTIFICATION_AT
     user_stats._cache_user_stats_calculated = None
 
 
@@ -350,7 +350,7 @@ def user_stats_modify_credibility_by(user_stats, value):
         value to modify by.
     """
     user_stats.credibility = max(user_stats.credibility + value, 0)
-    user_stats.modification_flags |= USER_STATS_MODIFICATION_FLAG_CREDIBILITY
+    user_stats.modification_flags |= USER_STATS_MODIFICATION_MASK_CREDIBILITY
     user_stats._cache_user_stats_calculated = None
 
 
@@ -367,7 +367,7 @@ def user_stats_set_item_id_costume(user_stats, item_id):
         Item identifier to set to.
     """
     user_stats.item_id_costume = item_id
-    user_stats.modification_flags |= USER_STATS_MODIFICATION_FLAG_ITEM_ID_COSTUME
+    user_stats.modification_flags |= USER_STATS_MODIFICATION_MASK_ITEM_ID_COSTUME
     user_stats._cache_user_stats_calculated = None
 
 
@@ -384,7 +384,7 @@ def user_stats_set_item_id_head(user_stats, item_id):
         Item identifier to set to.
     """
     user_stats.item_id_head = item_id
-    user_stats.modification_flags |= USER_STATS_MODIFICATION_FLAG_ITEM_ID_HEAD
+    user_stats.modification_flags |= USER_STATS_MODIFICATION_MASK_ITEM_ID_HEAD
     user_stats._cache_user_stats_calculated = None
 
 
@@ -401,7 +401,7 @@ def user_stats_set_item_id_species(user_stats, item_id):
         Item identifier to set to.
     """
     user_stats.item_id_species = item_id
-    user_stats.modification_flags |= USER_STATS_MODIFICATION_FLAG_ITEM_ID_SPECIES
+    user_stats.modification_flags |= USER_STATS_MODIFICATION_MASK_ITEM_ID_SPECIES
     user_stats._cache_user_stats_calculated = None
 
 
@@ -418,7 +418,7 @@ def user_stats_set_item_id_weapon(user_stats, item_id):
         Item identifier to set to.
     """
     user_stats.item_id_weapon = item_id
-    user_stats.modification_flags |= USER_STATS_MODIFICATION_FLAG_ITEM_ID_WEAPON
+    user_stats.modification_flags |= USER_STATS_MODIFICATION_MASK_ITEM_ID_WEAPON
     user_stats._cache_user_stats_calculated = None
 
 
@@ -443,40 +443,40 @@ def user_stats_collect_modifications(user_stats):
     
     modifications = {}
     
-    if modification_flags & USER_STATS_MODIFICATION_FLAG_CREDIBILITY:
+    if modification_flags & USER_STATS_MODIFICATION_MASK_CREDIBILITY:
         modifications['credibility'] = user_stats.credibility
     
-    if modification_flags & USER_STATS_MODIFICATION_FLAG_ITEM_ID_COSTUME:
+    if modification_flags & USER_STATS_MODIFICATION_MASK_ITEM_ID_COSTUME:
         modifications['item_id_costume'] = user_stats.item_id_costume
     
-    if modification_flags & USER_STATS_MODIFICATION_FLAG_ITEM_ID_HEAD:
+    if modification_flags & USER_STATS_MODIFICATION_MASK_ITEM_ID_HEAD:
         modifications['item_id_head'] = user_stats.item_id_head
     
-    if modification_flags & USER_STATS_MODIFICATION_FLAG_ITEM_ID_SPECIES:
+    if modification_flags & USER_STATS_MODIFICATION_MASK_ITEM_ID_SPECIES:
         modifications['item_id_species'] = user_stats.item_id_species
     
-    if modification_flags & USER_STATS_MODIFICATION_FLAG_ITEM_ID_WEAPON:
+    if modification_flags & USER_STATS_MODIFICATION_MASK_ITEM_ID_WEAPON:
         modifications['item_id_weapon'] = user_stats.item_id_weapon
     
-    if modification_flags & USER_STATS_MODIFICATION_FLAG_RECOVERY_UNTIL:
+    if modification_flags & USER_STATS_MODIFICATION_MASK_RECOVERY_UNTIL:
         modifications['recovering_until'] = user_stats.recovering_until
     
-    if modification_flags & USER_STATS_MODIFICATION_FLAG_RECOVERY_UNTIL_NOTIFICATION_AT:
+    if modification_flags & USER_STATS_MODIFICATION_MASK_RECOVERY_UNTIL_NOTIFICATION_AT:
         modifications['recovering_until_notification_at'] = user_stats.recovering_until_notification_at
     
-    if modification_flags & USER_STATS_MODIFICATION_FLAG_STAT_BEDROOM:
+    if modification_flags & USER_STATS_MODIFICATION_MASK_STAT_BEDROOM:
         modifications['stat_bedroom'] = user_stats.stat_bedroom
     
-    if modification_flags & USER_STATS_MODIFICATION_FLAG_STAT_CHARM:
+    if modification_flags & USER_STATS_MODIFICATION_MASK_STAT_CHARM:
         modifications['stat_charm'] = user_stats.stat_charm
     
-    if modification_flags & USER_STATS_MODIFICATION_FLAG_STAT_CUTENESS:
+    if modification_flags & USER_STATS_MODIFICATION_MASK_STAT_CUTENESS:
         modifications['stat_cuteness'] = user_stats.stat_cuteness
     
-    if modification_flags & USER_STATS_MODIFICATION_FLAG_STAT_HOUSEWIFE:
+    if modification_flags & USER_STATS_MODIFICATION_MASK_STAT_HOUSEWIFE:
         modifications['stat_housewife'] = user_stats.stat_housewife
     
-    if modification_flags & USER_STATS_MODIFICATION_FLAG_STAT_LOYALTY:
+    if modification_flags & USER_STATS_MODIFICATION_MASK_STAT_LOYALTY:
         modifications['stat_loyalty'] = user_stats.stat_loyalty
     
     return modifications

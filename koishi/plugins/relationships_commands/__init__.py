@@ -1,5 +1,5 @@
 from .checks import *
-from .command import *
+from .commands import *
 from .component_building import *
 from .constants import *
 from .content_building import *
@@ -14,7 +14,7 @@ from .relationship_listing_rendering_wide import *
 
 __all__ = (
     *checks.__all__,
-    *command.__all__,
+    *commands.__all__,
     *component_building.__all__,
     *constants.__all__,
     *content_building.__all__,

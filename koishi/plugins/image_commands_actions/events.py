@@ -7,11 +7,14 @@ from hata import Client, DiscordException, ERROR_CODES, MessageType, Permission,
 from ...bot_utils.multi_client_utils import get_first_client_with_message_create_permissions_from
 from ...bots import FEATURE_CLIENTS
 
-from ..user_settings import get_one_user_settings, get_preferred_client_in_channel
+from ..user_settings_core import preferred_client_get_in_channel, user_settings_get
 
-from .action import COOLDOWN_HANDLER, send_action_response_to, \
-    get_response_image_detail, create_response_embed, should_self_target, build_header
+from .action import (
+    COOLDOWN_HANDLER, build_header, create_response_embed, get_response_image_detail, send_action_response_to,
+    should_self_target
+)
 from .actions import ACTIONS
+
 
 # Optional dependencies
 from config import MARISA_MODE
@@ -213,8 +216,8 @@ async def message_create(client, message):
             raise
     
     # Select client based on user settings if available.
-    user_settings = await get_one_user_settings(message.author.id)
-    client = get_preferred_client_in_channel(
+    user_settings = await user_settings_get(message.author.id)
+    client = preferred_client_get_in_channel(
         message.channel, user_settings.preferred_client_id, client, PERMISSION_IMAGES
     )
     

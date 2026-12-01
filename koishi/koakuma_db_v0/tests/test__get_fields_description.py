@@ -2,7 +2,7 @@ import vampytest
 
 from ..constants import FIELD_FLAG_LISTING
 from ..custom_data_types import create_data_type_custom, create_data_type_listing
-from ..data_base_field import DataBaseField
+from ..data_base_field import data_base_field_create
 from ..data_types import STRING, UINT64
 from ..structure import get_fields_description
 
@@ -22,8 +22,8 @@ def _iter_options():
     
     yield (
         (
-            DataBaseField('nyan', STRING),
-            DataBaseField('rawr', UINT64),
+            data_base_field_create('nyan', STRING),
+            data_base_field_create('rawr', UINT64),
         ),
         (
             (0, 'nyan', STRING.id, None),
@@ -33,7 +33,7 @@ def _iter_options():
     
     yield (
         (
-            DataBaseField('nyan', string_listing),
+            data_base_field_create('nyan', string_listing),
         ),
         (
             (FIELD_FLAG_LISTING, 'nyan', STRING.id, None),
@@ -42,7 +42,7 @@ def _iter_options():
     
     yield (
         (
-            DataBaseField('nyan', structure),
+            data_base_field_create('nyan', structure),
         ),
         (
             (
@@ -59,7 +59,7 @@ def _iter_options():
     
     yield (
         (
-            DataBaseField('nyan', structure_listing),
+            data_base_field_create('nyan', structure_listing),
         ),
         (
             (
@@ -82,7 +82,7 @@ def test__get_fields_description(fields):
     
     Parameters
     ----------
-    fields : ``tuple<DataBaseField>``
+    fields : ``tuple<data_base_field_create>``
         Fields to describe to.
     
     Returns

@@ -1,9 +1,9 @@
-__all__ = ('DataBaseField',)
+__all__ = ('DataBaseField', 'data_base_field_create')
 
-from scarletio import RichAttributeErrorBaseType
+from scarletio import RichType
 
 
-class DataBaseField(RichAttributeErrorBaseType):
+class DataBaseField(metaclass = RichType, rich_type_feature_flags = ~0):
     """
     Represents a field of a data base.
 
@@ -16,58 +16,26 @@ class DataBaseField(RichAttributeErrorBaseType):
         Data type.
     """
     __slots__ = ('data_type', 'name')
+
+
+def data_base_field_create(name, data_type):
+    """
+    Creates a nwe data base field.
     
-    def __new__(cls, name, data_type):
-        """
-        Creates a nwe data base field.
-        
-        Parameters
-        ----------
-        name : `str`
-            The field's name.
-        
-        data_type : ``DataType``
-            Data type.
-        """
-        assert (name is not None) and (type(name) is str) and name
-        self = object.__new__(cls)
-        self.data_type = data_type
-        self.name = name
-        return self
-        
+    Parameters
+    ----------
+    name : `str`
+        The field's name.
     
-    def __repr__(self):
-        """Returns repr(self)."""
-        repr_parts = ['<', type(self).__name__]
-        
-        # name
-        repr_parts.append(' name = ')
-        repr_parts.append(repr(self.name))
-        
-        # data_type
-        repr_parts.append(', data_type = ')
-        repr_parts.append(self.data_type.name)
-        
-        repr_parts.append('>')
-        return ''.join(repr_parts)
+    data_type : ``DataType``
+        Data type.
     
-    
-    def __eq__(self, other):
-        """Returns self == other."""
-        if type(self) is not type(other):
-            return NotImplemented
-        
-        # data_type
-        if self.data_type is not other.data_type:
-            return False
-        
-        # name
-        if self.name != other.name:
-            return False
-        
-        return True
-    
-    
-    def __hash__(self):
-        """Returns hash(self)."""
-        return hash(self.data_type) ^ hash(self.name)
+    Returns
+    -------
+    data_base_field : ``DataBaseField``
+    """
+    assert (name is not None) and (type(name) is str) and name
+    data_base_field = object.__new__(DataBaseField)
+    data_base_field.data_type = data_type
+    data_base_field.name = name
+    return data_base_field

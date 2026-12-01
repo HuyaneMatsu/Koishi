@@ -1,10 +1,8 @@
-from .checks import *
 from .commands import *
-from .embed_builders import *
+from .component_building import *
 
 
 __all__ = (
-    *checks.__all__,
     *commands.__all__,
-    *embed_builders.__all__,
+    *component_building.__all__,
 )

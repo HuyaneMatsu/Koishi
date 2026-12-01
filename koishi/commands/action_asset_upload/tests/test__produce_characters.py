@@ -1,26 +1,30 @@
 import vampytest
 
-from ....plugins.touhou_core import CHEN, YAKUMO_RAN, YAKUMO_YUKARI
+from ....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
 
 from ..rendering import _produce_characters
 
 
 def _iter_options():
+    chen = get_touhou_character_by_system_name('chen')
+    ran = get_touhou_character_by_system_name('yakumo_ran')
+    yukari = get_touhou_character_by_system_name('yakumo_yukari')
+    
     yield (
-        {CHEN},
+        {chen},
         (
             '.with_character(\n'
-            '    CHEN,\n'
+            '    chen_id,\n'
             ')'
         ),
     )
     
     yield (
-        {YAKUMO_YUKARI, YAKUMO_RAN},
+        {yukari, ran},
         (
             '.with_characters(\n'
-            '    YAKUMO_RAN,\n'
-            '    YAKUMO_YUKARI,\n'
+            '    yakumo_ran_id,\n'
+            '    yakumo_yukari_id,\n'
             ')'
         ),
     )

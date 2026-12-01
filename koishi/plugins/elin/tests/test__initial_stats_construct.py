@@ -18,7 +18,7 @@ def _iter_options():
         CLASS_ID_PRIEST,
         {
             STAT_ID_FEAT_DEMIGOD : 1,
-            STAT_ID_FEAT_DEVOUT : 1,
+            STAT_ID_FEAT_DEVOUT : 2,
         },
     )
 

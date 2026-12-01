@@ -15,7 +15,7 @@ def _iter_options():
     
     yield (
         goal_create_default(),
-        '\*none\*',
+        '\\*none\\*',
     )
     
     yield (

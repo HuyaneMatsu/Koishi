@@ -1,7 +1,7 @@
 __all__ = ()
 
 from ..reminder_notification_delivery_core import try_channel_create, try_message_create, try_user_get
-from ..user_settings import get_preferred_client_for_user
+from ..user_settings_core import preferred_client_get_for_user
 
 from .component_building import build_notification_components
 from .queries import set_entry_as_delayed_with_connector, set_entry_as_notified_with_connector
@@ -33,7 +33,7 @@ async def notify_user(entry, connector):
             success = False
             break
         
-        client = get_preferred_client_for_user(user, preferred_client_id, None)
+        client = preferred_client_get_for_user(user, preferred_client_id, None)
         channel, set_as_notified = await try_channel_create(client, user_id)
         if channel is None:
             success = False

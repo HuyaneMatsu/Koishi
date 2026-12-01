@@ -70,7 +70,7 @@ def _iter_options():
 
 @vampytest._(vampytest.call_from(_iter_options()).returning_last())
 def test__build_remind_me_create_components(remind_me, now):
-    output = [*build_remind_me_create_components(remind_me, now)]
+    output = build_remind_me_create_components(remind_me, now)
     for element in output:
         vampytest.assert_instance(element, Component)
     

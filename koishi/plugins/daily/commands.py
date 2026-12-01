@@ -3,7 +3,7 @@ __all__ = ()
 from datetime import datetime as DateTime, timezone as TimeZone
 from math import floor
 
-from hata import DiscordException, ERROR_CODES, KOKORO, create_button
+from hata import DiscordException, ERROR_CODES, KOKORO
 from hata.ext.slash import P
 from scarletio import Task
 
@@ -16,25 +16,25 @@ from ..relationships_core import (
     deepen_and_boost_relationship, get_extender_relationship_and_relationship_and_user_like_at
 )
 from ..user_balance import (
-    user_balance_get, user_balance_get_many, user_balance_modify_balance_by, user_balance_set_streak,
-    user_balance_set_daily_can_claim_at, user_balance_increment_count_daily_self,
-    user_balance_increment_count_daily_for_related, user_balance_increment_count_daily_by_related,
-    user_balance_set_daily_reminded
+    user_balance_get, user_balance_get_many, user_balance_increment_count_daily_by_related,
+    user_balance_increment_count_daily_for_related, user_balance_increment_count_daily_self,
+    user_balance_modify_balance_by, user_balance_set_daily_can_claim_at, user_balance_set_daily_reminded,
+    user_balance_set_streak
 )
-from ..user_settings import (
-    USER_SETTINGS_CUSTOM_ID_NOTIFICATION_DAILY_BY_WAIFU_DISABLE, USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_DAILY_BY_WAIFU,
-    get_one_user_settings, get_preferred_client_for_user
+from ..user_settings_core import (
+    USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_DAILY_BY_WAIFU, preferred_client_get_for_user, user_settings_get,
+    user_settings_modify_notification_acknowledgement_flags, user_settings_save
 )
 
-from .embed_builders import (
-    build_embed_already_claimed_other, build_embed_already_claimed_self, build_embed_daily_claimed_other,
-    build_embed_daily_claimed_other_notification, build_embed_daily_claimed_self
+from .component_building import (
+    build_already_claimed_other_components, build_already_claimed_self_components, build_daily_claimed_other_components,
+    build_daily_claimed_other_notification_components, build_daily_claimed_self_components
 )
 from .helpers import should_top_gg_notify
 from .related_completion import autocomplete_related_name, remove_comment
 
 
-async def _try_respond(client, interaction_event, content, embed):
+async def _try_respond(client, interaction_event, content, components):
     """
     Tries to respond by editing the acknowledged message. If it fails then tries to create a new message instead.
     
@@ -51,14 +51,14 @@ async def _try_respond(client, interaction_event, content, embed):
     content : `None | str`
         Content to send.
     
-    embed : ``None | Embed``
-        Embed to send.
+    components : ``None | list<Component``
+        Components to send.
     """
     try:
         await client.interaction_response_message_edit(
             interaction_event,
             content = content,
-            embed = embed,
+            components = components,
         )
     except GeneratorExit:
         raise
@@ -97,7 +97,7 @@ async def _try_respond(client, interaction_event, content, embed):
         await client.message_create(
             interaction_event.channel,
             content = content,
-            embed = embed,
+            components = components,
         )
     except GeneratorExit:
         raise
@@ -145,7 +145,7 @@ async def claim_daily_for_yourself(client, interaction_event):
             client,
             interaction_event,
             None,
-            build_embed_already_claimed_self(daily_can_claim_at),
+            build_already_claimed_self_components(daily_can_claim_at),
         )
         return
     
@@ -167,7 +167,7 @@ async def claim_daily_for_yourself(client, interaction_event):
             client,
             interaction_event,
             None,
-            build_embed_daily_claimed_self(
+            build_daily_claimed_self_components(
                 received,
                 balance_new,
                 streak,
@@ -239,7 +239,7 @@ async def claim_daily_for_other(client, interaction_event, extender_relationship
             client,
             interaction_event,
             None,
-            build_embed_already_claimed_other(
+            build_already_claimed_other_components(
                 target_daily_can_claim_at, target_user, interaction_event.guild_id
             ),
         )
@@ -269,7 +269,7 @@ async def claim_daily_for_other(client, interaction_event, extender_relationship
             client,
             interaction_event,
             None,
-            build_embed_daily_claimed_other(
+            build_daily_claimed_other_components(
                 received, balance_new, streak, streak_new, target_user, interaction_event.guild_id
             ),
         ),
@@ -304,19 +304,33 @@ async def claim_daily_for_other(client, interaction_event, extender_relationship
             raise
     
     if (not target_user.bot):
-        target_user_settings = await get_one_user_settings(target_user.id)
+        target_user_settings = await user_settings_get(target_user.id)
         if (target_user_settings.notification_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_DAILY_BY_WAIFU) & 1:
-            await send_embed_to(
-                get_preferred_client_for_user(target_user, target_user_settings.preferred_client_id, client),
-                target_user.id,
-                build_embed_daily_claimed_other_notification(
-                    received, balance_new, streak_new, source_user, interaction_event.guild_id
-                ),
-                create_button(
-                    'I don\'t want notifs, nya!!',
-                    custom_id = USER_SETTINGS_CUSTOM_ID_NOTIFICATION_DAILY_BY_WAIFU_DISABLE,
-                ),
+            add_disable_notifications_button = (
+                not ((target_user_settings.notification_acknowledgement_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_DAILY_BY_WAIFU) & 1)
             )
+            await send_embed_to(
+                preferred_client_get_for_user(target_user, target_user_settings.preferred_client_id, client),
+                target_user.id,
+                None,
+                build_daily_claimed_other_notification_components(
+                    received,
+                    balance_new,
+                    streak_new,
+                    source_user,
+                    interaction_event.guild_id,
+                    add_disable_notifications_button,
+                )
+            )
+            if add_disable_notifications_button:
+                user_settings_modify_notification_acknowledgement_flags(
+                    target_user_settings,
+                    (
+                        target_user_settings.notification_acknowledgement_flags |
+                        (1 << USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_DAILY_BY_WAIFU)
+                    )
+                )
+                await user_settings_save(target_user_settings)
 
 
 @FEATURE_CLIENTS.interactions(

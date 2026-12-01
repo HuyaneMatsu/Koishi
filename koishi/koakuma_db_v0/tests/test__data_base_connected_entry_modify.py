@@ -3,7 +3,7 @@ from io import BytesIO
 import vampytest
 from scarletio import get_event_loop
 
-from ..data_base_connected import data_base_connected_entry_modify, DataBaseConnected
+from ..data_base_connected import data_base_connected_create, data_base_connected_entry_modify
 
 from .helpers import TestEntry
 
@@ -16,7 +16,7 @@ async def test__data_base_connected_entry_modify__same_length():
     
     Case: Same length.
     """
-    file_path = '/tmp/test.kd'
+    file_path = '/tmp/test.kdb'
     entry_type = TestEntry
     event_loop = get_event_loop()
     sync_io = BytesIO()
@@ -29,10 +29,10 @@ async def test__data_base_connected_entry_modify__same_length():
     spaces = {}
     
     
-    entry = TestEntry((20, 23, 1, 'shrimp', 517),)
+    entry = tuple.__new__(TestEntry, (20, 23, 1, 'shrimp', 517),)
     entries[entry.id] = entry
     
-    data_base_connected = DataBaseConnected(
+    data_base_connected = data_base_connected_create(
         file_path,
         entry_type,
         event_loop,
@@ -45,7 +45,7 @@ async def test__data_base_connected_entry_modify__same_length():
         spaces,
     )
     
-    output = data_base_connected_entry_modify(data_base_connected, entry, name = 'mrrrrr')
+    output = data_base_connected_entry_modify(data_base_connected, entry, [('name', 'mrrrrr')])
     
     vampytest.assert_instance(output, TestEntry)
     vampytest.assert_eq(output[0], 20)
@@ -90,7 +90,7 @@ async def test__data_base_connected_entry_modify__different_length():
     
     Case: Different length.
     """
-    file_path = '/tmp/test.kd'
+    file_path = '/tmp/test.kdb'
     entry_type = TestEntry
     event_loop = get_event_loop()
     sync_io = BytesIO()
@@ -103,10 +103,10 @@ async def test__data_base_connected_entry_modify__different_length():
     spaces = {}
     
     
-    entry = TestEntry((20, 23, 1, 'shrimp', 517),)
+    entry = tuple.__new__(TestEntry, (20, 23, 1, 'shrimp', 517),)
     entries[entry.id] = entry
     
-    data_base_connected = DataBaseConnected(
+    data_base_connected = data_base_connected_create(
         file_path,
         entry_type,
         event_loop,
@@ -119,7 +119,7 @@ async def test__data_base_connected_entry_modify__different_length():
         spaces,
     )
     
-    output = data_base_connected_entry_modify(data_base_connected, entry, name = 'fry')
+    output = data_base_connected_entry_modify(data_base_connected, entry, [('name', 'fry')])
     
     vampytest.assert_instance(output, TestEntry)
     vampytest.assert_eq(output[0], end_position)

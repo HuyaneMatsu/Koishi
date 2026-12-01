@@ -4,7 +4,7 @@ from scarletio import IgnoreCaseMultiValueDictionary, copy_docs
 from scarletio.web_common import URL
 from scarletio.web_common.headers import CONTENT_TYPE
 
-from ...user_settings import PREFERRED_IMAGE_SOURCE_WAIFU_PICS
+from ...user_settings_core import USER_SETTINGS_PREFERRED_IMAGE_SOURCE_WAIFU_PICS
 
 from ..image_detail import ImageDetailProvided
 
@@ -147,4 +147,4 @@ class ImageHandlerWaifuPics(ImageHandlerRequestBase):
     
     @copy_docs(ImageHandlerRequestBase.get_image_source)
     def get_image_source(self):
-        return PREFERRED_IMAGE_SOURCE_WAIFU_PICS
+        return USER_SETTINGS_PREFERRED_IMAGE_SOURCE_WAIFU_PICS

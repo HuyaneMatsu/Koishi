@@ -18,8 +18,9 @@ from ..user_balance import (
     user_balance_remove_allocation, user_balance_modify_balance_by, user_balance_modify_relationship_value_by,
     user_balance_set_relationship_value, user_balance_increment_relationship_divorces
 )
-from ..user_settings import (
-    USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_PROPOSAL, get_one_user_settings, get_preferred_client_for_user
+from ..user_settings_core import (
+    USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_PROPOSAL, preferred_client_get_for_user, user_settings_get,
+    user_settings_modify_notification_acknowledgement_flags, user_settings_save
 )
 
 from .checks import (
@@ -186,10 +187,10 @@ async def handle_break_up_confirmation(
         # Notify
         
         if not target_user.bot:
-            target_user_user_settings = await get_one_user_settings(target_user_id)
+            target_user_user_settings = await user_settings_get(target_user_id)
             
             await send_embed_to(
-                get_preferred_client_for_user(target_user, target_user_user_settings.preferred_client_id, client),
+                preferred_client_get_for_user(target_user, target_user_user_settings.preferred_client_id, client),
                 target_user.id,
                 None,
                 [
@@ -592,10 +593,10 @@ async def handle_relationship_proposal_accept(
                 )
             
             else:
-                source_user_settings = await get_one_user_settings(source_user.id)
+                source_user_settings = await user_settings_get(source_user.id)
                 
                 await send_embed_to(
-                    get_preferred_client_for_user(source_user, source_user_settings.preferred_client_id, client),
+                    preferred_client_get_for_user(source_user, source_user_settings.preferred_client_id, client),
                     source_user,
                     None,
                     [
@@ -713,9 +714,9 @@ async def handle_relationship_proposal_reject(
                 )
             
             else:
-                source_user_settings = await get_one_user_settings(source_user.id)
+                source_user_settings = await user_settings_get(source_user.id)
                 await send_embed_to(
-                    get_preferred_client_for_user(source_user, source_user_settings.preferred_client_id, client),
+                    preferred_client_get_for_user(source_user, source_user_settings.preferred_client_id, client),
                     source_user,
                     None,
                     [
@@ -825,22 +826,37 @@ async def handle_relationship_proposal_cancel(
                     components = [
                         create_text_display(target_user.mention),
                         *build_relationship_request_cancellation_notification_components(
-                            source_user, relationship_request, interaction_event.guild_id
+                            source_user, relationship_request, interaction_event.guild_id, False
                         ),
                     ],
                 )
             
             else:
-                target_user_settings = await get_one_user_settings(target_user.id)
+                target_user_settings = await user_settings_get(target_user.id)
                 if (target_user_settings.notification_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_PROPOSAL) & 1:
+                    add_disable_notifications_button = (
+                        not ((target_user_settings.notification_acknowledgement_flags >> USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_PROPOSAL) & 1)
+                    )
                     await send_embed_to(
-                        get_preferred_client_for_user(target_user, target_user_settings.preferred_client_id, client),
+                        preferred_client_get_for_user(target_user, target_user_settings.preferred_client_id, client),
                         target_user,
                         None,
                         build_relationship_request_cancellation_notification_components(
-                            source_user, relationship_request, interaction_event.guild_id
+                            source_user,
+                            relationship_request,
+                            interaction_event.guild_id,
+                            add_disable_notifications_button,
                         ),
                     )
+                    if add_disable_notifications_button:
+                        user_settings_modify_notification_acknowledgement_flags(
+                            target_user_settings,
+                            (
+                                target_user_settings.notification_acknowledgement_flags |
+                                (1 << USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_PROPOSAL)
+                            )
+                        )
+                        await user_settings_save(target_user_settings)
         return
     
     await client.interaction_followup_message_create(

@@ -3,7 +3,7 @@ from io import BytesIO
 import vampytest
 from scarletio import get_event_loop
 
-from ..data_base_connected import data_base_connected_entry_delete, DataBaseConnected
+from ..data_base_connected import data_base_connected_create, data_base_connected_entry_delete
 
 from .helpers import TestEntry
 
@@ -14,7 +14,7 @@ async def test__data_base_connected_entry_delete():
     
     This function is a coroutine.
     """
-    file_path = '/tmp/test.kd'
+    file_path = '/tmp/test.kdb'
     entry_type = TestEntry
     event_loop = get_event_loop()
     sync_io = BytesIO()
@@ -30,7 +30,7 @@ async def test__data_base_connected_entry_delete():
     entry = TestEntry((20, 23, 1, 'shrimp', 517),)
     entries[entry.id] = entry
     
-    data_base_connected = DataBaseConnected(
+    data_base_connected = data_base_connected_create(
         file_path,
         entry_type,
         event_loop,

@@ -45,10 +45,19 @@ def _iter_options():
     yield (
         adventure,
         adventure_action,
+        1200,
+        1000,
+        True,
         [
             create_text_display(
                 f'### Gardening at {LOCATIONS[LOCATION_ID_HUMAN_VILLAGE_OUTSKIRTS].name} for '
                 f'{TARGETS[TARGET_ID_HUMAN_VILLAGE_OUTSKIRTS_GARDENING_SCARLET_ONION].name}'
+            ),
+            create_separator(),
+            create_text_display(
+                'Energy: 0 / 0\n'
+                'Time: 0 second / 0 second\n'
+                'Used inventory: 1 / 1.2 kg'
             ),
             create_separator(),
             create_row(
@@ -77,7 +86,7 @@ def _iter_options():
                 ),
                 create_button(
                     'I don\'t want notifs, nya!!',
-                    custom_id = 'user_settings.notification_adventure_action.disable',
+                    custom_id = 'user_settings.notification_flags.change.7.0',
                 ),
             ),
         ],
@@ -115,10 +124,19 @@ def _iter_options():
     yield (
         adventure,
         adventure_action,
+        1200,
+        1000,
+        False,
         [
             create_text_display(
                 f'### Gardening at {LOCATIONS[LOCATION_ID_HUMAN_VILLAGE_OUTSKIRTS].name} for '
                 f'{TARGETS[TARGET_ID_HUMAN_VILLAGE_OUTSKIRTS_GARDENING_SCARLET_ONION].name}'
+            ),
+            create_separator(),
+            create_text_display(
+                'Energy: 0 / 0\n'
+                'Time: 0 second / 0 second\n'
+                'Used inventory: 1 / 1.2 kg'
             ),
             create_separator(),
             create_text_display(
@@ -155,33 +173,18 @@ def _iter_options():
                         f'adventure.action.battle.{user_id:x}.{adventure_entry_id:x}.{0:x}'
                     ),
                 ),
-                create_button(
-                    'I don\'t want notifs, nya!!',
-                    custom_id = 'user_settings.notification_adventure_action.disable',
-                ),
             ),
         ],
     )
 
 
 @vampytest._(vampytest.call_from(_iter_options()).returning_last())
-def test__build_adventure_action_notification_components(adventure, adventure_action):
-    """
-    Tests whether ``build_adventure_action_notification_components`` works as intended.
-    
-    Parameters
-    ----------
-    adventure : ``Adventure``
-        The adventure the user is on.
-    
-    adventure_action : ``AdventureAction``
-        The adventure action to display.
-    
-    Returns
-    -------
-    output : ``list<Component>``
-    """
-    output = build_adventure_action_notification_components(adventure, adventure_action)
+def test__build_adventure_action_notification_components(
+    adventure, adventure_action, inventory_total, inventory_exhausted, add_disable_notifications_button
+):
+    output = build_adventure_action_notification_components(
+        adventure, adventure_action, inventory_total, inventory_exhausted, add_disable_notifications_button
+    )
     
     vampytest.assert_instance(output, list)
     for element in output:

@@ -1,63 +1,68 @@
 import vampytest
 
+from ....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
+
 from ...image_handling_core import (
     ImageDetailMatcherContextSensitive, ImageDetailStatic, ImageHandlerStatic, WEIGHT_DIRECT_MATCH,
     WEIGHT_OPPOSITE_MATCH
 )
-from ...touhou_core import IZAYOI_SAKUYA, KAENBYOU_RIN, KOMEIJI_KOISHI, KOMEIJI_SATORI
-from ...user_settings import PREFERRED_IMAGE_SOURCE_TOUHOU
+from ...user_settings_core import USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU
 
 from ..character_preference import get_match_groups
 
 
 def _iter_options():
+    orin_id = get_touhou_character_by_system_name('kaenbyou_rin').id
+    koishi_id = get_touhou_character_by_system_name('komeiji_koishi').id
+    satori_id = get_touhou_character_by_system_name('komeiji_satori').id
+    sakuya_id = get_touhou_character_by_system_name('izayoi_sakuya').id
     
     
     image_detail_0 = ImageDetailStatic(
         'https://orindance.party/',
     ).with_action(
-        'kiss', KOMEIJI_KOISHI, KOMEIJI_SATORI,
+        'kiss', koishi_id, satori_id,
     )
     
     image_detail_1 = ImageDetailStatic(
         'https://orindance.party/'
     ).with_action(
-        'kiss', KOMEIJI_SATORI, KOMEIJI_KOISHI,
+        'kiss', satori_id, koishi_id,
     )
     
     image_detail_2 = ImageDetailStatic(
         'https://orindance.party/'
     ).with_actions(
-        ('kiss', KOMEIJI_KOISHI, KOMEIJI_SATORI),
-        ('kiss', KOMEIJI_SATORI, KOMEIJI_KOISHI),
+        ('kiss', koishi_id, satori_id),
+        ('kiss', satori_id, koishi_id),
     )
     
     image_detail_3 = ImageDetailStatic(
         'https://orindance.party/'
     ).with_action(
-        'kiss', KOMEIJI_KOISHI, KAENBYOU_RIN
+        'kiss', koishi_id, orin_id
     )
     
     image_detail_4 = ImageDetailStatic(
         'https://orindance.party/'
     ).with_action(
-        'kiss', KOMEIJI_SATORI, KAENBYOU_RIN
+        'kiss', satori_id, orin_id
     )
     
     image_detail_5 = ImageDetailStatic(
         'https://orindance.party/'
     ).with_action(
-        'kiss', KAENBYOU_RIN, KOMEIJI_SATORI,
+        'kiss', orin_id, satori_id,
     )
     
     image_detail_6 = ImageDetailStatic(
         'https://orindance.party/'
     ).with_action(
-        'kiss', KAENBYOU_RIN, KOMEIJI_KOISHI,
+        'kiss', orin_id, koishi_id,
     )
     
     image_handler = ImageHandlerStatic(
-        PREFERRED_IMAGE_SOURCE_TOUHOU,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
         [
             image_detail_0,
             image_detail_1,
@@ -71,7 +76,9 @@ def _iter_options():
     
     yield (
         image_handler,
-        {KOMEIJI_KOISHI.system_name},
+        {
+            koishi_id,
+        },
         None,
         {
             WEIGHT_DIRECT_MATCH + 0: [image_detail_0, image_detail_2, image_detail_3],
@@ -80,8 +87,12 @@ def _iter_options():
 
     yield (
         image_handler,
-        {KOMEIJI_KOISHI.system_name},
-        {KOMEIJI_SATORI.system_name},
+        {
+            koishi_id,
+        },
+        {
+            satori_id,
+        },
         {
             WEIGHT_DIRECT_MATCH + WEIGHT_DIRECT_MATCH : [image_detail_3, image_detail_5],
             WEIGHT_DIRECT_MATCH + 0 : [image_detail_0, image_detail_2],
@@ -90,7 +101,9 @@ def _iter_options():
     
     yield (
         image_handler,
-        {IZAYOI_SAKUYA.system_name},
+        {
+            sakuya_id,
+        },
         None,
         {},
     )
@@ -98,8 +111,12 @@ def _iter_options():
     # Not optimal
     yield (
         image_handler,
-        {KOMEIJI_KOISHI.system_name},
-        {KOMEIJI_KOISHI.system_name},
+        {
+            koishi_id,
+        },
+        {
+            koishi_id,
+        },
         {
             WEIGHT_DIRECT_MATCH + 0 + WEIGHT_OPPOSITE_MATCH: [
                 image_detail_0, image_detail_1, image_detail_2, image_detail_3, image_detail_6
@@ -109,22 +126,19 @@ def _iter_options():
 
 
 @vampytest._(vampytest.call_from(_iter_options()).returning_last())
-def test__get_match_groups(image_handler, source_character_system_names, target_character_system_names):
+def test__get_match_groups(image_handler, source_character_ids, target_character_ids):
     """
     Tests whether ``get_match_groups`` works as intended.
     
     Parameters
     ----------
     image_handler : `ImageHandlerBase`
-        Image handler.
-    source_character_system_names : `None | set<str>`
-        Character system names to match the source user.
-    target_character_system_names : `None | set<str>`
-        Character system names to match the target user.
+    source_character_ids : `None | set<int>`
+    target_character_ids : `None | set<int>`
     
     Returns
     -------
     match_groups_by_weight : `dict<int, list<ImageDetailBase>>`
     """
-    matcher = ImageDetailMatcherContextSensitive(source_character_system_names, target_character_system_names)
+    matcher = ImageDetailMatcherContextSensitive(source_character_ids, target_character_ids)
     return get_match_groups(image_handler, matcher)

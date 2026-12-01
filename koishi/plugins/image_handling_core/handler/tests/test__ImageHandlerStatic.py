@@ -1,8 +1,9 @@
 import vampytest
 
+from .....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
+
 from ....image_commands_actions.asset_listings.constants import ACTION_TAG_FEED
-from ....touhou_core import KOMEIJI_KOISHI, KOMEIJI_SATORI
-from ....user_settings import PREFERRED_IMAGE_SOURCE_NONE, PREFERRED_IMAGE_SOURCE_TOUHOU
+from ....user_settings_core import USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE, USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU
 
 from ...image_detail import ImageDetailBase, ImageDetailStatic
 
@@ -27,7 +28,7 @@ def test__ImageHandlerStatic__new():
     """
     Asserts whether ``ImageHandlerStatic.__new__`` works as intended.
     """
-    source = PREFERRED_IMAGE_SOURCE_TOUHOU
+    source = USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU
     image_detail_0 = ImageDetailStatic('https://orindance.party/')
     
     image_handler = ImageHandlerStatic(source, [image_detail_0])
@@ -41,7 +42,7 @@ def _iter_options__eq():
     image_detail_0 = ImageDetailStatic('https://orindance.party/')
     
     keyword_parameters = {
-        'source': PREFERRED_IMAGE_SOURCE_TOUHOU,
+        'source': USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
         'images': [image_detail_0],
     }
     
@@ -55,7 +56,7 @@ def _iter_options__eq():
         keyword_parameters,
         {
             **keyword_parameters,
-            'source': PREFERRED_IMAGE_SOURCE_NONE,
+            'source': USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE,
         },
         False,
     )
@@ -100,7 +101,7 @@ def _iter_options__cg_get_image():
     
     yield (
         {
-            'source': PREFERRED_IMAGE_SOURCE_TOUHOU,
+            'source': USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
             'images': [],
         },
         None,
@@ -109,7 +110,7 @@ def _iter_options__cg_get_image():
     
     yield (
         {
-            'source': PREFERRED_IMAGE_SOURCE_TOUHOU,
+            'source': USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
             'images': [image_detail_0],
         },
         None,
@@ -155,7 +156,7 @@ def _iter_options__get_weight():
     
     yield (
         {
-            'source': PREFERRED_IMAGE_SOURCE_TOUHOU,
+            'source': USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
             'images': [],
         },
         None,
@@ -164,7 +165,7 @@ def _iter_options__get_weight():
     
     yield (
         {
-            'source': PREFERRED_IMAGE_SOURCE_TOUHOU,
+            'source': USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
             'images': [image_detail_0],
         },
         None,
@@ -206,7 +207,7 @@ def _iter_options__is_character_filterable():
     
     yield (
         {
-            'source': PREFERRED_IMAGE_SOURCE_TOUHOU,
+            'source': USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
             'images': [image_detail_0],
         },
         None,
@@ -248,7 +249,7 @@ def _iter_options__iter_character_filterable():
     
     yield (
         {
-            'source': PREFERRED_IMAGE_SOURCE_TOUHOU,
+            'source': USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
             'images': [image_detail_0],
         },
         None,
@@ -257,7 +258,7 @@ def _iter_options__iter_character_filterable():
     
     yield (
         {
-            'source': PREFERRED_IMAGE_SOURCE_TOUHOU,
+            'source': USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
             'images': [],
         },
         None,
@@ -301,20 +302,20 @@ def _iter_options__get_image_source():
     
     yield (
         {
-            'source': PREFERRED_IMAGE_SOURCE_TOUHOU,
+            'source': USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
             'images': [image_detail_0],
         },
         None,
-        PREFERRED_IMAGE_SOURCE_TOUHOU,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU,
     )
     
     yield (
         {
-            'source': PREFERRED_IMAGE_SOURCE_NONE,
+            'source': USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE,
             'images': [image_detail_0],
         },
         None,
-        PREFERRED_IMAGE_SOURCE_NONE,
+        USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE,
     )
 
 
@@ -352,7 +353,7 @@ def test__ImageHandlerStatic__add():
     """
     Tests whether ``ImageHandlerStatic.add`` works as intended.
     """
-    image_handler = ImageHandlerStatic(PREFERRED_IMAGE_SOURCE_TOUHOU, [])
+    image_handler = ImageHandlerStatic(USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU, [])
     
     url = 'https://orindance.party/'
     
@@ -366,7 +367,10 @@ def test__ImageHandlerStatic__create_action_subset():
     """
     Tests whether ``ImageHandlerStatic.create_action_subset`` works as intended.
     """
-    source = PREFERRED_IMAGE_SOURCE_TOUHOU
+    koishi = get_touhou_character_by_system_name('komeiji_koishi')
+    satori = get_touhou_character_by_system_name('komeiji_satori')
+    
+    source = USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU
     
     image_detail_0 = ImageDetailStatic(
         'https://orindance.party/'
@@ -374,7 +378,7 @@ def test__ImageHandlerStatic__create_action_subset():
     image_detail_1 = ImageDetailStatic(
         'https://orindance.party/'
     ).with_action(
-        ACTION_TAG_FEED, KOMEIJI_KOISHI, KOMEIJI_SATORI,
+        ACTION_TAG_FEED, koishi, satori,
     )
     
     image_handler = ImageHandlerStatic(

@@ -167,23 +167,36 @@ def _put_string_field_into(title, string, default, into):
     return into
 
 
-def _get_character_names(characters):
+def _get_character_names(touhou_character_id_listing):
     """
     Gets the given characters' names.
     
     Parameters
     ----------
-    characters : `None | tuple<TouhouCharacter>`
-        Characters to get their names of.
+    touhou_character_id_listing : `None | tuple<int>`
     
     Returns
     -------
     character_names : `None | tuple<str>`
     """
-    if characters is None:
-        character_names = None
-    else:
-        character_names = (*(character.name for character in characters),)
+    from ...plugins_system.touhou_core_v2 import TOUHOU_CHARACTER_DATA_BASE, produce_touhou_character_name
+    character_names = None
+    
+    if (touhou_character_id_listing is not None):
+        for touhou_character_id in touhou_character_id_listing:
+            try:
+                touhou_character = TOUHOU_CHARACTER_DATA_BASE.entries[touhou_character_id]
+            except KeyError:
+                continue
+        
+            if character_names is None:
+                character_names = []
+            
+            character_names.append(''.join([*produce_touhou_character_name(touhou_character)]))
+    
+    
+    if (character_names is not None):
+        character_names = tuple(character_names)
     
     return character_names
 

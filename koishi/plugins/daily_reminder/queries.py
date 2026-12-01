@@ -9,7 +9,7 @@ from sqlalchemy.sql import select
 from ...bot_utils.daily import DAILY_REMINDER_AFTER
 from ...bot_utils.models import DB_ENGINE, USER_BALANCE_TABLE, user_balance_model, user_settings_model
 
-from ..user_settings import USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_DAILY_REMINDER
+from ..user_settings_core import USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_DAILY_REMINDER
 
 
 NOTIFICATION_FLAG_MASK = 1 << USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_DAILY_REMINDER
@@ -17,7 +17,7 @@ NOTIFICATION_FLAG_MASK = 1 << USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_DAILY_REMIND
 
 if DB_ENGINE is None:
     from ..user_balance import USER_BALANCE_CACHE
-    from ..user_settings import USER_SETTINGS_CACHE, USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT
+    from ..user_settings_core import USER_SETTINGS_CACHE, USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT
 
 
 async def get_entries_to_notify_with_connector(connector):

@@ -1,6 +1,6 @@
 import vampytest
 
-from ...user_settings import PREFERRED_IMAGE_SOURCE_NONE, PREFERRED_IMAGE_SOURCE_TOUHOU
+from ...user_settings_core import USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE, USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU
 
 from ..handler import ImageHandlerBase, ImageHandlerGroup, ImageHandlerStatic, ImageHandlerWaifuPics
 from ..utils import exclude_handler_types
@@ -8,8 +8,8 @@ from ..utils import exclude_handler_types
 
 def _iter_options():
     image_handler_waifu_pics = ImageHandlerWaifuPics('awoo', True)
-    image_handler_static_0 = ImageHandlerStatic(PREFERRED_IMAGE_SOURCE_TOUHOU, None)
-    image_handler_static_1 = ImageHandlerStatic(PREFERRED_IMAGE_SOURCE_NONE, None)
+    image_handler_static_0 = ImageHandlerStatic(USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU, None)
+    image_handler_static_1 = ImageHandlerStatic(USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE, None)
     
     image_handler_group_0 = ImageHandlerGroup(
         image_handler_waifu_pics,

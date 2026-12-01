@@ -8,7 +8,7 @@ from ...bot_utils.utils import send_embed_to
 from ...bots import FEATURE_CLIENTS
 
 from ..user_balance import user_balance_get, user_balance_save, user_balance_modify_balance_by
-from ..user_settings import get_one_user_settings, get_preferred_client_for_user
+from ..user_settings_core import preferred_client_get_for_user, user_settings_get
 
 from .embed_builders import build_notification_embed, build_success_embed
 
@@ -80,10 +80,10 @@ async def award(
     if target_user.bot:
         return
     
-    target_user_settings = await get_one_user_settings(target_user.id)
+    target_user_settings = await user_settings_get(target_user.id)
     
     await send_embed_to(
-        get_preferred_client_for_user(target_user, target_user_settings.preferred_client_id, client),
+        preferred_client_get_for_user(target_user, target_user_settings.preferred_client_id, client),
         target_user.id,
         build_notification_embed(
             interaction_event.user, interaction_event.guild_id, balance, amount, message,

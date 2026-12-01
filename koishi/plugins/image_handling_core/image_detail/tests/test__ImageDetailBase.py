@@ -1,9 +1,12 @@
 import vampytest
 
-from ....touhou_core import CHEN, YAKUMO_RAN, YAKUMO_YUKARI
+from .....plugins_system.touhou_core_v2 import get_touhou_character_by_system_name
 
 from ..action import ImageDetailAction
 from ..base import ImageDetailBase
+
+
+URL = 'https://www.orindance.party/'
 
 
 def _assert_fields_set(image_detail):
@@ -23,20 +26,16 @@ def test__ImageDetailBase__new():
     """
     Tests whether ``ImageDetailBase.__new__`` works as intended.
     """
-    url = 'https://www.orindance.party/'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     _assert_fields_set(image_detail)
-    vampytest.assert_eq(image_detail.url, url)
+    vampytest.assert_eq(image_detail.url, URL)
 
 
 def test__ImageDetailBase__provider():
     """
     Tests whether ``ImageDetailBase.provider`` works as intended.
     """
-    url = 'https://www.orindance.party/'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     
     vampytest.assert_eq(image_detail.provider, None)
 
@@ -45,11 +44,8 @@ def test__ImageDetailBase__with_provider():
     """
     Tests whether ``ImageDetailBase.with_provider`` works as intended.
     """
-    url = 'https://www.orindance.party/'
-    provider = 'hey mister'
-    
-    image_detail = ImageDetailBase(url)
-    output = image_detail.with_provider(provider)
+    image_detail = ImageDetailBase(URL)
+    output = image_detail.with_provider('hey mister')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.provider, None)
@@ -59,9 +55,7 @@ def test__ImageDetailBase__tags():
     """
     Tests whether ``ImageDetailBase.tags`` works as intended.
     """
-    url = 'https://www.orindance.party/'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     
     vampytest.assert_eq(image_detail.tags, None)
 
@@ -70,11 +64,8 @@ def test__ImageDetailBase__with_tags():
     """
     Tests whether ``ImageDetailBase.with_tags`` works as intended.
     """
-    url = 'https://www.orindance.party/'
-    tags = frozenset(('hey', 'mister'))
-    
-    image_detail = ImageDetailBase(url)
-    output = image_detail.with_tags(tags)
+    image_detail = ImageDetailBase(URL)
+    output = image_detail.with_tags(frozenset(('hey', 'mister')))
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.tags, None)
@@ -84,9 +75,7 @@ def test__ImageDetailBase__repr():
     """
     Tests whether ``ImageDetailBase.__repr__`` works as intended.
     """
-    url = 'https://www.orindance.party/'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     
     output = repr(image_detail)
     vampytest.assert_instance(output, str)
@@ -96,9 +85,7 @@ def test__ImageDetailBase__hash():
     """
     Tests whether ``ImageDetailBase.__hash__`` works as intended.
     """
-    url = 'https://www.orindance.party/'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     
     output = hash(image_detail)
     vampytest.assert_instance(output, int)
@@ -144,9 +131,7 @@ def test__ImageDetailBase__eq__different_type():
     
     Case: Different type.
     """
-    url = 'https://www.orindance.party/'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     
     output = image_detail == object()
     vampytest.assert_instance(output, bool)
@@ -157,9 +142,7 @@ def test__ImageDetailBase__characters():
     """
     Tests whether ``ImageDetailBase.characters`` works as intended.
     """
-    url = 'https://www.orindance.party/'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     
     vampytest.assert_eq(image_detail.characters, None)
 
@@ -170,11 +153,10 @@ def test__ImageDetailBase__with_character__none():
     
     Case: no characters yet.
     """
-    url = 'https://www.orindance.party/'
-    character = YAKUMO_RAN
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
     
-    image_detail = ImageDetailBase(url)
-    output = image_detail.with_character(character)
+    image_detail = ImageDetailBase(URL)
+    output = image_detail.with_character(ran_id)
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.characters, None)
@@ -186,12 +168,12 @@ def test__ImageDetailBase__with_character__with_character():
     
     Case: with characters.
     """
-    url = 'https://www.orindance.party/'
-    character = YAKUMO_RAN
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    image_detail.with_character(YAKUMO_YUKARI)
-    output = image_detail.with_character(character)
+    image_detail = ImageDetailBase(URL)
+    image_detail.with_character(yukari_id)
+    output = image_detail.with_character(ran_id)
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.characters, None)
@@ -203,13 +185,13 @@ def test__ImageDetailBase__with_character__with_overlapping_characters():
     
     Case: with overlapping characters.
     """
-    url = 'https://www.orindance.party/'
-    character = YAKUMO_RAN
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    image_detail.with_character(YAKUMO_RAN)
-    image_detail.with_character(YAKUMO_YUKARI)
-    output = image_detail.with_character(character)
+    image_detail = ImageDetailBase(URL)
+    image_detail.with_character(ran_id)
+    image_detail.with_character(yukari_id)
+    output = image_detail.with_character(ran_id)
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.characters, None)
@@ -221,11 +203,11 @@ def test__ImageDetailBase__with_characters__none():
     
     Case: no characters yet.
     """
-    url = 'https://www.orindance.party/'
-    characters = (CHEN, YAKUMO_YUKARI)
+    chen_id = get_touhou_character_by_system_name('chen').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    output = image_detail.with_characters(*characters)
+    image_detail = ImageDetailBase(URL)
+    output = image_detail.with_characters(chen_id, yukari_id)
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.characters, None)
@@ -237,12 +219,13 @@ def test__ImageDetailBase__with_characters__with_character():
     
     Case: with character.
     """
-    url = 'https://www.orindance.party/'
-    characters = (CHEN, YAKUMO_RAN)
+    chen_id = get_touhou_character_by_system_name('chen').id
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    image_detail.with_character(YAKUMO_YUKARI)
-    output = image_detail.with_characters(*characters)
+    image_detail = ImageDetailBase(URL)
+    image_detail.with_character(yukari_id)
+    output = image_detail.with_characters(chen_id, ran_id)
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.characters, None)
@@ -254,13 +237,14 @@ def test__ImageDetailBase__with_characters__with_overlapping_characters():
     
     Case: with overlapping characters.
     """
-    url = 'https://www.orindance.party/'
-    characters = (CHEN, YAKUMO_RAN)
+    chen_id = get_touhou_character_by_system_name('chen').id
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    image_detail.with_character(YAKUMO_RAN)
-    image_detail.with_character(YAKUMO_YUKARI)
-    output = image_detail.with_characters(*characters)
+    image_detail = ImageDetailBase(URL)
+    image_detail.with_character(ran_id)
+    image_detail.with_character(yukari_id)
+    output = image_detail.with_characters(chen_id, ran_id)
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.characters, None)
@@ -272,11 +256,11 @@ def test__ImageDetailBase__with_action__none():
     
     Case: No actions yet.
     """
-    url = 'https://www.orindance.party/'
-    action = ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI)
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    output = image_detail.with_action(*action)
+    image_detail = ImageDetailBase(URL)
+    output = image_detail.with_action('kiss', ran_id, yukari_id)
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.actions, None)
@@ -289,11 +273,11 @@ def test__ImageDetailBase__with_action__tuple():
     
     Case: Using tuple.
     """
-    url = 'https://www.orindance.party/'
-    action = ('kiss', YAKUMO_RAN, YAKUMO_YUKARI)
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    output = image_detail.with_action(*action)
+    image_detail = ImageDetailBase(URL)
+    output = image_detail.with_action('kiss', ran_id, yukari_id)
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.actions, None)
@@ -306,12 +290,12 @@ def test__ImageDetailBase__with_action__with_action():
     
     Case: with actions.
     """
-    url = 'https://www.orindance.party/'
-    action = ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI)
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    image_detail.with_action(*ImageDetailAction('lick', YAKUMO_RAN, YAKUMO_YUKARI))
-    output = image_detail.with_action(*action)
+    image_detail = ImageDetailBase(URL)
+    image_detail.with_action('lick', ran_id, yukari_id)
+    output = image_detail.with_action('kiss', ran_id, yukari_id)
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.actions, None)
@@ -324,13 +308,13 @@ def test__ImageDetailBase__with_action__with_overlapping_actions():
     
     Case: with overlapping actions.
     """
-    url = 'https://www.orindance.party/'
-    action = ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI)
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    image_detail.with_action(*ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI))
-    image_detail.with_action(*ImageDetailAction('lick', YAKUMO_RAN, YAKUMO_YUKARI))
-    output = image_detail.with_action(*action)
+    image_detail = ImageDetailBase(URL)
+    image_detail.with_action('kiss', ran_id, yukari_id)
+    image_detail.with_action('lick', ran_id, yukari_id)
+    output = image_detail.with_action('kiss', ran_id, yukari_id)
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.actions, None)
@@ -343,14 +327,14 @@ def test__ImageDetailBase__with_actions__none():
     
     Case: no actions yet.
     """
-    url = 'https://www.orindance.party/'
-    actions = (
-        ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI),
-        ImageDetailAction('lick', YAKUMO_RAN, YAKUMO_YUKARI),
-    )
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    output = image_detail.with_actions(*actions)
+    image_detail = ImageDetailBase(URL)
+    output = image_detail.with_actions(
+        ImageDetailAction('kiss', ran_id, yukari_id),
+        ImageDetailAction('lick', ran_id, yukari_id),
+    )
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.actions, None)
@@ -363,14 +347,14 @@ def test__ImageDetailBase__with_actions__tuple():
     
     Case: using tuple.
     """
-    url = 'https://www.orindance.party/'
-    actions = (
-        ('kiss', YAKUMO_RAN, YAKUMO_YUKARI),
-        ('lick', YAKUMO_RAN, YAKUMO_YUKARI),
-    )
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    output = image_detail.with_actions(*actions)
+    image_detail = ImageDetailBase(URL)
+    output = image_detail.with_actions(
+        ('kiss', ran_id, yukari_id),
+        ('lick', ran_id, yukari_id),
+    )
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.actions, None)
@@ -383,15 +367,16 @@ def test__ImageDetailBase__with_actions__with_action():
     
     Case: with action.
     """
-    url = 'https://www.orindance.party/'
-    actions = (
-        ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI),
-        ImageDetailAction('lick', YAKUMO_RAN, YAKUMO_YUKARI),
-    )
+    chen_id = get_touhou_character_by_system_name('chen').id
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    image_detail.with_action(*ImageDetailAction('fluff', CHEN, YAKUMO_YUKARI))
-    output = image_detail.with_actions(*actions)
+    image_detail = ImageDetailBase(URL)
+    image_detail.with_action('fluff', chen_id, yukari_id)
+    output = image_detail.with_actions(
+        ImageDetailAction('kiss', ran_id, yukari_id),
+        ImageDetailAction('lick', ran_id, yukari_id),
+    )
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.actions, None)
@@ -404,16 +389,17 @@ def test__ImageDetailBase__with_actions__with_overlapping_actions():
     
     Case: with overlapping actions.
     """
-    url = 'https://www.orindance.party/'
-    actions = (
-        ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI),
-        ImageDetailAction('lick', YAKUMO_RAN, YAKUMO_YUKARI),
-    )
+    chen_id = get_touhou_character_by_system_name('chen').id
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    image_detail.with_action(*ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI))
-    image_detail.with_action(*ImageDetailAction('fluff', CHEN, YAKUMO_YUKARI))
-    output = image_detail.with_actions(*actions)
+    image_detail = ImageDetailBase(URL)
+    image_detail.with_action('kiss', ran_id, yukari_id)
+    image_detail.with_action('fluff', chen_id, yukari_id)
+    output = image_detail.with_actions(
+        ImageDetailAction('kiss', ran_id, yukari_id),
+        ImageDetailAction('lick', ran_id, yukari_id),
+    )
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.actions, None)
@@ -424,9 +410,7 @@ def test__ImageDetailBase__creators():
     """
     Tests whether ``ImageDetailBase.creators`` works as intended.
     """
-    url = 'https://www.orindance.party/'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     
     vampytest.assert_eq(image_detail.creators, None)
 
@@ -437,11 +421,8 @@ def test__ImageDetailBase__with_creator__none():
     
     Case: no creators yet.
     """
-    url = 'https://www.orindance.party/'
-    creator = 'pudding'
-    
-    image_detail = ImageDetailBase(url)
-    output = image_detail.with_creator(creator)
+    image_detail = ImageDetailBase(URL)
+    output = image_detail.with_creator('pudding')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.creators, None)
@@ -453,12 +434,9 @@ def test__ImageDetailBase__with_creator__with_creator():
     
     Case: with creators.
     """
-    url = 'https://www.orindance.party/'
-    creator = 'pudding'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     image_detail.with_creator('lord')
-    output = image_detail.with_creator(creator)
+    output = image_detail.with_creator('pudding')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.creators, None)
@@ -470,13 +448,10 @@ def test__ImageDetailBase__with_creator__with_overlapping_creators():
     
     Case: with overlapping creators.
     """
-    url = 'https://www.orindance.party/'
-    creator = 'pudding'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     image_detail.with_creator('pudding')
     image_detail.with_creator('lord')
-    output = image_detail.with_creator(creator)
+    output = image_detail.with_creator('pudding')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.creators, None)
@@ -488,11 +463,8 @@ def test__ImageDetailBase__with_creators__none():
     
     Case: no creators yet.
     """
-    url = 'https://www.orindance.party/'
-    creators = ('frog', 'lord')
-    
-    image_detail = ImageDetailBase(url)
-    output = image_detail.with_creators(*creators)
+    image_detail = ImageDetailBase(URL)
+    output = image_detail.with_creators('frog', 'lord')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.creators, None)
@@ -504,12 +476,9 @@ def test__ImageDetailBase__with_creators__with_creator():
     
     Case: with creator.
     """
-    url = 'https://www.orindance.party/'
-    creators = ('frog', 'pudding')
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     image_detail.with_creator('lord')
-    output = image_detail.with_creators(*creators)
+    output = image_detail.with_creators('frog', 'pudding')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.creators, None)
@@ -521,13 +490,10 @@ def test__ImageDetailBase__with_creators__with_overlapping_creators():
     
     Case: with overlapping creators.
     """
-    url = 'https://www.orindance.party/'
-    creators = ('frog', 'pudding')
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     image_detail.with_creator('pudding')
     image_detail.with_creator('lord')
-    output = image_detail.with_creators(*creators)
+    output = image_detail.with_creators('frog', 'pudding')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.creators, None)
@@ -537,9 +503,8 @@ def test__ImageDetailBase__editors():
     """
     Tests whether ``ImageDetailBase.editors`` works as intended.
     """
-    url = 'https://www.orindance.party/'
     
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     
     vampytest.assert_eq(image_detail.editors, None)
 
@@ -550,11 +515,8 @@ def test__ImageDetailBase__with_editor__none():
     
     Case: no editors yet.
     """
-    url = 'https://www.orindance.party/'
-    editor = 'pudding'
-    
-    image_detail = ImageDetailBase(url)
-    output = image_detail.with_editor(editor)
+    image_detail = ImageDetailBase(URL)
+    output = image_detail.with_editor('pudding')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.editors, None)
@@ -566,12 +528,9 @@ def test__ImageDetailBase__with_editor__with_editor():
     
     Case: with editors.
     """
-    url = 'https://www.orindance.party/'
-    editor = 'pudding'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     image_detail.with_editor('lord')
-    output = image_detail.with_editor(editor)
+    output = image_detail.with_editor('pudding')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.editors, None)
@@ -583,13 +542,10 @@ def test__ImageDetailBase__with_editor__with_overlapping_editors():
     
     Case: with overlapping editors.
     """
-    url = 'https://www.orindance.party/'
-    editor = 'pudding'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     image_detail.with_editor('pudding')
     image_detail.with_editor('lord')
-    output = image_detail.with_editor(editor)
+    output = image_detail.with_editor('pudding')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.editors, None)
@@ -601,11 +557,8 @@ def test__ImageDetailBase__with_editors__none():
     
     Case: no editors yet.
     """
-    url = 'https://www.orindance.party/'
-    editors = ('frog', 'lord')
-    
-    image_detail = ImageDetailBase(url)
-    output = image_detail.with_editors(*editors)
+    image_detail = ImageDetailBase(URL)
+    output = image_detail.with_editors('frog', 'lord')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.editors, None)
@@ -617,12 +570,9 @@ def test__ImageDetailBase__with_editors__with_editor():
     
     Case: with editor.
     """
-    url = 'https://www.orindance.party/'
-    editors = ('frog', 'pudding')
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     image_detail.with_editor('lord')
-    output = image_detail.with_editors(*editors)
+    output = image_detail.with_editors('frog', 'pudding')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.editors, None)
@@ -634,19 +584,19 @@ def test__ImageDetailBase__with_editors__with_overlapping_editors():
     
     Case: with overlapping editors.
     """
-    url = 'https://www.orindance.party/'
-    editors = ('frog', 'pudding')
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     image_detail.with_editor('pudding')
     image_detail.with_editor('lord')
-    output = image_detail.with_editors(*editors)
+    output = image_detail.with_editors('frog', 'pudding')
     vampytest.assert_is(image_detail, output)
     
     vampytest.assert_eq(image_detail.editors, None)
 
 
 def _iter_options__iter_actions():
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
+    
     yield (
         [],
         [],
@@ -654,8 +604,8 @@ def _iter_options__iter_actions():
     
     yield (
         [
-            ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI),
-            ImageDetailAction('lick', YAKUMO_RAN, YAKUMO_YUKARI),
+            ImageDetailAction('kiss', ran_id, yukari_id),
+            ImageDetailAction('lick', ran_id, yukari_id),
         ],
         [],
     )
@@ -675,15 +625,16 @@ def test__ImageDetailBase__iter_actions(actions):
     -------
     output : `list<ImageDetailAction>`
     """
-    url = 'https://www.orindance.party/'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     image_detail.with_actions(*actions)
     
     return [*image_detail.iter_actions()]
 
 
 def _iter_options__has_action_tag():
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
+    
     yield (
         [],
         'lick',
@@ -692,8 +643,8 @@ def _iter_options__has_action_tag():
     
     yield (
         [
-            ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI),
-            ImageDetailAction('lick', YAKUMO_RAN, YAKUMO_YUKARI),
+            ImageDetailAction('kiss', ran_id, yukari_id),
+            ImageDetailAction('lick', ran_id, yukari_id),
         ],
         'lick',
         False,
@@ -701,8 +652,8 @@ def _iter_options__has_action_tag():
     
     yield (
         [
-            ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI),
-            ImageDetailAction('lick', YAKUMO_RAN, YAKUMO_YUKARI),
+            ImageDetailAction('kiss', ran_id, yukari_id),
+            ImageDetailAction('lick', ran_id, yukari_id),
         ],
         'hug',
         False,
@@ -725,9 +676,7 @@ def test__ImageDetailBase__has_action_tag(actions, action_tag):
     -------
     output : `list<ImageDetailAction>`
     """
-    url = 'https://www.orindance.party/'
-    
-    image_detail = ImageDetailBase(url)
+    image_detail = ImageDetailBase(URL)
     image_detail.with_actions(*actions)
     
     output = image_detail.has_action_tag(action_tag)
@@ -739,24 +688,20 @@ def test__ImageDetailBase__copy():
     """
     Tests whether ``ImageDetailBase.copy`` works as intended.
     """
-    url = 'https://www.orindance.party/'
-    provider = 'mister'
-    tags = frozenset(('its', 'sister'))
-    characters = (CHEN, YAKUMO_RAN)
-    actions = (
-        ImageDetailAction('hug', CHEN, YAKUMO_YUKARI),
-        ImageDetailAction('kiss', CHEN, YAKUMO_YUKARI),
-    )
-    creators = ('hey', 'sister')
-    editors = ('to', 'be')
+    chen_id = get_touhou_character_by_system_name('chen').id
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    image_detail = ImageDetailBase(url)
-    image_detail.with_provider(provider)
-    image_detail.with_tags(tags)
-    image_detail.with_characters(*characters)
-    image_detail.with_actions(*actions)
-    image_detail.with_creators(*creators)
-    image_detail.with_editors(*editors)
+    image_detail = ImageDetailBase(URL)
+    image_detail.with_provider('mister')
+    image_detail.with_tags(frozenset(('its', 'sister')))
+    image_detail.with_characters(chen_id, ran_id)
+    image_detail.with_actions(
+        ImageDetailAction('hug', chen_id, yukari_id),
+        ImageDetailAction('kiss', chen_id, yukari_id),
+    )
+    image_detail.with_creators('hey', 'sister')
+    image_detail.with_editors('to', 'be')
     
     
     copy = image_detail.copy()
@@ -778,16 +723,16 @@ def test__ImageDetailBase__create_action_subset__no_matching_actions():
     
     Case: No matching actions.
     """
-    url = 'https://www.orindance.party/'
+    chen_id = get_touhou_character_by_system_name('chen').id
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    actions = (
-        ImageDetailAction('hug', CHEN, YAKUMO_YUKARI),
-        ImageDetailAction('kiss', CHEN, YAKUMO_YUKARI),
-        ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI),
+    image_detail = ImageDetailBase(URL)
+    image_detail.with_actions(
+        ImageDetailAction('hug', chen_id, yukari_id),
+        ImageDetailAction('kiss', chen_id, yukari_id),
+        ImageDetailAction('kiss', ran_id, yukari_id),
     )
-    
-    image_detail = ImageDetailBase(url)
-    image_detail.with_actions(*actions)
     
     subset = image_detail.create_action_subset('lick')
     vampytest.assert_is(subset, None)
@@ -799,16 +744,16 @@ def test__ImageDetailBase__create_action_subset__matching_actions():
     
     Case: Matching actions.
     """
-    url = 'https://www.orindance.party/'
+    chen_id = get_touhou_character_by_system_name('chen').id
+    ran_id = get_touhou_character_by_system_name('yakumo_ran').id
+    yukari_id = get_touhou_character_by_system_name('yakumo_yukari').id
     
-    actions = (
-        ImageDetailAction('hug', CHEN, YAKUMO_YUKARI),
-        ImageDetailAction('kiss', CHEN, YAKUMO_YUKARI),
-        ImageDetailAction('kiss', YAKUMO_RAN, YAKUMO_YUKARI),
+    image_detail = ImageDetailBase(URL)
+    image_detail.with_actions(
+        ImageDetailAction('hug', chen_id, yukari_id),
+        ImageDetailAction('kiss', chen_id, yukari_id),
+        ImageDetailAction('kiss', ran_id, yukari_id),
     )
-    
-    image_detail = ImageDetailBase(url)
-    image_detail.with_actions(*actions)
     
     subset = image_detail.create_action_subset('kiss')
     vampytest.assert_is(subset, None)

@@ -12,7 +12,8 @@ from ..adventure_core import (
     can_cancel_adventure_after, can_cancel_adventure_any, can_cancel_adventure_now
 )
 from ..item_core import butcher_estimate_energy_cost, butcher_estimate_loot_chance_and_amounts
-from ..user_settings import USER_SETTINGS_CUSTOM_ID_NOTIFICATION_ADVENTURE_ACTION_DISABLE
+from ..user_settings_command import CUSTOM_ID_USER_SETTINGS_NOTIFICATION_FLAG_CHANGE_BUILDER
+from ..user_settings_core import USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_ACTION
 
 from .constants import (
     ACTIVE_ADVENTURE_ACTION_LIMIT, ADVENTURE_ACTION_LISTING_PAGE_SIZE, ADVENTURE_CANCELLATION_MODE_AFTER,
@@ -20,15 +21,16 @@ from .constants import (
     ADVENTURE_LOOT_LISTING_MODE_TOTAL, ADVENTURE_VIEW_MODE_DEFAULT, ADVENTURE_VIEW_MODE_DETAILED, EMOJI_REFRESH
 )
 from .content_building import (
-    produce_adventure_action_listing_view_header, produce_adventure_action_notification_header,
-    produce_adventure_action_short_representation, produce_adventure_action_view_description,
-    produce_adventure_action_view_header, produce_adventure_cancellation_confirmation_description,
-    produce_adventure_initial_representation, produce_adventure_listing_view_header,
-    produce_adventure_return_notification_description, produce_adventure_return_notification_header,
-    produce_adventure_short_representation, produce_adventure_view_description,
-    produce_adventure_view_description_detailed_listing, produce_adventure_view_header,
-    produce_butcher_done_description, produce_butcher_header, produce_butcher_item_description,
-    produce_butcher_recovering_until_footer, produce_butcher_step_description, produce_loot_listing
+    produce_adventure_action_listing_view_header, produce_adventure_action_notification_description,
+    produce_adventure_action_notification_header, produce_adventure_action_short_representation,
+    produce_adventure_action_view_description, produce_adventure_action_view_header,
+    produce_adventure_cancellation_confirmation_description, produce_adventure_initial_representation,
+    produce_adventure_listing_view_header, produce_adventure_return_notification_description,
+    produce_adventure_return_notification_header, produce_adventure_short_representation,
+    produce_adventure_view_description, produce_adventure_view_description_detailed_listing,
+    produce_adventure_view_header, produce_butcher_done_description, produce_butcher_header,
+    produce_butcher_item_description, produce_butcher_recovering_until_footer, produce_butcher_step_description,
+    produce_loot_listing
 )
 from .custom_ids import (
     CUSTOM_ID_ADVENTURE_ACTION_BATTLE_LOGS_BUILDER, CUSTOM_ID_ADVENTURE_ACTION_LISTING_VIEW_BUILDER,
@@ -931,7 +933,7 @@ def build_adventure_return_notification_components(adventure):
     components.append(create_separator()
     )
     
-    # ---- description ----
+    # ---- Description ----
     
     if adventure.health_exhausted or adventure.energy_exhausted:
         components.append(
@@ -959,17 +961,23 @@ def build_adventure_return_notification_components(adventure):
     return components
 
 
-def build_adventure_action_notification_components(adventure, adventure_action):
+def build_adventure_action_notification_components(
+    adventure,
+    adventure_action,
+    inventory_total,
+    inventory_exhausted,
+    add_disable_notifications_button,
+):
     """
     Builds components showing adventure actions.
     
     Parameters
     ----------
     adventure : ``Adventure``
-        The adventure the user is on.
-    
     adventure_action : ``AdventureAction``
-        The adventure action to display.
+    inventory_total : `int`
+    inventory_exhausted : `int`
+    add_disable_notifications_button : `bool`
     
     Returns
     -------
@@ -979,9 +987,16 @@ def build_adventure_action_notification_components(adventure, adventure_action):
     
     # ---- Header ----
     
-    components.append(
-        create_text_display(''.join([*produce_adventure_action_notification_header(adventure, adventure_action)]))
-    )
+    components.append(create_text_display(
+        ''.join([*produce_adventure_action_notification_header(adventure, adventure_action)])
+    ))
+    components.append(create_separator())
+    
+    # ---- Description ----
+    
+    components.append(create_text_display(
+        ''.join([*produce_adventure_action_notification_description(adventure, inventory_total, inventory_exhausted)])
+    ))
     components.append(create_separator())
     
     # ---- Battle ----
@@ -991,18 +1006,20 @@ def build_adventure_action_notification_components(adventure, adventure_action):
     # ---- Loot ----
     
     if (adventure_action.loot_data is not None):
-        components.append(
-            create_text_display(''.join([*produce_loot_listing(
+        components.append(create_text_display(
+            ''.join([*produce_loot_listing(
                 adventure_action_group_loot_by_state(adventure_action),
                 ADVENTURE_LOOT_LISTING_MODE_THIS_STEP,
-            )])),
-        )
+            )])
+        ))
         components.append(create_separator())
         
-        components.append(create_text_display(''.join([*produce_loot_listing(
-            adventure_action_listing_group_loot_by_state(adventure.action_listing),
-            ADVENTURE_LOOT_LISTING_MODE_TOTAL,
-        )])))
+        components.append(create_text_display(
+            ''.join([*produce_loot_listing(
+                adventure_action_listing_group_loot_by_state(adventure.action_listing),
+                ADVENTURE_LOOT_LISTING_MODE_TOTAL,
+            )])
+        ))
         components.append(create_separator())
     
     # ---- Controls ----
@@ -1018,34 +1035,39 @@ def build_adventure_action_notification_components(adventure, adventure_action):
         else:
             # This is not required, but calms the editor.
             adventure_action_index = 0
-            
-    components.append(
-        create_row(
-            create_button(
-                'View adventure',
-                custom_id = CUSTOM_ID_ADVENTURE_VIEW_BUILDER(
-                    adventure.user_id, adventure.entry_id, ADVENTURE_VIEW_MODE_DEFAULT, False, 0,
-                ),
-            ),
-            create_button(
-                'View adventure (detailed)',
-                custom_id = CUSTOM_ID_ADVENTURE_VIEW_BUILDER(
-                    adventure.user_id, adventure.entry_id, ADVENTURE_VIEW_MODE_DETAILED, False, 0,
-                ),
-            ),
-            create_button(
-                'View battle logs',
-                enabled = False, # Battles are not implemented yet.
-                custom_id = CUSTOM_ID_ADVENTURE_ACTION_BATTLE_LOGS_BUILDER(
-                    adventure.user_id, adventure.entry_id, adventure_action_index
-                ),
-            ),
-            create_button(
-                'I don\'t want notifs, nya!!',
-                custom_id = USER_SETTINGS_CUSTOM_ID_NOTIFICATION_ADVENTURE_ACTION_DISABLE,
+    
+    control_components = [
+        create_button(
+            'View adventure',
+            custom_id = CUSTOM_ID_ADVENTURE_VIEW_BUILDER(
+                adventure.user_id, adventure.entry_id, ADVENTURE_VIEW_MODE_DEFAULT, False, 0,
             ),
         ),
-    )
+        create_button(
+            'View adventure (detailed)',
+            custom_id = CUSTOM_ID_ADVENTURE_VIEW_BUILDER(
+                adventure.user_id, adventure.entry_id, ADVENTURE_VIEW_MODE_DETAILED, False, 0,
+            ),
+        ),
+        create_button(
+            'View battle logs',
+            enabled = False, # Battles are not implemented yet.
+            custom_id = CUSTOM_ID_ADVENTURE_ACTION_BATTLE_LOGS_BUILDER(
+                adventure.user_id, adventure.entry_id, adventure_action_index
+            ),
+        ),
+    ]
+    
+    if add_disable_notifications_button:
+        control_components.append(create_button(
+            'I don\'t want notifs, nya!!',
+            custom_id = CUSTOM_ID_USER_SETTINGS_NOTIFICATION_FLAG_CHANGE_BUILDER(
+                USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_ACTION,
+                0,
+            ),
+        ))
+    
+    components.append(create_row(*control_components))
     
     return components
 
@@ -1205,7 +1227,7 @@ def build_butcher_components(
     if (recovering_until is not None):
         components.append(create_separator())
         components.append(create_text_display(
-            ''.join([*produce_butcher_recovering_until_footer(now, recovering_until)])
+            ''.join([*produce_butcher_recovering_until_footer(int(now.timestamp()), int(recovering_until.timestamp()))])
         ))
     
     return components

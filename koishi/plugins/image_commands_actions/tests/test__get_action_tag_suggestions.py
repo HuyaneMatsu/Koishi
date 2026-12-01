@@ -1,8 +1,6 @@
 import vampytest
 from hata import ApplicationCommandOptionType, InteractionEvent, InteractionOption, InteractionType
 
-from ...touhou_core import KAENBYOU_RIN, REIUJI_UTSUHO
-
 from ..action_filtering import (
     ACTION_NAME_TO_TAG, PARAMETER_NAME_ACTION_TAG, PARAMETER_NAME_SOURCE, PARAMETER_NAME_TARGET, PARAMETER_WILD_CARD,
     get_action_tag_suggestions
@@ -59,13 +57,13 @@ def _iter_options():
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_SOURCE,
-                    value = KAENBYOU_RIN.name,
+                    value = 'Kaenbyou Rin',
                 ),
                 InteractionOption(
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_TARGET,
-                    value = REIUJI_UTSUHO.name,
+                    value = 'Reiuji Utsuho',
                 ),
             ],
         ),
@@ -91,13 +89,13 @@ def _iter_options():
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_SOURCE,
-                    value = KAENBYOU_RIN.name,
+                    value = 'Kaenbyou Rin',
                 ),
                 InteractionOption(
                     focused = False,
                     option_type = ApplicationCommandOptionType.string,
                     name = PARAMETER_NAME_TARGET,
-                    value = REIUJI_UTSUHO.name,
+                    value = 'Reiuji Utsuho',
                 ),
             ],
         ),

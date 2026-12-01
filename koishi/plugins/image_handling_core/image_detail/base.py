@@ -156,9 +156,9 @@ class ImageDetailBase(RichAttributeErrorBaseType):
         ----------
         action_tag : `str`
             The done action.
-        source : `None | TouhouCharacter`
+        source : `int`
             Source character.
-        target : `None | TouhouCharacter`
+        target : `int`
             Target character.
         
         Returns
@@ -180,7 +180,7 @@ class ImageDetailBase(RichAttributeErrorBaseType):
         
         Parameters
         ----------
-        *action : `ImageDetailAction | (str, None | TouhouCharacter, None | TouhouCharacter)`
+        *action : `ImageDetailAction | (str, int, int)`
             The actions to add.
         
         Returns
@@ -205,7 +205,7 @@ class ImageDetailBase(RichAttributeErrorBaseType):
         
         Returns
         -------
-        character : `None | tuple<TouhouCharacter>`
+        character : `None | tuple<int>`
         """
         return None
     
@@ -220,7 +220,7 @@ class ImageDetailBase(RichAttributeErrorBaseType):
         
         Parameters
         ----------
-        character : `TouhouCharacter`
+        character : `int`
             The characters to add.
         
         Returns
@@ -237,7 +237,7 @@ class ImageDetailBase(RichAttributeErrorBaseType):
         
         Parameters
         ----------
-        *character : `TouhouCharacter`
+        *character : `int`
             The characters to add.
         
         Returns
@@ -246,9 +246,8 @@ class ImageDetailBase(RichAttributeErrorBaseType):
         """
         self.characters = _merge_values_with_values(self.characters, characters)
         return self
-
-
-
+    
+    
     @property
     def creators(self):
         """
