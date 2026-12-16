@@ -68,9 +68,11 @@ REMIND_ME_TABLE = None
 
 
 if (DATABASE_NAME is not None):
+    from sqlalchemy import (
+        BIGINT as Int64, Boolean, Column, DateTime, Integer as Int32, LargeBinary as Binary, SmallInteger as Int16, String,
+        Unicode, create_engine
+    )
     from sqlalchemy.ext.declarative import declarative_base
-    from sqlalchemy import Column, Integer as Int32, BIGINT as Int64, LargeBinary as Binary, create_engine, DateTime, \
-        String, Boolean, Unicode, SmallInteger as Int16
     from sqlalchemy.sql.expression import func
             
     try:
@@ -251,6 +253,7 @@ if (DB_ENGINE is not None):
         preferred_client_id = Column(Int64, default = 0, nullable = False)
         preferred_image_source = Column(Int16, default = 0, nullable = False)
         preferred_touhou_character_id_listing_data = Column(Binary(), default = None, nullable = True)
+        inventory_configuration_data = Column(Binary(), nullable = True)
     
     
     USER_SETTINGS_TABLE = user_settings_model.__table__

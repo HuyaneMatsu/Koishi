@@ -1,9 +1,11 @@
+from hata.ext.patchouli import (
+    ClassAttributeUnit, FunctionUnit, InstanceAttributeUnit, MAPPED_OBJECTS, ModuleUnit, PropertyUnit, TypeUnit
+)
+from hata.ext.patchouli.parser import ATTRIBUTE_SECTION_NAME_RP
+from scarletio.web_common import quote
+
 from html import escape as html_escape
 
-from scarletio.web_common import quote
-from hata.ext.patchouli import map_module, MAPPED_OBJECTS, ModuleUnit, QualPath, FunctionUnit, ClassAttributeUnit, \
-    InstanceAttributeUnit, TypeUnit, PropertyUnit, search_paths
-from hata.ext.patchouli.parser import ATTRIBUTE_SECTION_NAME_RP
 
 UNIT_TYPE_ORDER_PRIORITY_TYPE = 0
 

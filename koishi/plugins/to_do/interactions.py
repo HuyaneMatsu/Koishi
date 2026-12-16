@@ -8,13 +8,15 @@ from hata.ext.slash import InteractionResponse
 from ...bot_utils.user_getter import get_user
 from ...bots import MAIN_CLIENT
 
-from .custom_ids import CUSTOM_ID_TO_DO_LISTING_PAGE_DECREMENT_DISABLED, CUSTOM_ID_TO_DO_LISTING_PAGE_INCREMENT_DISABLED, \
-    CUSTOM_ID_TO_DO_LISTING_CLOSE, CUSTOM_ID_TO_DO_LISTING_PAGE_PATTERN, CUSTOM_ID_TO_DO_EDIT_PATTERN, \
-    CUSTOM_ID_TO_DO_DELETE_PATTERN, CUSTOM_ID_TO_DO_CREATE, CUSTOM_ID_NAME, CUSTOM_ID_DESCRIPTION
-from .to_do import ToDo
+from .component_building import build_to_do_listing, build_to_do_view
+from .custom_ids import (
+    CUSTOM_ID_DESCRIPTION, CUSTOM_ID_NAME, CUSTOM_ID_TO_DO_CREATE, CUSTOM_ID_TO_DO_DELETE_PATTERN,
+    CUSTOM_ID_TO_DO_EDIT_PATTERN, CUSTOM_ID_TO_DO_LISTING_CLOSE, CUSTOM_ID_TO_DO_LISTING_PAGE_DECREMENT_DISABLED,
+    CUSTOM_ID_TO_DO_LISTING_PAGE_INCREMENT_DISABLED, CUSTOM_ID_TO_DO_LISTING_PAGE_PATTERN
+)
 from .helpers import check_for_required_role, match_to_do_listing
-from .queries import get_to_do_listing, insert_to_do, update_to_do, delete_to_do
-from .component_building import build_to_do_view, build_to_do_listing
+from .queries import delete_to_do, get_to_do_listing, insert_to_do, update_to_do
+from .to_do import ToDo
 
 
 @MAIN_CLIENT.interactions(

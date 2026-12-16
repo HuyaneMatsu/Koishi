@@ -1,6 +1,6 @@
 __all__ = ()
 
-from hata import ChannelType, KOKORO, Permission, create_partial_channel_from_id
+from hata import ChannelType, KOKORO, Permission, channel_create_from_partial_fields
 from scarletio import TaskGroup
 
 from ....bots import MAIN_CLIENT
@@ -59,8 +59,8 @@ async def move_channel_cancel(client, event):
 async def move_channel_resume(client, event, source_channel_id, target_channel_id, last_message_id):
     """Resumes channel movement."""
     last_message_id = int(last_message_id)
-    source_channel = create_partial_channel_from_id(int(source_channel_id), ChannelType.unknown, 0)
-    target_channel = create_partial_channel_from_id(int(target_channel_id), ChannelType.unknown, 0)
+    source_channel = channel_create_from_partial_fields(int(source_channel_id), ChannelType.unknown, 0)
+    target_channel = channel_create_from_partial_fields(int(target_channel_id), ChannelType.unknown, 0)
     
     check_move_permissions_custom(
         client, source_channel, target_channel, source_channel.permissions_for(event.user), True

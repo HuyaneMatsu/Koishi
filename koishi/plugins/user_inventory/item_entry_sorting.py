@@ -1,8 +1,10 @@
 __all__ = ()
 
-from .constants import (
-    SORT_BY_AMOUNT, SORT_BY_CUMULATIVE_VALUE, SORT_BY_CUMULATIVE_WEIGHT, SORT_BY_NAME, SORT_BY_TYPE, SORT_BY_VALUE,
-    SORT_BY_WEIGHT
+from ..user_settings_core import (
+    USER_SETTINGS_INVENTORY_SORT_BY_VALUE_AMOUNT, USER_SETTINGS_INVENTORY_SORT_BY_VALUE_CUMULATIVE_VALUE,
+    USER_SETTINGS_INVENTORY_SORT_BY_VALUE_CUMULATIVE_WEIGHT, USER_SETTINGS_INVENTORY_SORT_BY_VALUE_NAME,
+    USER_SETTINGS_INVENTORY_SORT_BY_VALUE_TYPE, USER_SETTINGS_INVENTORY_SORT_BY_VALUE_VALUE,
+    USER_SETTINGS_INVENTORY_SORT_BY_VALUE_WEIGHT,
 )
 
 
@@ -120,11 +122,11 @@ def sort_function_by_cumulative_weight(item_entry):
 
 SORT_FUNCTION_DEFAULT = sort_function_by_name
 SORT_FUNCTIONS = {
-    SORT_BY_NAME : sort_function_by_name,
-    SORT_BY_AMOUNT : sort_function_by_amount,
-    SORT_BY_VALUE : sort_function_by_value,
-    SORT_BY_WEIGHT : sort_function_by_weight,
-    SORT_BY_TYPE : sort_function_by_type,
-    SORT_BY_CUMULATIVE_VALUE : sort_function_by_cumulative_value,
-    SORT_BY_CUMULATIVE_WEIGHT : sort_function_by_cumulative_weight,
+    USER_SETTINGS_INVENTORY_SORT_BY_VALUE_NAME : sort_function_by_name,
+    USER_SETTINGS_INVENTORY_SORT_BY_VALUE_AMOUNT : sort_function_by_amount,
+    USER_SETTINGS_INVENTORY_SORT_BY_VALUE_VALUE : sort_function_by_value,
+    USER_SETTINGS_INVENTORY_SORT_BY_VALUE_WEIGHT : sort_function_by_weight,
+    USER_SETTINGS_INVENTORY_SORT_BY_VALUE_TYPE : sort_function_by_type,
+    USER_SETTINGS_INVENTORY_SORT_BY_VALUE_CUMULATIVE_VALUE : sort_function_by_cumulative_value,
+    USER_SETTINGS_INVENTORY_SORT_BY_VALUE_CUMULATIVE_WEIGHT : sort_function_by_cumulative_weight,
 }

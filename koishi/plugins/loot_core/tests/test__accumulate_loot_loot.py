@@ -2,10 +2,9 @@ import vampytest
 
 from random import Random
 
-from ...options import option_loot_create
-
-from ..loot_accumulation import LootAccumulation
+from ..loot_accumulation import loot_accumulation_create
 from ..loot_accumulation_logic import accumulate_loot_loot
+from ..options import option_loot_create
 
 
 def _iter_options():
@@ -13,8 +12,8 @@ def _iter_options():
     yield (
         None,
         Random(255),
-        1.0,
-        {},
+        1 << 16,
+        [],
     )
     
     # 1 loot with hit -> increase duration
@@ -23,10 +22,22 @@ def _iter_options():
             option_loot_create(False, 1, 1, False, 10, 20, 9999, 100, 20, 10, 2),
         ),
         Random(23),
-        1.0,
-        {
-            9999 : LootAccumulation(19, 480, 48)
-        },
+        1 << 16,
+        [
+            loot_accumulation_create(9999, 19, 1655646, 165564),
+        ],
+    )
+    
+    # With multiplier
+    yield (
+        (
+            option_loot_create(False, 1, 1, False, 10, 20, 9999, 100, 20, 10, 2),
+        ),
+        Random(23),
+        2 << 16,
+        [
+            loot_accumulation_create(9999, 19, 827823, 82782),
+        ],
     )
 
 
@@ -43,13 +54,13 @@ def test__accumulate_loot_loot(loot, random, multiplier):
     random : `random.Random`
         Random number generator to use.
     
-    multiplier : `float`
+    multiplier : `int`
         Multiplier of the user for this given action.
     
     Returns
     -------
-    output : ``dict<int, LootAccumulation>``
+    output : ``list<LootAccumulation>``
     """
-    accumulations = {}
+    accumulations = []
     accumulate_loot_loot(loot, accumulations, random, multiplier)
     return accumulations

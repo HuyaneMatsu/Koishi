@@ -55,7 +55,6 @@ def test__build_reaction_event_embed():
         guild_id, name = guild_name,
     )
     
-    
     mocked = vampytest.mock_globals(
         build_reaction_event_embed,
         7,

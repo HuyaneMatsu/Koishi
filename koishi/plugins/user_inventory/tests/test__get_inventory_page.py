@@ -19,8 +19,8 @@ def _iter_options():
         202504050000,
         None,
         0,
-        0,
-        0,
+        1,
+        1,
         (
             [],
             0,
@@ -36,8 +36,8 @@ def _iter_options():
             (item_peach, 7),
             (item_strawberry, 8),
         ],
-        0,
-        0,
+        1,
+        1,
         1,
         (
             [

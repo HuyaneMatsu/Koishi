@@ -2,9 +2,10 @@ from random import Random
 
 import vampytest
 
+from ....loot_core import option_loot_create
+
 from ...action import ACTION_TYPE_FORAGING, Action, action_create
 from ...adventure import adventure_action_create, adventure_create
-from ...options import option_loot_create
 from ...target import target_create
 
 

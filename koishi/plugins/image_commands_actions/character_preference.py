@@ -5,7 +5,7 @@ from random import choice, random
 from ...bot_utils.random import random_index
 
 from ..image_handling_core import ImageDetailMatcherContextSensitive
-from ..user_settings_core import user_settings_get_many
+from ..user_settings_core import user_settings_get_many, preferred_touhou_character_id_listing_data_iter
 
 
 OPTIMAL_GROUP_LENGTH = 6
@@ -31,7 +31,7 @@ async def get_preferred_image(image_handler, source_user, target_users):
     """
     user_settings_listing = await user_settings_get_many([source_user.id, *(user.id for user in target_users)])
     for user_settings in user_settings_listing:
-        if (user_settings.preferred_touhou_character_id_listing is not None):
+        if (user_settings.preferred_touhou_character_id_listing_data is not None):
             break
     else:
         return None
@@ -61,20 +61,24 @@ def process_character_preferences(user_settings_listing, source_user_id):
     target_character_ids = None
     
     for user_settings in user_settings_listing:
-        preferred_touhou_character_id_listing = user_settings.preferred_touhou_character_id_listing
-        if (preferred_touhou_character_id_listing is None):
+        preferred_touhou_character_id_listing_data = user_settings.preferred_touhou_character_id_listing_data
+        if (preferred_touhou_character_id_listing_data is None):
             continue
         
         if user_settings.user_id == source_user_id:
             if source_character_ids is None:
                 source_character_ids = set()
             
-            source_character_ids.update(preferred_touhou_character_id_listing)
+            source_character_ids.update(
+                preferred_touhou_character_id_listing_data_iter(preferred_touhou_character_id_listing_data)
+            )
         else:
             if target_character_ids is None:
                 target_character_ids = set()
             
-            target_character_ids.update(preferred_touhou_character_id_listing)
+            target_character_ids.update(
+                preferred_touhou_character_id_listing_data_iter(preferred_touhou_character_id_listing_data)
+            )
     
     return source_character_ids, target_character_ids
 

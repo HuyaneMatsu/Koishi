@@ -5,8 +5,12 @@ from hata import CLIENTS
 from ...plugins_system.touhou_core_v2 import TOUHOU_CHARACTER_DATA_BASE, produce_touhou_character_name
 
 from ..user_settings_core import (
-    USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE, USER_SETTINGS_PREFERRED_IMAGE_SOURCE_PAIRS,
-    USER_SETTINGS_PREFERRED_TOUHOU_CHARACTER_LISTING_LENGTH_UPPER_THRESHOLD
+    USER_SETTINGS_INVENTORY_CONFIGURATION_IDENTIFIER_SORT_BY,
+    USER_SETTINGS_INVENTORY_CONFIGURATION_IDENTIFIER_SORT_ORDER, USER_SETTINGS_INVENTORY_SORT_BY_PARTS,
+    USER_SETTINGS_INVENTORY_SORT_BY_VALUE_NONE, USER_SETTINGS_INVENTORY_SORT_ORDER_PARTS,
+    USER_SETTINGS_INVENTORY_SORT_ORDER_VALUE_NONE, USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE,
+    USER_SETTINGS_PREFERRED_IMAGE_SOURCE_PAIRS, USER_SETTINGS_PREFERRED_TOUHOU_CHARACTER_LISTING_LENGTH_UPPER_THRESHOLD,
+    inventory_configuration_data_iter, preferred_touhou_character_id_listing_data_iter
 )
 
 from .constants import PREFERRED_NOTHING_NAME
@@ -71,27 +75,33 @@ def produce_flags_description(title, flags, pairs):
         yield ('true' if (flags >> shift) & 1 else 'false')
 
 
-def _produce_touhou_character_id_listing(preferred_touhou_character_id_listing):
+def _produce_touhou_character_id_listing(preferred_touhou_character_id_listing_data):
     """
     Produces touhou character id listing.
     
     Parameters
     ----------
-    preferred_touhou_character_id_listing : `None | tuple<int>`
+    preferred_touhou_character_id_listing_data : `None | bytes`
     
     Yields
     ------
     part : `str`
     """
-    if preferred_touhou_character_id_listing is None:
+    if preferred_touhou_character_id_listing_data is None:
         yield PREFERRED_NOTHING_NAME
     else:
-        for index in range(len(preferred_touhou_character_id_listing)):
-            if index:
+        yielded = False
+        
+        for touhou_character_id in preferred_touhou_character_id_listing_data_iter(
+            preferred_touhou_character_id_listing_data
+        ):
+            if yielded:
                 yield ', '
+            else:
+                yielded = True
             
             try:
-                touhou_character = TOUHOU_CHARACTER_DATA_BASE.entries[preferred_touhou_character_id_listing[index]]
+                touhou_character = TOUHOU_CHARACTER_DATA_BASE.entries[touhou_character_id]
             except KeyError:
                 yield 'Unknown'
             else:
@@ -128,28 +138,77 @@ def produce_preference_settings_description(user_settings, guild_id):
     yield _get_preferred_image_source_name_for_rendering(user_settings.preferred_image_source)
     
     yield '\n- preferred touhou characters: '
-    yield from _produce_touhou_character_id_listing(user_settings.preferred_touhou_character_id_listing)
+    yield from _produce_touhou_character_id_listing(user_settings.preferred_touhou_character_id_listing_data)
 
+
+def produce_inventory_configuration_description(inventory_configuration_data):
+    """
+    Produces inventory configuration.
+    
+    Parameters
+    ----------
+    inventory_configuration_data : `None | bytes`
+    
+    Yields
+    ------
+    part : `str`
+    """
+    sort_by = USER_SETTINGS_INVENTORY_SORT_BY_VALUE_NONE
+    sort_order = USER_SETTINGS_INVENTORY_SORT_ORDER_VALUE_NONE
+    for configuration_identifier, configuration_value in inventory_configuration_data_iter(
+        inventory_configuration_data
+    ):
+        if configuration_identifier == USER_SETTINGS_INVENTORY_CONFIGURATION_IDENTIFIER_SORT_BY:
+            sort_by = configuration_value
+            continue
+        
+        if configuration_identifier == USER_SETTINGS_INVENTORY_CONFIGURATION_IDENTIFIER_SORT_ORDER:
+            sort_order = configuration_value
+            continue
+    
+    yield '### Inventory configuration\n- sort by: '
+    if not sort_by:
+        name = PREFERRED_NOTHING_NAME
+    else:
+        for value, name in USER_SETTINGS_INVENTORY_SORT_BY_PARTS:
+            if value == sort_by:
+                break
+        else:
+            name = 'unknown'
+    yield name
+    
+    
+    yield '\n- sort order: '
+    if not sort_order:
+        name = PREFERRED_NOTHING_NAME
+    else:
+        for value, name in USER_SETTINGS_INVENTORY_SORT_ORDER_PARTS:
+            if value == sort_order:
+                break
+        else:
+            name = 'unknown'
+    yield name
+    
 
 def produce_touhou_character_preference_add_description(
-    touhou_character_id_listing_previous, touhou_character_id_listing_new
+    touhou_character_id_listing_data_previous, touhou_character_id_listing_data_new
 ):
     """
     Produces touhou character preference add description.
     
     Parameters
     ----------
-    touhou_character_id_listing_previous : `None | tuple<int>`
-    touhou_character_id_listing_new : `None | tuple<int>`
+    touhou_character_id_listing_data_previous : `None | bytes`
+    touhou_character_id_listing_data_new : `None | bytes`
     
     Yields
     ------
     part : `str`
     """
     yield 'Touhou character preference: '
-    yield from _produce_touhou_character_id_listing(touhou_character_id_listing_previous)
+    yield from _produce_touhou_character_id_listing(touhou_character_id_listing_data_previous)
     yield ' -> '
-    yield from _produce_touhou_character_id_listing(touhou_character_id_listing_new)
+    yield from _produce_touhou_character_id_listing(touhou_character_id_listing_data_new)
 
 
 def produce_touhou_character_preference_add_limit_description(length):

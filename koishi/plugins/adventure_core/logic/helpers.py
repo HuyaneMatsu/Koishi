@@ -9,9 +9,11 @@ from sys import modules
 
 from scarletio import copy_docs
 
-from config import MARISA_MODE
-
-from ...item_core import get_item
+from ...item_core import (
+    ITEM_FLAG_BUTCHERABLE, ITEM_FLAG_COSTUME, ITEM_FLAG_HEAD, ITEM_FLAG_SPECIES, ITEM_FLAG_WEAPON, get_item,
+    ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_ALLOWED, ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET
+)
+from ...loot_core import accumulate_battle_loot, accumulate_loot_loot
 from ...user_stats_core import user_stats_calculate
 
 from ..action import (
@@ -20,14 +22,40 @@ from ..action import (
 )
 from ..adventure import (
     ADVENTURE_STATE_ACTIONING, ADVENTURE_STATE_ACTIONING_CANCEL_AFTER, ADVENTURE_STATE_DEPARTING,
-    LOOT_STATE_LOST_DUE_FULL_INVENTORY, LOOT_STATE_LOST_DUE_LOW_ENERGY, LOOT_STATE_SUCCESS
+    LOOT_STATE_LOST_DUE_FULL_INVENTORY, LOOT_STATE_LOST_DUE_LOW_ENERGY, LOOT_STATE_SUCCESS,
+    LOOT_STATE_ENSURED_FOR_BUTCHERING
 )
 from ..auto_cancellation import check_auto_cancellation_conditions
 from ..constants import (
     ACTIONS, AUTO_CANCELLATIONS, DISTANCE_DEFAULT, LOCATIONS, RECOVERY_DURATION_BY_LOST_ENERGY,
-    RECOVERY_DURATION_BY_LOST_HEALTH, RECOVERY_DURATION_MULTIPLIER_FATALITY, TARGETS, TEST_MODE_DURATION_DIVIDER
+    RECOVERY_DURATION_BY_LOST_HEALTH, RECOVERY_DURATION_MULTIPLIER_FATALITY, TARGETS, TEST_MODE_DURATION_DIVIDER,
 )
 from ..return_ import RETURN_ID_BEFORE
+
+from config import MARISA_MODE
+
+
+ITEM_FLAG_EQUIPMENT = ITEM_FLAG_COSTUME | ITEM_FLAG_HEAD | ITEM_FLAG_SPECIES | ITEM_FLAG_WEAPON
+
+
+def accumulate_action_loot(action, random, multiplier):
+    """
+    Accumulates the loot for the given action.
+    
+    Parameters
+    ----------
+    action : ``Action``
+    random : `random.Random`
+    multiplier : `int`
+    
+    Returns
+    -------
+    loot_accumulations : ``list<LootAccumulation>``
+    """
+    loot_accumulations = []
+    accumulate_battle_loot(action.battle, loot_accumulations, random, multiplier)
+    accumulate_loot_loot(action.loot, loot_accumulations, random, multiplier)
+    return loot_accumulations
 
 
 def travel_duration_seconds_get(adventure, user_stats):
@@ -70,28 +98,21 @@ def action_duration_seconds_get(base_duration, random, loot_accumulations, multi
     Parameters
     ----------
     base_duration : `int`
-        The action's base duration.
-    
     random : `random.Random`
-        Random number generator to use.
-    
-    loot_accumulations : ``dict<int, LootAccumulation>``
-        Accumulated loot from the action.
-    
-    multiplier : `float`
-        Multiplier of the user for this given action.
+    loot_accumulations : ``list<LootAccumulation>``
+    multiplier : `int`
     
     Returns
     -------
     duration : `int`
     """
     # Set the required duration between 0.5 - 1.5 times of the action's duration.
-    duration_seconds = (base_duration >> 1) + (random.random() * (base_duration + 1))
+    duration_seconds = (ceil((base_duration >> 1) + ceil(random.random() * base_duration)) << 32) // multiplier
     duration_seconds = sum(
-        (loot_accumulation.duration_cost for loot_accumulation in loot_accumulations.values()),
+        (loot_accumulation.duration_cost * loot_accumulation.amount for loot_accumulation in loot_accumulations),
         duration_seconds,
     )
-    duration_seconds = ceil(duration_seconds / multiplier)
+    duration_seconds = (duration_seconds + (1 << 15)) >> 16
     return duration_seconds
 
 
@@ -109,7 +130,7 @@ def get_action_type_multiplier(action_type, user_stats):
     
     Returns
     -------
-    multiplier : `float`
+    multiplier : `int`
     """
     user_stats_calculated = user_stats_calculate(user_stats)
     if action_type == ACTION_TYPE_GARDENING:
@@ -138,11 +159,11 @@ def get_action_type_multiplier(action_type, user_stats):
         stat = 10
     
     if stat > 1:
-        multiplier = log(stat) / 2.302585092994046
+        multiplier = floor(log(stat) * 28462)
     elif stat == 1:
-        multiplier = 0.15
+        multiplier = 9830
     else:
-        multiplier = 0.05
+        multiplier = 3277
     
     return multiplier
 
@@ -199,132 +220,6 @@ def action_get(adventure, random):
     return action
 
 
-def accumulate_looted_item_loss_due_to_low_energy(loot_accumulations, looted_items, available_energy):
-    """
-    Accumulates how much items we lost due to not having enough energy.
-    
-    Parameters
-    ----------
-    loot_accumulations : ``dict<int, LootAccumulation>``
-        Accumulated loot from the action.
-    
-    looted_items : `list<(int, int, int)>`
-        Already accumulated looted items. 
-        A list of tuple of 3 elements: loot state, item id and given amount.
-    
-    available_energy : `int`
-        The available energy of the user.
-    
-    Returns
-    -------
-    energy_exhausted : `int`
-    """
-    total_energy_required = sum(
-        loot_accumulation.energy_cost for loot_accumulation in loot_accumulations.values()
-    )
-    if available_energy >= total_energy_required:
-        energy_exhausted = total_energy_required
-    
-    elif available_energy <= 0:
-        energy_exhausted = 0
-        
-        # if the energy is at 0 already, we remove all items
-        for item_id, loot_accumulation in loot_accumulations.items():
-            looted_items.append((LOOT_STATE_LOST_DUE_LOW_ENERGY, item_id, loot_accumulation.amount))
-        
-        loot_accumulations.clear()
-    
-    else:
-        energy_exhausted = available_energy
-        
-        multiplier_lost_due_low_energy = available_energy / total_energy_required
-        to_remove_item_ids = None
-        
-        for item_id, loot_accumulation in loot_accumulations.items():
-            amount = loot_accumulation.amount
-            left = floor(amount * multiplier_lost_due_low_energy)
-            reduction = amount - left
-            
-            if left:
-                loot_accumulation.amount = left
-            
-            else:
-                if to_remove_item_ids is None:
-                    to_remove_item_ids = []
-                to_remove_item_ids.append(item_id)
-            
-            looted_items.append((LOOT_STATE_LOST_DUE_LOW_ENERGY, item_id, reduction))
-        
-        # Clear the ones that went down to 0
-        if (to_remove_item_ids is not None):
-            for item_id in to_remove_item_ids:
-                try:
-                    del loot_accumulations[item_id]
-                except KeyError:
-                    pass
-    
-    return energy_exhausted
-
-
-def accumulate_looted_item_loss_due_to_low_inventory(loot_accumulations, looted_items, available_inventory):
-    """
-    Accumulates how much items we lost due to not having enough inventory.
-    
-    Parameters
-    ----------
-    loot_accumulations : ``dict<int, LootAccumulation>``
-        Accumulated loot from the action.
-    
-    looted_items : `list<(int, int, int)>`
-        Already accumulated looted items. 
-        A list of tuple of 3 elements: loot state, item id and given amount.
-    
-    available_inventory : `int`
-        The available inventory of the user.
-    """
-    total_inventory_required = sum(
-        get_item(item_id).weight * loot_accumulation.amount
-        for item_id, loot_accumulation in loot_accumulations.items()
-    )
-    
-    if available_inventory > total_inventory_required:
-        pass
-    
-    elif available_inventory <= 0:
-        # Available inventory is already 0, we remove all items.
-        for item_id, loot_accumulation in loot_accumulations.items():
-            looted_items.append((LOOT_STATE_LOST_DUE_FULL_INVENTORY, item_id, loot_accumulation.amount))
-        
-        loot_accumulations.clear()
-    
-    else:
-        multiplier_due_to_low_inventory = available_inventory / total_inventory_required
-        to_remove_item_ids = None
-        
-        for item_id, loot_accumulation in loot_accumulations.items():
-            amount = loot_accumulation.amount
-            left = floor(amount * multiplier_due_to_low_inventory)
-            reduction = amount - left
-            
-            if left:
-                loot_accumulation.amount = left
-            
-            else:
-                if (to_remove_item_ids is None):
-                    to_remove_item_ids = []
-                to_remove_item_ids.append(item_id)
-            
-            looted_items.append((LOOT_STATE_LOST_DUE_FULL_INVENTORY, item_id, reduction))
-        
-        # Clear the ones that went down to 0
-        if (to_remove_item_ids is not None):
-            for item_id in to_remove_item_ids:
-                try:
-                    del loot_accumulations[item_id]
-                except KeyError:
-                    pass
-
-
 def accumulate_looted_items(adventure, user_stats, inventory, loot_accumulations):
     """
     Accumulates how much items the user looted.
@@ -340,7 +235,7 @@ def accumulate_looted_items(adventure, user_stats, inventory, loot_accumulations
     inventory : ``Inventory``
         The user's inventory.
     
-    loot_accumulations : ``dict<int, LootAccumulation>``
+    loot_accumulations : ``list<LootAccumulation>``
         Accumulated loot from the action.
     
     Returns
@@ -351,33 +246,209 @@ def accumulate_looted_items(adventure, user_stats, inventory, loot_accumulations
     looted_items = []
     
     while True:
-        # Apply stat based multiplier.
+        # Short path for no loot.
         if not loot_accumulations:
             energy_exhausted = 0
             break
         
-        # Calculate how much energy we have available and reduce the loot amount as required.
-        energy_exhausted = accumulate_looted_item_loss_due_to_low_energy(
-            loot_accumulations, looted_items, adventure.energy_initial - adventure.energy_exhausted
-        )
-        if not loot_accumulations:
+        # Short path for no inventory.
+        energy_available = adventure.energy_initial - adventure.energy_exhausted
+        if energy_available <= 0:
+            energy_exhausted = 0
+            
+            for loot_accumulation in loot_accumulations:
+                looted_items.append((
+                    LOOT_STATE_LOST_DUE_LOW_ENERGY, loot_accumulation.item_id, loot_accumulation.amount
+                ))
+                loot_accumulation.amount = 0
             break
         
-        # Calculate how much inventory space we have available and reduce the loot amount as required.
-        available_inventory = user_stats_calculate(user_stats).extra_inventory - inventory.weight
-        accumulate_looted_item_loss_due_to_low_inventory(
-            loot_accumulations, looted_items, available_inventory
-        )
-        if not loot_accumulations:
+        # Short path if we are out of inventory.
+        inventory_available = user_stats_calculate(user_stats).extra_inventory - inventory.weight
+        if inventory_available <= 0:
+            for loot_accumulation in loot_accumulations:
+                looted_items.append(
+                    (LOOT_STATE_LOST_DUE_FULL_INVENTORY, loot_accumulation.item_id, loot_accumulation.amount)
+                )
+                loot_accumulation.amount = 0
+            energy_exhausted = 0
             break
         
-        # At this point we should be able to give all items to the user.
-        for item_id, loot_accumulation in loot_accumulations.items():
-            looted_items.append((LOOT_STATE_SUCCESS, item_id, loot_accumulation.amount))
-            inventory.modify_item_amount(get_item(item_id), loot_accumulation.amount)
+        # Short path we have enough inventory and energy.
         
-        loot_accumulations.clear()
+        total_inventory_required = sum(
+            get_item(loot_accumulation.item_id).weight * loot_accumulation.amount
+            for loot_accumulation in loot_accumulations
+        )
+        total_energy_required = sum(
+            loot_accumulation.energy_cost * loot_accumulation.amount for loot_accumulation in loot_accumulations
+        ) >> 16
+        if (inventory_available >= total_inventory_required) and (energy_available >= total_energy_required):
+            energy_exhausted = total_energy_required
+            break
+        
+        # We have either too low energy or inventory.
+        ordering = []
+        
+        for index in range(len(loot_accumulations)):
+            loot_accumulation = loot_accumulations[index]
+            
+            # If something is at 0, we can ignore. I am not fully sure howe we should handle this case,
+            # Since these loots can still hold duration & energy cost in them. (Only fur butchering right now)
+            if not loot_accumulation.amount:
+                continue
+            
+            item = get_item(loot_accumulation.item_id)
+            flags = item.flags
+            if flags & ITEM_FLAG_EQUIPMENT:
+                weight_flag = 1
+            elif flags & ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_ALLOWED:
+                weight_flag = 2
+            elif flags & ITEM_FLAG_BUTCHERABLE:
+                weight_flag = 3
+            else:
+                weight_flag = 4
+            
+            weight_worth = (item.value << 16) // ((loot_accumulation.energy_cost + 1) * (item.weight + 1))
+            ordering.append((weight_flag << 48) | (weight_worth << 16) | index)
+        
+        ordering.sort()
+        energy_available_fraction = energy_available << 16
+        
+        allocated_energy_fraction = 0
+        
+        for key in ordering:
+            index = key & 0xffff
+            loot_accumulation = loot_accumulations[index]
+            item = get_item(loot_accumulation.item_id)
+            
+            amount = loot_accumulation.amount
+            for step in range(2):
+                if step:
+                    unit_available = inventory_available
+                    unit_cost = item.weight
+                else:
+                    unit_available = energy_available_fraction
+                    unit_cost = loot_accumulation.energy_cost
+                
+                unit_cost_total = (amount * unit_cost)
+                all_taken = unit_cost_total <= unit_available
+                if all_taken:
+                    unit_available -= unit_cost_total
+                else:
+                    takable = unit_available // unit_cost
+                    dropped = amount - takable
+                    if takable:
+                        unit_available -= takable * unit_cost
+                
+                # Restore the counters.
+                if step:
+                    inventory_available = unit_available
+                else:
+                    energy_available_fraction = unit_available
+                
+                if all_taken:
+                    continue
+                
+                # Special case when we are dropping butcherable.
+                while True:
+                    if (not step) or (not dropped) or (not item.flags & ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_ALLOWED):
+                        break
+                    
+                    if any((element[0] == LOOT_STATE_ENSURED_FOR_BUTCHERING) for element in looted_items):
+                        break
+                    
+                    options_butcher = item.options_butcher
+                    if (options_butcher is None):
+                        break
+                    
+                    could_take_any = False
+                    butcher_upper_required_energy_fraction = 0
+                    butcher_upper_required_inventory = 0
+                    
+                    butcher_multiplier = get_action_type_multiplier(ACTION_TYPE_BUTCHERING, user_stats)
+                    
+                    for option_butcher in options_butcher:
+                        butchered_item_result = get_item(option_butcher.item_id)
+                        if not (butchered_item_result.flags & ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET):
+                            continue
+                        
+                        butcher_energy_cost_lower = ((
+                            option_butcher.energy_cost_flat + max(
+                                option_butcher.energy_cost_scaling_success, option_butcher.energy_cost_scaling_failure
+                            )
+                        ) << 32) // butcher_multiplier
+                        butcher_weight_lower = butchered_item_result.weight
+                        
+                        if (
+                            (not could_take_any) and
+                            (butcher_energy_cost_lower <= energy_available_fraction) and
+                            (butcher_weight_lower <= unit_available)
+                        ):
+                            could_take_any = True
+                        
+                        butcher_amount = option_butcher.amount_base
+                        butcher_upper_required_energy_fraction += ((
+                            option_butcher.energy_cost_flat + butcher_amount * max(
+                                option_butcher.energy_cost_scaling_success, option_butcher.energy_cost_scaling_failure
+                            )
+                        ) << 32) // butcher_multiplier
+                        butcher_upper_required_inventory += butcher_amount * butchered_item_result.weight
+                        continue
+                    
+                    if not could_take_any:
+                        break
+                    
+                    energy_nyan = ((energy_available_fraction << 16) // butcher_upper_required_energy_fraction)
+                    inventory_nyan = ((inventory_available << 16) // butcher_upper_required_inventory)
+                    if energy_nyan < inventory_nyan:
+                        energy_requirement_fraction = energy_available_fraction
+                        inventory_requirement = (butcher_upper_required_inventory * energy_nyan) >> 16
+                    else:
+                        energy_requirement_fraction = (butcher_upper_required_energy_fraction * inventory_nyan) >> 16
+                        inventory_requirement = inventory_available
+                    
+                    energy_available_fraction -= energy_requirement_fraction
+                    allocated_energy_fraction += energy_requirement_fraction
+                    inventory_available -= inventory_requirement
+                    
+                    dropped -= 1
+                    looted_items.append((LOOT_STATE_ENSURED_FOR_BUTCHERING, loot_accumulation.item_id, 1))
+                    break
+                
+                if dropped:
+                    looted_items.append((
+                        (LOOT_STATE_LOST_DUE_FULL_INVENTORY if step else LOOT_STATE_LOST_DUE_LOW_ENERGY),
+                        loot_accumulation.item_id,
+                        dropped,
+                    ))
+                
+                # If we zeroed it, we can skip the next step if any.
+                amount = takable
+                if not amount:
+                    break
+                
+                continue
+            
+            loot_accumulation.amount = amount
+            continue
+        
+        # Even if we did not use up all the energy, claim it happened, so next time we take a short path.
+        # Except if we are butchering next step.
+        energy_exhausted = energy_available
+        if allocated_energy_fraction:
+            energy_exhausted = energy_exhausted - ((energy_available_fraction + allocated_energy_fraction) >> 16)
         break
+    
+    # Pick up everything that was not dropped.
+    for loot_accumulation in loot_accumulations:
+        amount = loot_accumulation.amount
+        if not amount:
+            continue
+        
+        looted_items.append((LOOT_STATE_SUCCESS, loot_accumulation.item_id, loot_accumulation.amount))
+        inventory.modify_item_amount(get_item(loot_accumulation.item_id), loot_accumulation.amount)
+        continue
     
     return looted_items, energy_exhausted
 

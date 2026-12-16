@@ -240,7 +240,7 @@ async def handle_buy_relationship_slot_confirmation(
         )
         
         if interaction_event.type is InteractionType.application_command:
-            await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+            await client.interaction_response_message_edit(interaction_event, '-# _ _')
             await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(

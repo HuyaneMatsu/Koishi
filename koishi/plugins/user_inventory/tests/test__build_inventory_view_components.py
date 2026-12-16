@@ -22,8 +22,8 @@ def _iter_options():
         user,
         0,
         None,
+        2,
         1,
-        3,
         0,
         0,
         0,
@@ -43,7 +43,7 @@ def _iter_options():
                 create_button(
                     'Refresh',
                     EMOJI_REFRESH,
-                    custom_id = f'inventory.page.{user_id:x}.1.3.0',
+                    custom_id = f'inventory.page.{user_id:x}.2.1.0',
                 ),
                 create_button(
                     'Page 0',
@@ -73,8 +73,8 @@ def _iter_options():
             ItemEntry(item_peach, 4),
             ItemEntry(item_strawberry, 5),
         ],
+        2,
         1,
-        3,
         1,
         3,
         1335,
@@ -99,17 +99,17 @@ def _iter_options():
                 create_button(
                     'Refresh',
                     EMOJI_REFRESH,
-                    custom_id = f'inventory.page.{user_id:x}.1.3.1',
+                    custom_id = f'inventory.page.{user_id:x}.2.1.1',
                 ),
                 create_button(
                     'Page 1',
                     EMOJI_LEFT,
-                    custom_id = f'inventory.page.{user_id:x}.1.3.0',
+                    custom_id = f'inventory.page.{user_id:x}.2.1.0',
                 ),
                 create_button(
                     'Page 3',
                     EMOJI_RIGHT,
-                    custom_id = f'inventory.page.{user_id:x}.1.3.2',
+                    custom_id = f'inventory.page.{user_id:x}.2.1.2',
                 ),
                 create_button(
                     'Close',

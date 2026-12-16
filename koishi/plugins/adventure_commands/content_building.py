@@ -7,12 +7,13 @@ from ...bot_utils.time import unix_time_seconds_get
 from ..adventure_core import (
     ACTIONS, ACTION_TYPE_ARRIVAL, ACTION_TYPE_BUTCHERING, ACTION_TYPE_CANCELLATION, ACTION_TYPE_ENCOUNTER,
     ACTION_TYPE_FATALITY, ACTION_TYPE_FISHING, ACTION_TYPE_FORAGING, ACTION_TYPE_GARDENING, ACTION_TYPE_HUNT,
-    ACTION_TYPE_NONE, ACTION_TYPE_TRAP, ACTION_TYPE_UNKNOWN, ADVENTURE_STATE_ACTIONING,
+    ACTION_TYPE_NONE, ACTION_TYPE_TRAP, ACTION_TYPE_UNKNOWN, ADVENTURE_STATE_ACTIONING, LOOT_STATE_BUTCHERED,
     ADVENTURE_STATE_ACTIONING_CANCEL_AFTER, ADVENTURE_STATE_CANCELLED, ADVENTURE_STATE_DEPARTING,
     ADVENTURE_STATE_FINALISED, ADVENTURE_STATE_RETURNING, AUTO_CANCELLATIONS, LOCATIONS,
     LOOT_STATE_LOST_DUE_FULL_INVENTORY, LOOT_STATE_LOST_DUE_LOW_ENERGY, LOOT_STATE_SUCCESS, RETURNS, TARGETS,
     produce_auto_cancellation_conditions, produce_auto_cancellation_conditions_listing, produce_goal,
-    recovery_duration_seconds_get
+    recovery_duration_seconds_get, loot_data_iter, LOOT_STATE_ENSURED_FOR_BUTCHERING, ACTION_ID_SYSTEM_BUTCHERING,
+    adventure_action_group_loot_by_state, adventure_action_listing_group_loot_by_state
 )
 from ..item_core import get_item
 from ..unit_core import (
@@ -31,6 +32,7 @@ ACTION_TYPE_TO_NAME = {
     ACTION_TYPE_CANCELLATION : 'Cancellation',
     ACTION_TYPE_ARRIVAL : 'Arrival',
     ACTION_TYPE_FATALITY : 'Fatality',
+    ACTION_ID_SYSTEM_BUTCHERING : 'Butchering',
     ACTION_TYPE_UNKNOWN : ACTION_TYPE_NAME_DEFAULT,
     
     ACTION_TYPE_GARDENING : 'Gardening',
@@ -239,9 +241,9 @@ def produce_adventure_return_notification_description(adventure):
     yield '.'
 
 
-def produce_adventure_action_notification_header(adventure, adventure_action):
+def produce_adventure_action_notification_section_action(adventure, adventure_action):
     """
-    Produces adventure action notification header.
+    Produces adventure action notification action section.
     
     This function is an iterable generator.
     
@@ -257,19 +259,68 @@ def produce_adventure_action_notification_header(adventure, adventure_action):
     ------
     part : `str`
     """
+    # Header
     yield '### '
     yield from _produce_adventure_action_type_for_headers(adventure_action)
     yield ' at '
     yield from _produce_adventure_location_for_headers(adventure)
+    
+    # Extra
+    if (
+        (adventure_action.loot_data is not None) or
+        adventure_action.energy_exhausted or
+        adventure_action.health_exhausted
+    ):
+        weight_picked_up = 0
+        weight_total = 0
+        
+        for loot_state, item_id, amount in loot_data_iter(adventure_action.loot_data):
+            if (loot_state == LOOT_STATE_BUTCHERED):
+                continue
+            
+            weight = get_item(item_id).weight * amount
+            weight_total += weight
+            if (loot_state == LOOT_STATE_SUCCESS) or (loot_state == LOOT_STATE_ENSURED_FOR_BUTCHERING):
+                weight_picked_up += weight
+        
+        if weight_total:
+            yield '\nWeight: '
+            if weight_picked_up == weight_total:
+                yield from produce_kilogram(weight_total)
+            else:
+                yield from produce_kilogram_ratio(weight_picked_up, weight_total)
+        
+        health_exhausted = adventure_action.health_exhausted
+        if health_exhausted:
+            yield '\nHealth lost: '
+            yield str(health_exhausted)
+        
+        energy_exhausted = adventure_action.energy_exhausted
+        if energy_exhausted:
+            yield '\nEnergy used: '
+            yield str(energy_exhausted)
+    
+    # Battle
+    # Not implemented yet
+    
+    # loot
+    grouped_loot = adventure_action_group_loot_by_state(adventure_action)
+    if grouped_loot:
+        yield '\n'
+        yield from produce_loot_listing(grouped_loot, ADVENTURE_LOOT_LISTING_MODE_THIS_STEP)
 
 
-def produce_adventure_action_notification_description(adventure, inventory_total, inventory_exhausted):
+def produce_adventure_action_notification_section_adventure(
+    adventure, start_index, end_index, inventory_total, inventory_exhausted
+):
     """
     Produces adventure action notification description.
     
     Parameters
     ----------
     adventure : ``Adventure``
+    start_index : `int`
+    end_index : `int˙
     inventory_total : `int`
     inventory_exhausted : `int`
     
@@ -277,7 +328,7 @@ def produce_adventure_action_notification_description(adventure, inventory_total
     ------
     part : `str`
     """
-    yield 'Energy: '
+    yield '### Total\nEnergy: '
     energy_initial = adventure.energy_initial
     yield str(energy_initial - adventure.energy_exhausted)
     yield ' / '
@@ -290,6 +341,16 @@ def produce_adventure_action_notification_description(adventure, inventory_total
     
     yield '\nUsed inventory: '
     yield from produce_kilogram_ratio(inventory_exhausted, inventory_total)
+
+    if any (
+        (adventure.action_listing[index].loot_data is not None)
+        for index in range(start_index, end_index)
+    ):
+        yield '\n'
+        yield from produce_loot_listing(
+            adventure_action_listing_group_loot_by_state(adventure.action_listing),
+            ADVENTURE_LOOT_LISTING_MODE_TOTAL,
+        )
 
 
 def produce_adventure_action_listing_view_header(adventure, page_index):
@@ -436,7 +497,6 @@ def produce_adventure_view_description(adventure, inventory_total, inventory_exh
         yield from produce_duration_sophisticated(unix_time_seconds_get() - adventure.created_at)
         
         yield from _produce_adventure_in_progress_state_description(adventure.state)
-
 
 
 def produce_adventure_view_description_detailed_listing(adventure, inventory_total, inventory_exhausted):
@@ -641,23 +701,28 @@ def produce_loot_listing(grouped_loot, loot_listing_mode):
         if loot_listing_mode != ADVENTURE_LOOT_LISTING_MODE_DEFAULT:
             if loot_listing_mode == ADVENTURE_LOOT_LISTING_MODE_TOTAL:
                 titles = (
+                    'Total butchered',
                     'Total loot',
                     'Total loot lost due to low energy',
                     'Total loot lost due to full inventory',
+                    'Total loot ensured for butchering',
                 )
                 break
             
             if loot_listing_mode == ADVENTURE_LOOT_LISTING_MODE_THIS_STEP:
                 titles = (
+                    'Butchered (this step)',
                     'Loot (this step)',
                     'Loot lost due to low energy (this step)',
                     'Loot lost due to full inventory (this step)',
+                    'Loot ensured for butchering (this step)',
                 )
                 break
             
             # No other cases:
             
         titles = (
+            'Butchered',
             'Loot',
             'Loot lost due to low energy',
             'Loot lost due to full inventory',
@@ -666,7 +731,13 @@ def produce_loot_listing(grouped_loot, loot_listing_mode):
     
     
     for loot_state, title in zip(
-        (LOOT_STATE_SUCCESS, LOOT_STATE_LOST_DUE_LOW_ENERGY, LOOT_STATE_LOST_DUE_FULL_INVENTORY),
+        (
+            LOOT_STATE_BUTCHERED,
+            LOOT_STATE_SUCCESS,
+            LOOT_STATE_LOST_DUE_LOW_ENERGY,
+            LOOT_STATE_LOST_DUE_FULL_INVENTORY,
+            LOOT_STATE_ENSURED_FOR_BUTCHERING,
+        ),
         titles,
     ):
         try:
@@ -817,7 +888,7 @@ def produce_butcher_item_description(item, loot_chance_and_amount, energy_cost):
     item : ``Item``
         Item to butcher.
     
-    loot_chance_and_amount : `None | list<(int, float, int)>`
+    loot_chance_and_amount : `None | list<(int, int, int)>`
         Loot chances and amounts.
     
     energy_cost : `int`
@@ -846,7 +917,7 @@ def produce_butcher_item_description(item, loot_chance_and_amount, energy_cost):
             item = get_item(item_id)
             yield '\n- '
             
-            yield str(round(chance * 100.0))
+            yield str((chance * 100) >> 16)
             yield '% chance of '
             
             yield str(amount)

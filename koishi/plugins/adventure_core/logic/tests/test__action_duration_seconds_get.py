@@ -2,18 +2,20 @@ from random import Random
 
 import vampytest
 
+from ....loot_core.loot_accumulation import loot_accumulation_create
+
 from ..helpers import action_duration_seconds_get
-from ..loot_accumulation import LootAccumulation
+
 
 def _iter_options():
     yield (
         1000,
         Random(188),
-        {
-            9999: LootAccumulation(16, 420, 42),
-        },
-        1.25,
-        1369,
+        [
+            loot_accumulation_create(9999, 16, 105 << 14, 21 << 13),
+        ],
+        5 << 14,
+        1452,
     )
 
 
@@ -30,10 +32,10 @@ def test__action_duration_seconds_get(base_duration, random, loot_accumulations,
     random : `random.Random`
         Random number generator to use.
     
-    loot_accumulations : ``dict<int, LootAccumulation>``
+    loot_accumulations : ``list<LootAccumulation>``
         Accumulated loot from the action.
     
-    multiplier : `float`
+    multiplier : `int`
         Multiplier of the user for this given action.
     
     Returns

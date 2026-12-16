@@ -1,3 +1,15 @@
+### 2026-12-16
+
+- `/user inventory` now remembers the last used configuration. (ayahiya)
+- Remove unused `/events` and `/roles events` commands.
+- In `adventure` improve item dropping logic. No longer the smaller takable fractions are kept;
+    instead the entries are ordered based on various factors and then are tried to be taken in that order.
+- In `adventure` when picking up a larger body part which is too heavy to fully carry,
+    allocate enough resources for it to be butchered and process it in the next action.
+    This resource allocations can cause other items to be dropped pre-emptively.
+- `adventure-action-notification` now may display multiple actions at once.
+- Add a new `Human village` location. (For testing only.)
+
 ### 2026-12-01
 
 - Fix `remind-me` deletion did not work (ops). (hotfixed) (pichu0357)

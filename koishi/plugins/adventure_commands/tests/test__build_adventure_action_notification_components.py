@@ -13,8 +13,8 @@ from ..constants import ADVENTURE_VIEW_MODE_DEFAULT, ADVENTURE_VIEW_MODE_DETAILE
 
 
 def _iter_options():
-    item_peach = get_item_nullable(ITEM_ID_SCARLET_ONION)
-    assert item_peach is not None
+    item_onion = get_item_nullable(ITEM_ID_SCARLET_ONION)
+    assert item_onion is not None
     
     adventure_entry_id = 9998
     user_id = 202608190002
@@ -44,7 +44,7 @@ def _iter_options():
     
     yield (
         adventure,
-        adventure_action,
+        1,
         1200,
         1000,
         True,
@@ -55,9 +55,10 @@ def _iter_options():
             ),
             create_separator(),
             create_text_display(
-                'Energy: 0 / 0\n'
-                'Time: 0 second / 0 second\n'
-                'Used inventory: 1 / 1.2 kg'
+                f'### Total\n'
+                f'Energy: 0 / 0\n'
+                f'Time: 0 second / 0 second\n'
+                f'Used inventory: 1 / 1.2 kg'
             ),
             create_separator(),
             create_row(
@@ -78,13 +79,6 @@ def _iter_options():
                     ),
                 ),
                 create_button(
-                    'View battle logs',
-                    enabled = False,
-                    custom_id = (
-                        f'adventure.action.battle.{user_id:x}.{adventure_entry_id:x}.{0:x}'
-                    ),
-                ),
-                create_button(
                     'I don\'t want notifs, nya!!',
                     custom_id = 'user_settings.notification_flags.change.7.0',
                 ),
@@ -96,12 +90,34 @@ def _iter_options():
     adventure_entry_id = 9999
     user_id = 202608190003
     
-    adventure_action = adventure_action_create(
+    adventure_action_0 = adventure_action_create(
         ACTION_ID_HUMAN_VILLAGE_OUTSKIRTS_GARDENING_SCARLET_ONION,
         1463184000,
         None,
         loot_data_build([
             (LOOT_STATE_SUCCESS, ITEM_ID_SCARLET_ONION, 5),
+        ]),
+        5,
+        10,
+    )
+    
+    adventure_action_1 = adventure_action_create(
+        ACTION_ID_HUMAN_VILLAGE_OUTSKIRTS_GARDENING_SCARLET_ONION,
+        1463184000,
+        None,
+        loot_data_build([
+            (LOOT_STATE_SUCCESS, ITEM_ID_SCARLET_ONION, 6),
+        ]),
+        5,
+        10,
+    )
+    
+    adventure_action_2 = adventure_action_create(
+        ACTION_ID_HUMAN_VILLAGE_OUTSKIRTS_GARDENING_SCARLET_ONION,
+        1463184000,
+        None,
+        loot_data_build([
+            (LOOT_STATE_SUCCESS, ITEM_ID_SCARLET_ONION, 7),
         ]),
         5,
         10,
@@ -119,34 +135,42 @@ def _iter_options():
         0,
     )
     adventure.entry_id = adventure_entry_id
-    adventure.action_listing = [adventure_action]
+    adventure.action_listing = [adventure_action_0, adventure_action_1, adventure_action_2]
     
     yield (
         adventure,
-        adventure_action,
+        2,
         1200,
         1000,
         False,
         [
             create_text_display(
                 f'### Gardening at {LOCATIONS[LOCATION_ID_HUMAN_VILLAGE_OUTSKIRTS].name} for '
-                f'{TARGETS[TARGET_ID_HUMAN_VILLAGE_OUTSKIRTS_GARDENING_SCARLET_ONION].name}'
-            ),
-            create_separator(),
-            create_text_display(
-                'Energy: 0 / 0\n'
-                'Time: 0 second / 0 second\n'
-                'Used inventory: 1 / 1.2 kg'
-            ),
-            create_separator(),
-            create_text_display(
+                f'{TARGETS[TARGET_ID_HUMAN_VILLAGE_OUTSKIRTS_GARDENING_SCARLET_ONION].name}\n'
+                f'Weight: {6 * item_onion.weight / 1000:.02f} kg\n'
+                f'Health lost: 5\n'
+                f'Energy used: 10\n'
                 f'### Loot (this step):\n'
-                f'- {item_peach.emoji} {item_peach.name} x5 ({5 * item_peach.weight / 1000:.02f} kg)'
+                f'- {item_onion.emoji} {item_onion.name} x6 ({6 * item_onion.weight / 1000:.02f} kg)'
             ),
             create_separator(),
             create_text_display(
+                f'### Gardening at {LOCATIONS[LOCATION_ID_HUMAN_VILLAGE_OUTSKIRTS].name} for '
+                f'{TARGETS[TARGET_ID_HUMAN_VILLAGE_OUTSKIRTS_GARDENING_SCARLET_ONION].name}\n'
+                f'Weight: {7 * item_onion.weight / 1000:.02f} kg\n'
+                f'Health lost: 5\n'
+                f'Energy used: 10\n'
+                f'### Loot (this step):\n'
+                f'- {item_onion.emoji} {item_onion.name} x7 ({7 * item_onion.weight / 1000:.02f} kg)'
+            ),
+            create_separator(),
+            create_text_display(
+                f'### Total\n'
+                f'Energy: 0 / 0\n'
+                f'Time: 0 second / 0 second\n'
+                f'Used inventory: 1 / 1.2 kg\n'
                 f'### Total loot:\n'
-                f'- {item_peach.emoji} {item_peach.name} x5 ({5 * item_peach.weight / 1000:.02f} kg)'
+                f'- {item_onion.emoji} {item_onion.name} x18 ({18 * item_onion.weight / 1000:.02f} kg)'
             ),
             create_separator(),
             create_row(
@@ -166,13 +190,6 @@ def _iter_options():
                         f'{False:x}.{0:x}'
                     ),
                 ),
-                create_button(
-                    'View battle logs',
-                    enabled = False,
-                    custom_id = (
-                        f'adventure.action.battle.{user_id:x}.{adventure_entry_id:x}.{0:x}'
-                    ),
-                ),
             ),
         ],
     )
@@ -180,10 +197,10 @@ def _iter_options():
 
 @vampytest._(vampytest.call_from(_iter_options()).returning_last())
 def test__build_adventure_action_notification_components(
-    adventure, adventure_action, inventory_total, inventory_exhausted, add_disable_notifications_button
+    adventure, action_added_count, inventory_total, inventory_exhausted, add_disable_notifications_button
 ):
     output = build_adventure_action_notification_components(
-        adventure, adventure_action, inventory_total, inventory_exhausted, add_disable_notifications_button
+        adventure, action_added_count, inventory_total, inventory_exhausted, add_disable_notifications_button
     )
     
     vampytest.assert_instance(output, list)

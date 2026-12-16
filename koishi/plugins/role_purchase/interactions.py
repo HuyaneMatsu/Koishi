@@ -149,7 +149,7 @@ async def handle_buy_role_confirmation(
         )
         
         if invoked_through_application_command:
-            await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+            await client.interaction_response_message_edit(interaction_event, '-# _ _')
             await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(

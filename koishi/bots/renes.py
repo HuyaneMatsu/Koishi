@@ -16,7 +16,7 @@ Renes = Client(
     client_id = config.RENES_ID,
     application_id = config.RENES_ID,
     intents = IntentFlag().update_by_keys(
-        guild_presences = False,
+        guild_presences = True,
     ),
     extensions = 'slash',
 )

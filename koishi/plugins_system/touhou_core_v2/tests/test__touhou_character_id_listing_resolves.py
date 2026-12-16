@@ -14,27 +14,27 @@ def _iter_options():
     )
     
     yield (
-        (
+        [
             10000,
-        ),
+        ],
         None,
     )
     
     yield (
-        (
+        [
             10000,
             koishi.id,
-        ),
+        ],
         [
             koishi,
         ],
     )
     
     yield (
-        (
+        [
             satori.id,
             koishi.id,
-        ),
+        ],
         [
             satori,
             koishi,

@@ -2,10 +2,9 @@ from random import Random
 
 import vampytest
 
-from ...options import option_battle_create, option_loot_create
-
-from ..loot_accumulation import LootAccumulation
+from ..loot_accumulation import loot_accumulation_create
 from ..loot_accumulation_logic import accumulate_battle_loot
+from ..options import option_battle_create, option_loot_create
 
 
 def _iter_options():
@@ -13,8 +12,8 @@ def _iter_options():
     yield (
         None,
         Random(255),
-        1.0,
-        {},
+        1 << 16,
+        [],
     )
     
     # 1 battle that is always selected (x2 enemy), but no loot -> duration stays
@@ -32,8 +31,8 @@ def _iter_options():
             ),
         ),
         Random(23),
-        1.0,
-        {},
+        1 << 16,
+        [],
     )
     
     # 1 battle that is always selected (x2 enemy), with always loot -> duration changes
@@ -54,10 +53,11 @@ def _iter_options():
             ),
         ),
         Random(27),
-        1.0,
-        {
-            9999 : LootAccumulation(37, 940, 94)
-        },
+        1 << 16,
+        [
+            loot_accumulation_create(9999, 17, 1696225, 169622),
+            loot_accumulation_create(9999, 20, 1638400, 163840),
+        ],
     )
 
 
@@ -74,13 +74,13 @@ def test__accumulate_battle_loot(battle, random, multiplier):
     random : `random.Random`
         Random number generator to use.
     
-    multiplier : `float`
+    multiplier : `int`
         Multiplier of the user for this given action.
     
     Returns
     -------
-    output : ``dict<int, LootAccumulation>``
+    output : ``list<LootAccumulation>``
     """
-    accumulations = {}
+    accumulations = []
     accumulate_battle_loot(battle, accumulations, random, multiplier)
     return accumulations

@@ -6,7 +6,8 @@ from hata import (
     create_thumbnail_media
 )
 
-from ...item_core import ITEM_FLAG_BUTCHERABLE, Item, OptionButcher
+from ...item_core import ITEM_FLAG_BUTCHERABLE, Item
+from ...loot_core import option_butcher_create
 
 from ..component_building import build_butcher_components
 
@@ -31,7 +32,7 @@ def _iter_options():
         0,
         None,
         (
-            OptionButcher(True, 1, 2, 3, item_id_2, 10, 11, 13),
+            option_butcher_create(True, 1, 2, 3, item_id_2, 10, 11, 13),
         ),
     )
     
@@ -57,9 +58,9 @@ def _iter_options():
         0,
         None,
         (
-            OptionButcher(True, 1, 2, 100, item_id_1, 10, 11, 13),
-            OptionButcher(True, 1, 4, 200, item_id_1, 9, 12, 14),
-            OptionButcher(True, 1, 6, 300, item_id_1, 8, 13, 15),
+            option_butcher_create(True, 1, 2, 100, item_id_1, 10, 11, 13),
+            option_butcher_create(True, 1, 4, 200, item_id_1, 9, 12, 14),
+            option_butcher_create(True, 1, 6, 300, item_id_1, 8, 13, 15),
         ),
     )
     
@@ -75,7 +76,7 @@ def _iter_options():
         item_0,
         0,
         0,
-        2.0,
+        2 << 16,
         None,
         0,
         None,
@@ -96,7 +97,7 @@ def _iter_options():
             ),
             create_section(
                 create_text_display(
-                    f'### Butcher {item_0.name} costing up to 25 energy, for:\n'
+                    f'### Butcher {item_0.name} costing up to 24 energy, for:\n'
                     f'- 75% chance of 3 {item_2.name}'
                 ),
                 thumbnail = create_button(
@@ -114,7 +115,7 @@ def _iter_options():
         item_0,
         127,
         0,
-        2.0,
+        2 << 16,
         [
             (item_id_2, 3),
         ],
@@ -149,34 +150,34 @@ def _iter_options():
             ),
             create_section(
                 create_text_display(
-                    f'### Butcher {item_2.name} costing up to 4314 energy, for:\n'
+                    f'### Butcher {item_2.name} costing up to 4313 energy, for:\n'
                     f'- 51% chance of 600 {item_1.name}'
                 ),
                 thumbnail = create_button(
                     'Butcher',
-                    custom_id = f'adventure.butcher.c.{user_id:x}.{item_id_0:x}.{127:x}.{0:x}.{0:x}.AAAAAAAAAEA=',
+                    custom_id = f'adventure.butcher.c.{user_id:x}.{item_id_0:x}.{127:x}.{0:x}.{0:x}.20000',
                     enabled = True,
                 ),
             ),
             create_section(
                 create_text_display(
-                    f'### Butcher {item_2.name} costing up to 4314 energy, for:\n'
+                    f'### Butcher {item_2.name} costing up to 4313 energy, for:\n'
                     f'- 51% chance of 600 {item_1.name}'
                 ),
                 thumbnail = create_button(
                     'Butcher',
-                    custom_id = f'adventure.butcher.c.{user_id:x}.{item_id_0:x}.{127:x}.{0:x}.{1:x}.AAAAAAAAAEA=',
+                    custom_id = f'adventure.butcher.c.{user_id:x}.{item_id_0:x}.{127:x}.{0:x}.{1:x}.20000',
                     enabled = True,
                 ),
             ),
             create_section(
                 create_text_display(
-                    f'### Butcher {item_2.name} costing up to 4314 energy, for:\n'
+                    f'### Butcher {item_2.name} costing up to 4313 energy, for:\n'
                     f'- 51% chance of 600 {item_1.name}'
                 ),
                 thumbnail = create_button(
                     'Butcher',
-                    custom_id = f'adventure.butcher.c.{user_id:x}.{item_id_0:x}.{127:x}.{0:x}.{2:x}.AAAAAAAAAEA=',
+                    custom_id = f'adventure.butcher.c.{user_id:x}.{item_id_0:x}.{127:x}.{0:x}.{2:x}.20000',
                     enabled = True,
                 ),
             ),
@@ -193,7 +194,7 @@ def _iter_options():
         item_0,
         127,
         2,
-        2.0,
+        2 << 16,
         [
             (item_id_2, 2),
             (item_id_1, 400),
@@ -228,23 +229,23 @@ def _iter_options():
             ),
             create_section(
                 create_text_display(
-                    f'### Butcher {item_2.name} costing up to 4314 energy, for:\n'
+                    f'### Butcher {item_2.name} costing up to 4313 energy, for:\n'
                     f'- 51% chance of 600 {item_1.name}'
                 ),
                 thumbnail = create_button(
                     'Butcher',
-                    custom_id = f'adventure.butcher.c.{user_id:x}.{item_id_0:x}.{127:x}.{2:x}.{0:x}.AAAAAAAAAEA=',
+                    custom_id = f'adventure.butcher.c.{user_id:x}.{item_id_0:x}.{127:x}.{2:x}.{0:x}.20000',
                     enabled = True,
                 ),
             ),
             create_section(
                 create_text_display(
-                    f'### Butcher {item_2.name} costing up to 4314 energy, for:\n'
+                    f'### Butcher {item_2.name} costing up to 4313 energy, for:\n'
                     f'- 51% chance of 600 {item_1.name}'
                 ),
                 thumbnail = create_button(
                     'Butcher',
-                    custom_id = f'adventure.butcher.c.{user_id:x}.{item_id_0:x}.{127:x}.{2:x}.{2:x}.AAAAAAAAAEA=',
+                    custom_id = f'adventure.butcher.c.{user_id:x}.{item_id_0:x}.{127:x}.{2:x}.{2:x}.20000',
                     enabled = True,
                 ),
             ),
@@ -297,7 +298,7 @@ def test__build_butcher_components(
     butcher_flags : `int`
         Flags described which body parts were already butchered.
     
-    multiplier : `float`
+    multiplier : `int`
         Multiplier of the user for this given action.
     
     now : `DateTime`

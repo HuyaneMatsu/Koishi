@@ -22,7 +22,6 @@ async def transfer_data_base_entries(source_user_id, target_user_id):
         parameters = {'target_user_id': target_user_id}
         for query in (
             'delete from "ADVENTURES" where "user_id" = :target_user_id;',
-            'delete from "CHARACTER_PREFERENCE" where "user_id" = :target_user_id;',
             'delete from "CURRENCY" where "user_id" = :target_user_id;',
             'delete from "DS_V2" where "user_id" = :target_user_id;',
             'delete from "DS_V2_RESULT" where "user_id" = :target_user_id;',
@@ -37,7 +36,6 @@ async def transfer_data_base_entries(source_user_id, target_user_id):
         parameters = {'source_user_id': source_user_id, 'target_user_id': target_user_id}
         for query in (
             'update "ADVENTURES" set "user_id" = :target_user_id where "user_id" = :source_user_id;',
-            'update "CHARACTER_PREFERENCE" set "user_id" = :target_user_id where "user_id" = :source_user_id;',
             'update "CURRENCY" set "user_id" = :target_user_id where "user_id" = :source_user_id;',
             'update "DS_V2" set "user_id" = :target_user_id where "user_id" = :source_user_id;',
             'update "DS_V2_RESULT" set "user_id" = :target_user_id where "user_id" = :source_user_id;',
@@ -142,15 +140,6 @@ async def transfer_data_base_entries(source_user_id, target_user_id):
         REMIND_ME_LISTING_BY_USER_ID_CACHE[target_user_id] = remind_me_listing
     
     
-    from ...plugins_system.touhou_character_preference.cache import CHARACTER_PREFERENCE_CACHE
-    try:
-        touhou_character_listing = CHARACTER_PREFERENCE_CACHE.pop(source_user_id)
-    except KeyError:
-        pass
-    else:
-        CHARACTER_PREFERENCE_CACHE[target_user_id] = touhou_character_listing
-    
-    
     from ...plugins.user_balance.constants import USER_BALANCES
     try:
         user_balance = USER_BALANCES.pop(source_user_id)
@@ -161,13 +150,22 @@ async def transfer_data_base_entries(source_user_id, target_user_id):
         USER_BALANCES[target_user_id] = user_balance
     
     
-    from ...plugins.user_settings.cache import USER_SETTINGS_CACHE
+    from ...plugins.user_settings_core.constants import USER_SETTINGS_WEAK
+    try:
+        user_settings = USER_SETTINGS_WEAK.pop(source_user_id)
+    except KeyError:
+        pass
+    else:
+        user_settings.user_id = target_user_id
+        USER_SETTINGS_WEAK[target_user_id] = user_settings
+    
+    
+    from ...plugins.user_settings_core.constants import USER_SETTINGS_CACHE
     try:
         user_settings = USER_SETTINGS_CACHE.pop(source_user_id)
     except KeyError:
         pass
     else:
-        user_settings.user_id = target_user_id
         USER_SETTINGS_CACHE[target_user_id] = user_settings
     
     

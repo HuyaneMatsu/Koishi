@@ -62,7 +62,7 @@ if not USER_SETTINGS_AVAILABLE:
         )
 
 
-async def adventure_action_notifier(adventure, adventure_action, inventory_total, inventory_exhausted):
+async def adventure_action_notifier(adventure, action_added_count, inventory_total, inventory_exhausted):
     """
     Notifier for adventure arrival.
     
@@ -71,7 +71,7 @@ async def adventure_action_notifier(adventure, adventure_action, inventory_total
     Parameters
     ----------
     adventure : ``Adventure``
-    adventure_action : ``AdventureAction``
+    action_added_count : `int`
     inventory_total : `int`
     inventory_exhausted : `int`
     """
@@ -84,7 +84,7 @@ async def adventure_action_notifier(adventure, adventure_action, inventory_total
             user,
             None,
             build_adventure_action_notification_components(
-                adventure, adventure_action, inventory_total, inventory_exhausted, 0
+                adventure, action_added_count, inventory_total, inventory_exhausted, 0
             ),
         )
 
@@ -92,5 +92,5 @@ async def adventure_action_notifier(adventure, adventure_action, inventory_total
 # Overwrite the function if user settings are not available.
 if not USER_SETTINGS_AVAILABLE:
     @copy_docs(adventure_action_notifier)
-    async def adventure_action_notifier(adventure, adventure_action, inventory_total, inventory_exhausted):
+    async def adventure_action_notifier(adventure, adventure_action_listing, inventory_total, inventory_exhausted):
         return

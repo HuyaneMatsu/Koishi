@@ -26,10 +26,10 @@ def _iter_options():
             'Movement: 1.2 (m/s)\n'
             'Inventory: 46.982 (kg)\n'
             '\n'
-            'Butchering: 19 (+28%)\n'
-            'Fishing: 14 (+15%)\n'
-            'Foraging: 18 (+26%)\n'
-            'Gardening: 19 (+28%)\n'
+            'Butchering: 19 (+27%)\n'
+            'Fishing: 14 (+14%)\n'
+            'Foraging: 18 (+25%)\n'
+            'Gardening: 19 (+27%)\n'
             'Hunting: 17 (+23%)'
         ),
     )

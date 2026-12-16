@@ -98,7 +98,7 @@ def touhou_character_id_listing_resolves(touhou_character_id_listing):
     
     Parameters
     ----------
-    touhou_character_id_listing : `None | tuple<int>`
+    touhou_character_id_listing : `None | list<int>`
     
     Returns
     -------

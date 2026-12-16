@@ -1,9 +1,10 @@
 import vampytest
 
+from ...loot_core import option_butcher_create
+
 from ..flags import ITEM_FLAG_BUTCHERABLE
 from ..item import Item
 from ..logic_butcher import butcher_get_part_count
-from ..option_butcher import OptionButcher
 
 
 def _iter_options():
@@ -22,8 +23,8 @@ def _iter_options():
         0,
         None,
         (
-            OptionButcher(False, 1, 2, 2, item_id_1, 0, 10, 0),
-            OptionButcher(False, 1, 2, 2, item_id_3, 0, 2, 0),
+            option_butcher_create(False, 1, 2, 2, item_id_1, 0, 10, 0),
+            option_butcher_create(False, 1, 2, 2, item_id_3, 0, 2, 0),
         ),
     )
     
@@ -37,8 +38,8 @@ def _iter_options():
         0,
         None,
         (
-            OptionButcher(True, 1, 2, 2, item_id_2, 0, 5, 0),
-            OptionButcher(True, 1, 2, 2, item_id_3, 0, 3, 0),
+            option_butcher_create(True, 1, 2, 2, item_id_2, 0, 5, 0),
+            option_butcher_create(True, 1, 2, 2, item_id_3, 0, 3, 0),
         ),
     )
     
@@ -52,7 +53,7 @@ def _iter_options():
         0,
         None,
         (
-            OptionButcher(True, 1, 2, 10, item_id_3, 0, 1, 0),
+            option_butcher_create(True, 1, 2, 10, item_id_3, 0, 1, 0),
         ),
     )
     

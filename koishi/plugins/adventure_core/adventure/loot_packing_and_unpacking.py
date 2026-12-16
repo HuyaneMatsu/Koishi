@@ -4,7 +4,6 @@ from struct import Struct
 
 
 LOOT_STRUCT = Struct('<BIQ')
-LOOT_STRUCT_SIZE = LOOT_STRUCT.size
 
 
 def loot_data_build(looted_items):

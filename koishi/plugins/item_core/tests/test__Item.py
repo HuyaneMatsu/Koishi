@@ -3,11 +3,11 @@ from hata import BUILTIN_EMOJIS, Emoji
 
 from ...item_modifier_core import (
     Modifier, MODIFIER_ID__FISHING, MODIFIER_KIND__FLAT, MODIFIER_KIND__PERCENT, construct_modifier_type
-) 
+)
+from ...loot_core import option_butcher_create
 
 from ..flags import ITEM_FLAG_EDIBLE
 from ..item import Item
-from ..option_butcher import OptionButcher
 
 
 def _assert_fields_set(item):
@@ -43,7 +43,7 @@ def test__Item__new():
     )
     name = 'pudding'
     options_butcher = (
-        OptionButcher(True, 1, 10, 1, 222, 0, 0, 0),
+        option_butcher_create(True, 1, 10, 1, 222, 0, 0, 0),
     )
     value = 6
     weight = 32

@@ -152,7 +152,7 @@ Although here is a "short" description for all of her commands by category:
     Support guild only commands
 </h3>
 
-`add-to-move-group`, `/all-users`, `/award`, `bozosort`, `delete-from`, `delete-till`, `/docs-search`, `/events`,
+`add-to-move-group`, `/all-users`, `/award`, `bozosort`, `delete-from`, `delete-till`, `/docs-search`,
 `/github-profile`, `/heart-event`, `/in-role`, `/latest-users`, `/markdown`, `raw`, `/rules`, `/take`, `todo`,
 `/move-channel`, `/move-message`, `/move-messages`, `/plugins` 
 

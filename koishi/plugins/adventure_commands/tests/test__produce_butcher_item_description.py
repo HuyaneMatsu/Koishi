@@ -24,14 +24,14 @@ def _iter_options():
     yield (
         item_peach,
         [
-            (item_carrot.id, 0.5, 20),
-            (item_peach.id, 0.1, 1),
+            (item_carrot.id, 1 << 15, 20),
+            (item_peach.id, 6553, 1),
         ],
         66,
         (
             f'### Butcher {item_peach.emoji} {item_peach.name} costing up to 66 energy, for:\n'
             f'- 50% chance of 20 {item_carrot.emoji} {item_carrot.name}\n'
-            f'- 10% chance of 1 {item_peach.emoji} {item_peach.name}'
+            f'- 9% chance of 1 {item_peach.emoji} {item_peach.name}'
         ),
     )
 

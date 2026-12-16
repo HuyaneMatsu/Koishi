@@ -1,6 +1,6 @@
 __all__ = ()
 
-from math import log
+from math import log, floor
 
 from ..user_stats_core import (
     USER_STAT_NAME_FULL_BEDROOM, USER_STAT_NAME_FULL_CHARM, USER_STAT_NAME_FULL_CUTENESS, USER_STAT_NAME_FULL_HOUSEWIFE,
@@ -116,23 +116,21 @@ def _produce_stat_with_diminishing_multiplier(name, stat):
     yield ' ('
     
     if stat > 1:
-        multiplier = log(stat) / 2.302585092994046
+        multiplier = floor(log(stat) * 28462)
     elif stat == 1:
-        multiplier = 0.15
+        multiplier = 9830
     else:
-        multiplier = 0.05
+        multiplier = 3277
     
-    if multiplier >= 1.0:
+    if multiplier >= (1 << 16):
         sign = '+'
-        value = multiplier - 1.0
+        value = multiplier - (1 << 16)
     else:
         sign = '-'
-        value = 1.0 - multiplier
-    
-    value *= 100.0
+        value = (1 << 16) - multiplier
     
     yield sign
-    yield format(value, '.0f')
+    yield str((value * 100) >> 16)
     yield '%)'
 
 

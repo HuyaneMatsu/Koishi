@@ -14,7 +14,7 @@ from hata import (
     Oauth2User, OnboardingMode, Permission, Poll, PrivacyLevel, Role, ScheduledEventEntityType, SoundboardSound,
     Sticker, StickerPack, Team, User, VerificationLevel, VerificationScreen, VoiceRegion, Webhook, WebhookType,
     WelcomeScreen, create_partial_user_from_id, datetime_to_id, datetime_to_timestamp, eventlist, now_as_id,
-    parse_oauth2_redirect_url, MessageSearchQuery, MessageSearchResponse
+    parse_oauth2_redirect_url, MessageSearchQuery, MessageSearchResponse, channel_create_from_data
 )
 from hata.discord.client.functionality_helpers import role_move_key
 from hata.discord.guild import GuildDiscovery, create_partial_guild_from_data
@@ -1430,7 +1430,7 @@ async def channel_create(client, guild, name, category = None, type_ = 0):
         f'{API_ENDPOINT}/guilds/{guild_id}/channels',
         data,
     )
-    return Channel.from_data(data, client, guild_id)
+    return channel_create_from_data(data, client, guild_id)
 
 
 async def emoji_get_all_guild(client, guild):

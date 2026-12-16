@@ -698,7 +698,7 @@ async def handle_mod_other_common(
         else:
             easter_egg_mode = False
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(
@@ -777,7 +777,7 @@ async def command_mod_other_ban_question(
                 if (match is not None):
                     reason = match.group(1)
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(
@@ -884,7 +884,7 @@ async def command_mod_other_top_list(
         
         entries = await request_top_list(selected_client, guild, sort_by, days)
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(
@@ -1301,7 +1301,7 @@ async def handle_mod_self_common(
             # HUHH
             pass
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(

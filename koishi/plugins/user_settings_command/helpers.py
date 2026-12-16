@@ -4,7 +4,9 @@ from ...plugins_system.touhou_core_v2 import (
     get_touhou_character_names_like_from, produce_touhou_character_name, touhou_character_id_listing_resolves
 )
 
-from ..user_settings_core import get_available_clients, user_settings_get
+from ..user_settings_core import (
+    get_available_clients, user_settings_get, preferred_touhou_character_id_listing_data_iter
+)
 
 from .constants import PREFERRED_NOTHING_NAME_FOR_AUTO_COMPLETE
 
@@ -89,7 +91,14 @@ async def auto_complete_touhou_character_name_for_users_user_settings_suggestion
     suggestions : `None | list<str>`
     """
     user_settings = await user_settings_get(user_id)
-    touhou_character_listing = touhou_character_id_listing_resolves(user_settings.preferred_touhou_character_id_listing)
+    preferred_touhou_character_id_listing_data = user_settings.preferred_touhou_character_id_listing_data
+    if preferred_touhou_character_id_listing_data is None:
+        touhou_character_listing = None
+    else:
+        touhou_character_listing = touhou_character_id_listing_resolves([*
+            preferred_touhou_character_id_listing_data_iter(preferred_touhou_character_id_listing_data)
+        ])
+    
     if touhou_character_listing is None:
         suggestions = None
     elif value is None:

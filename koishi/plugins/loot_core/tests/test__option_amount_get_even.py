@@ -2,9 +2,8 @@ import vampytest
 
 from random import Random
 
-from ...options import OptionBase, option_base_create
-
-from ..loot_accumulation_logic import get_option_amount
+from ..loot_accumulation_logic import option_amount_get_even
+from ..options import option_base_create
 
 
 def _iter_options():
@@ -19,7 +18,7 @@ def _iter_options():
             20,
         ),
         Random(255),
-        2.0,
+        2 << 16,
         11,
     )
     
@@ -34,7 +33,7 @@ def _iter_options():
             20,
         ),
         Random(255),
-        2.0,
+        2 << 16,
         21,
     )
     
@@ -49,7 +48,7 @@ def _iter_options():
             20,
         ),
         Random(22),
-        2.0,
+        2 << 16,
         0,
     )
     
@@ -64,7 +63,7 @@ def _iter_options():
             20,
         ),
         Random(48),
-        2.0,
+        2 << 16,
         0,
     )
     
@@ -79,7 +78,7 @@ def _iter_options():
             20,
         ),
         Random(48),
-        2.0,
+        2 << 16,
         11,
     )
     
@@ -94,31 +93,13 @@ def _iter_options():
             20,
         ),
         Random(49),
-        2.0,
+        2 << 16,
         14,
     )
 
 
 @vampytest._(vampytest.call_from(_iter_options()).named_first().returning_last())
-def test__get_option_amount(option, random, multiplier):
-    """
-    tests whether ``get_option_amount`` works as intended.
-    
-    Parameters
-    ----------
-    option : ``OptionBase``
-        Option to use.
-    
-    random : `random.Random`
-        Random number generator to use.
-    
-    multiplier : `float`
-        Multiplier of the user for this given action.
-    
-    Returns
-    -------
-    output : `int`
-    """
-    output = get_option_amount(option, random, multiplier)
+def test__option_amount_get_even(option, random, multiplier):
+    output = option_amount_get_even(option, random, multiplier)
     vampytest.assert_instance(output, int)
     return output

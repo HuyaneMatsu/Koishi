@@ -65,6 +65,11 @@ def _iter_options():
                 f'- preferred image source: {USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NAME_TOUHOU!s}\n'
                 f'- preferred touhou characters: \\*none\\*'
             ),
+            create_text_display(
+                f'### Inventory configuration\n'
+                f'- sort by: \\*none\\*\n'
+                f'- sort order: \\*none\\*'
+            ),
         ],
     )
 

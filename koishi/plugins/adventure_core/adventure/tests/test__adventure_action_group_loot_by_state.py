@@ -4,7 +4,10 @@ from ....item_core import ITEM_ID_PEACH, ITEM_ID_STRAWBERRY
 
 from ..adventure_action import adventure_action_create
 from ..loot_packing_and_unpacking import loot_data_build
-from ..loot_states import LOOT_STATE_SUCCESS, LOOT_STATE_LOST_DUE_FULL_INVENTORY, LOOT_STATE_LOST_DUE_LOW_ENERGY
+from ..loot_states import (
+    LOOT_STATE_SUCCESS, LOOT_STATE_LOST_DUE_FULL_INVENTORY, LOOT_STATE_LOST_DUE_LOW_ENERGY,
+    LOOT_STATE_BUTCHERED, LOOT_STATE_ENSURED_FOR_BUTCHERING
+)
 
 from ..utils import adventure_action_group_loot_by_state
 
@@ -66,6 +69,63 @@ def _iter_options():
             LOOT_STATE_LOST_DUE_FULL_INVENTORY : {
                 ITEM_ID_PEACH : 6,
                 ITEM_ID_STRAWBERRY : 7,
+            },
+        },
+    )
+    
+    # Butchering ones.
+    
+    yield (
+        adventure_action_create(
+            0,
+            now,
+            None,
+            loot_data_build([
+                (LOOT_STATE_BUTCHERED, ITEM_ID_PEACH, 1),
+            ]),
+            0,
+            0,
+        ),
+        {
+            LOOT_STATE_BUTCHERED : {
+                ITEM_ID_PEACH : 1,
+            },
+        },
+    )
+    
+    yield (
+        adventure_action_create(
+            0,
+            now,
+            None,
+            loot_data_build([
+                (LOOT_STATE_ENSURED_FOR_BUTCHERING, ITEM_ID_PEACH, 1),
+            ]),
+            0,
+            0,
+        ),
+        {
+            LOOT_STATE_ENSURED_FOR_BUTCHERING : {
+                ITEM_ID_PEACH : 1,
+            },
+        },
+    )
+    
+    yield (
+        adventure_action_create(
+            0,
+            now,
+            None,
+            loot_data_build([
+                (LOOT_STATE_ENSURED_FOR_BUTCHERING, ITEM_ID_PEACH, 1),
+                (LOOT_STATE_BUTCHERED, ITEM_ID_PEACH, 1),
+            ]),
+            0,
+            0,
+        ),
+        {
+            LOOT_STATE_BUTCHERED : {
+                ITEM_ID_PEACH : 1,
             },
         },
     )

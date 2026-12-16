@@ -9,7 +9,6 @@ from hata.ext.slash.menus import Closer, Pagination
 
 from ..bot_utils.constants import (
     COLOR__KOISHI_HELP, EMOJI__HEART_CURRENCY, GUILD__ORIN_PARTY_HOUSE, GUILD__SUPPORT, ROLE__SUPPORT__ELEVATED,
-    ROLE__SUPPORT__EVENT_MANAGER, ROLE__SUPPORT__EVENT_PARTICIPANT, ROLE__SUPPORT__EVENT_WINNER,
     ROLE__SUPPORT__HEART_BOOST, ROLE__SUPPORT__NSFW_ACCESS, URL__KOISHI_TOP_GG
 )
 from ..bot_utils.headers import get_header_for
@@ -507,28 +506,6 @@ async def collectible():
             f'- Get a separated role on the user list.'
             f'- Receive more hearts from each daily.'
         ),
-    )
-    
-    return InteractionResponse(embed = embed, allowed_mentions = None)
-
-
-@ROLE_INFO.interactions
-async def events():
-    """Event related role information."""
-    embed = Embed(
-        'Event roles',
-        color = COLOR__KOISHI_HELP,
-    ).add_field(
-        ROLE__SUPPORT__EVENT_PARTICIPANT.name,
-        f'{ROLE__SUPPORT__EVENT_PARTICIPANT.mention} are participant of the actual event.'
-    ).add_field(
-        ROLE__SUPPORT__EVENT_WINNER.name,
-        f'{ROLE__SUPPORT__EVENT_WINNER.mention} won already an event. It is set in stone, only a couple of '
-        f'chads may achieve this level of power.'
-    ).add_field(
-        ROLE__SUPPORT__EVENT_MANAGER.name,
-        f'{ROLE__SUPPORT__EVENT_MANAGER.mention} are managing the actual event. Hoping our god ZUN will '
-        f'notice them one day.'
     )
     
     return InteractionResponse(embed = embed, allowed_mentions = None)

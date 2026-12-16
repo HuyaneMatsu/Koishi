@@ -43,6 +43,25 @@ In adventures the user can select different locations to adventure to. These loc
 Interpret them as tasks to do. These targets have their own possible actions to be chosen on each step.
 Each action offers their own cost, battles and loot.
 
+
+- Human village (level 0; available only when testing)
+    - Slaughter
+        - Butchering
+            - Human bone (Uncommon)
+            - Human skull (Uncommon)
+            - Human body (Uncommon)
+            - Human body bottom half (Uncommon)
+            - Human body top half (Uncommon)
+            - Human body chewed (Uncommon)
+            - Human body arm (Uncommon)
+            - Human body leg (Uncommon)
+            - Human body head (Uncommon)
+            - Human body hand (Uncommon)
+            - Human body foot (Uncommon)
+            - Human body torso (Uncommon)
+            - Human body digestive organs (Uncommon)
+            - Human body internals (Uncommon)
+
 - Human village outskirts (level 0)
     - Gardening (Scarlet onions)
         - Gardening
@@ -170,3 +189,6 @@ Each action offers their own cost, battles and loot.
             - Human body head (mythical)
             - Human body hand (mythical)
             - Human body foot (mythical)
+            - Human body torso (mythical)
+            - Human body digestive organs (mythical)
+            - Human body internals (mythical)

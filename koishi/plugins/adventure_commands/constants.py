@@ -1,7 +1,5 @@
 __all__ = ()
 
-from struct import Struct
-
 from hata import BUILTIN_EMOJIS
 
 
@@ -19,8 +17,6 @@ ADVENTURE_VIEW_MODE_DETAILED = 2
 ADVENTURE_LOOT_LISTING_MODE_DEFAULT = 1
 ADVENTURE_LOOT_LISTING_MODE_TOTAL = 2
 ADVENTURE_LOOT_LISTING_MODE_THIS_STEP = 3
-
-FLOAT_STRUCT = Struct('d')
 
 
 EMOJI_REFRESH = BUILTIN_EMOJIS['arrows_counterclockwise']

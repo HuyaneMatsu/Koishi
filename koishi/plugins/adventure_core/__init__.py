@@ -5,7 +5,6 @@ from .duration_suggestion_set import *
 from .goal import *
 from .location import *
 from .logic import *
-from .options import *
 from .return_ import *
 from .target import *
 
@@ -21,7 +20,6 @@ __all__ = (
     *goal.__all__,
     *location.__all__,
     *logic.__all__,
-    *options.__all__,
     *return_.__all__,
     *target.__all__,
     

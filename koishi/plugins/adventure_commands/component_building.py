@@ -9,7 +9,7 @@ from hata import (
 
 from ..adventure_core import (
     ADVENTURE_STATE_FINALISED, adventure_action_group_loot_by_state, adventure_action_listing_group_loot_by_state,
-    can_cancel_adventure_after, can_cancel_adventure_any, can_cancel_adventure_now
+    can_cancel_adventure_after, can_cancel_adventure_any, can_cancel_adventure_now, ADVENTURE_STATE_RETURNING
 )
 from ..item_core import butcher_estimate_energy_cost, butcher_estimate_loot_chance_and_amounts
 from ..user_settings_command import CUSTOM_ID_USER_SETTINGS_NOTIFICATION_FLAG_CHANGE_BUILDER
@@ -21,8 +21,8 @@ from .constants import (
     ADVENTURE_LOOT_LISTING_MODE_TOTAL, ADVENTURE_VIEW_MODE_DEFAULT, ADVENTURE_VIEW_MODE_DETAILED, EMOJI_REFRESH
 )
 from .content_building import (
-    produce_adventure_action_listing_view_header, produce_adventure_action_notification_description,
-    produce_adventure_action_notification_header, produce_adventure_action_short_representation,
+    produce_adventure_action_listing_view_header, produce_adventure_action_notification_section_adventure,
+    produce_adventure_action_notification_section_action, produce_adventure_action_short_representation,
     produce_adventure_action_view_description, produce_adventure_action_view_header,
     produce_adventure_cancellation_confirmation_description, produce_adventure_initial_representation,
     produce_adventure_listing_view_header, produce_adventure_return_notification_description,
@@ -963,7 +963,7 @@ def build_adventure_return_notification_components(adventure):
 
 def build_adventure_action_notification_components(
     adventure,
-    adventure_action,
+    action_added_count,
     inventory_total,
     inventory_exhausted,
     add_disable_notifications_button,
@@ -974,7 +974,7 @@ def build_adventure_action_notification_components(
     Parameters
     ----------
     adventure : ``Adventure``
-    adventure_action : ``AdventureAction``
+    action_added_count : `int`
     inventory_total : `int`
     inventory_exhausted : `int`
     add_disable_notifications_button : `bool`
@@ -985,56 +985,47 @@ def build_adventure_action_notification_components(
     """
     components = []
     
-    # ---- Header ----
-    
-    components.append(create_text_display(
-        ''.join([*produce_adventure_action_notification_header(adventure, adventure_action)])
-    ))
-    components.append(create_separator())
-    
-    # ---- Description ----
-    
-    components.append(create_text_display(
-        ''.join([*produce_adventure_action_notification_description(adventure, inventory_total, inventory_exhausted)])
-    ))
-    components.append(create_separator())
-    
-    # ---- Battle ----
-    
-    # Battles are not implemented yet.
-    
-    # ---- Loot ----
-    
-    if (adventure_action.loot_data is not None):
-        components.append(create_text_display(
-            ''.join([*produce_loot_listing(
-                adventure_action_group_loot_by_state(adventure_action),
-                ADVENTURE_LOOT_LISTING_MODE_THIS_STEP,
-            )])
-        ))
-        components.append(create_separator())
+    adventure_action_listing = adventure.action_listing
+    end_index = len(adventure_action_listing)
+    start_index = end_index - action_added_count
+    for index in range(start_index, end_index):
+        adventure_action = adventure_action_listing[index]
+        
+        # ---- Action ----
         
         components.append(create_text_display(
-            ''.join([*produce_loot_listing(
-                adventure_action_listing_group_loot_by_state(adventure.action_listing),
-                ADVENTURE_LOOT_LISTING_MODE_TOTAL,
-            )])
+            ''.join([*produce_adventure_action_notification_section_action(adventure, adventure_action)])
         ))
+        
+        # ---- Action control ----
+        
+        if (adventure_action.battle_data is not None):
+            components.append(create_row(create_button(
+                'View battle logs',
+                enabled = False, # Battles are not implemented yet.
+                custom_id = CUSTOM_ID_ADVENTURE_ACTION_BATTLE_LOGS_BUILDER(
+                    adventure.user_id, adventure.entry_id, index
+                ),
+            )))
+        
         components.append(create_separator())
     
-    # ---- Controls ----
+    # ---- If we are returning also add an action event ---
     
-    # Detect which index this adventure action is at.
-    adventure_action_listing = adventure.action_listing
-    if (adventure_action_listing is None):
-        adventure_action_index = 0
-    else:
-        for adventure_action_index in range(len(adventure_action_listing) -1, -1, -1):
-            if adventure_action_listing[adventure_action_index] is adventure_action:
-                break
-        else:
-            # This is not required, but calms the editor.
-            adventure_action_index = 0
+    if adventure.state == ADVENTURE_STATE_RETURNING:
+        components.append(create_text_display('### Returning'))
+        components.append(create_separator())
+    
+    # ---- Total ----
+    
+    components.append(create_text_display(
+        ''.join([*produce_adventure_action_notification_section_adventure(
+            adventure, start_index, end_index, inventory_total, inventory_exhausted
+        )])
+    ))
+    components.append(create_separator())
+    
+    # ---- Controls ----
     
     control_components = [
         create_button(
@@ -1047,13 +1038,6 @@ def build_adventure_action_notification_components(
             'View adventure (detailed)',
             custom_id = CUSTOM_ID_ADVENTURE_VIEW_BUILDER(
                 adventure.user_id, adventure.entry_id, ADVENTURE_VIEW_MODE_DETAILED, False, 0,
-            ),
-        ),
-        create_button(
-            'View battle logs',
-            enabled = False, # Battles are not implemented yet.
-            custom_id = CUSTOM_ID_ADVENTURE_ACTION_BATTLE_LOGS_BUILDER(
-                adventure.user_id, adventure.entry_id, adventure_action_index
             ),
         ),
     ]
@@ -1095,7 +1079,7 @@ def build_butcher_option_component(
     butcher_flags : `int`
         Flags described which body parts were already butchered.
     
-    multiplier : `float`
+    multiplier : `int`
         Multiplier of the user for this given action.
     
     index : `int`
@@ -1168,7 +1152,7 @@ def build_butcher_components(
     butcher_flags : `int`
         Flags described which body parts were already butchered.
     
-    multiplier : `float`
+    multiplier : `int`
         Multiplier of the user for this given action.
     
     now : `DateTime`

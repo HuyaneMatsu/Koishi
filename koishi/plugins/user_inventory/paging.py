@@ -2,7 +2,9 @@ __all__ = ()
 
 from math import ceil
 
-from .constants import PAGE_SIZE, SORT_ORDER_INCREASING
+from ..user_settings_core import USER_SETTINGS_INVENTORY_SORT_ORDER_VALUE_INCREASING
+
+from .constants import PAGE_SIZE
 from .item_entry_sorting import SORT_FUNCTION_DEFAULT, SORT_FUNCTIONS 
 
 
@@ -31,7 +33,7 @@ def get_inventory_page(inventory, sort_by, sort_order, page_index):
     item_entries = sorted(
         inventory.iter_item_entries(),
         key = SORT_FUNCTIONS.get(sort_by, SORT_FUNCTION_DEFAULT),
-        reverse = (sort_order != SORT_ORDER_INCREASING),
+        reverse = (sort_order != USER_SETTINGS_INVENTORY_SORT_ORDER_VALUE_INCREASING),
     )
     page_count = ceil(len(item_entries) / PAGE_SIZE)
     item_entries = item_entries[page_index * PAGE_SIZE : (page_index + 1) * PAGE_SIZE]

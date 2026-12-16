@@ -4,7 +4,6 @@ __all__ = (
 )
 
 from random import Random
-from math import ceil
 
 from hata import unix_time_to_datetime
 from scarletio import Task, get_event_loop
@@ -15,27 +14,30 @@ from ....bot_utils.getter_setter_pair import getter_setter_pair_create
 from ....bot_utils.time import unix_time_seconds_get
 
 from ...inventory_core import get_inventory, save_inventory
+from ...item_core import get_item
+from ...loot_core import accumulate_butcher_loot
 from ...user_stats_core import user_stats_calculate, user_stats_get, user_stats_save, user_stats_set_recovering_until
 from ...seeding import step_seed, step_seed_initial
 
 from ..action import (
     ACTION_ID_SYSTEM_ARRIVAL, ACTION_ID_SYSTEM_CANCELLATION_NOW, ACTION_ID_SYSTEM_CANCELLATION_AFTER,
-    ACTION_ID_SYSTEM_UNKNOWN
+    ACTION_ID_SYSTEM_UNKNOWN, ACTION_TYPE_BUTCHERING, ACTION_ID_SYSTEM_BUTCHERING
 )
 from ..adventure import (
     ADVENTURE_STATE_ACTIONING, ADVENTURE_STATE_ACTIONING_CANCEL_AFTER, ADVENTURE_STATE_CANCELLED,
     ADVENTURE_STATE_DEPARTING, ADVENTURE_STATE_FINALISED, ADVENTURE_STATE_RETURNING, adventure_action_create,
     loot_data_build, adventure_set_state, adventure_set_updated_at, adventure_add_action,
-    adventure_count_actions_for_seeding, adventure_increase_energy_exhausted, adventure_increase_health_exhausted
+    adventure_count_actions_for_seeding, adventure_increase_energy_exhausted, adventure_increase_health_exhausted,
+    LOOT_STATE_ENSURED_FOR_BUTCHERING, LOOT_STATE_BUTCHERED
 )
 from ..constants import ADVENTURES_ACTIVE
 from ..queries import adventure_save
 
 from .helpers import (
     accumulate_looted_items, action_get, get_action_type_multiplier, action_duration_seconds_get,
-    recovery_duration_seconds_get, travel_duration_seconds_get, should_cancel_adventure
-)
-from .loot_accumulation_logic import accumulate_action_loot
+    recovery_duration_seconds_get, travel_duration_seconds_get, should_cancel_adventure,
+    accumulate_action_loot
+) 
 
 
 try:
@@ -212,12 +214,9 @@ async def adventure_action_step(adventure):
     multiplier = get_action_type_multiplier(action.type, user_stats)
     loot_accumulations = accumulate_action_loot(action, random, multiplier)
     duration_seconds = action_duration_seconds_get(action.duration, random, loot_accumulations, multiplier)
-    
-    looted_items, energy_exhausted = accumulate_looted_items(adventure, user_stats, inventory, loot_accumulations)
-    energy_exhausted = ceil(energy_exhausted / multiplier)
-    
-    # Save inventory.
-    await save_inventory(inventory)
+    looted_items_action, energy_exhausted = accumulate_looted_items(
+        adventure, user_stats, inventory, loot_accumulations
+    )
     
     action_at = adventure.updated_at + duration_seconds
     
@@ -225,6 +224,63 @@ async def adventure_action_step(adventure):
     adventure_set_updated_at(adventure, action_at)
     adventure_increase_energy_exhausted(adventure, energy_exhausted)
     adventure_increase_health_exhausted(adventure, health_exhausted)
+    
+    # Create and insert the current action.
+    adventure_add_action(
+        adventure,
+        adventure_action_create(
+            action.id,
+            action_at,
+            None,
+            loot_data_build(looted_items_action),
+            health_exhausted,
+            energy_exhausted,
+        ),
+    )
+    action_added_count = 1
+    looted_items = looted_items_action
+    
+    # Check whether we want to butcher anything. This is applicable only for a single item.
+    while True:
+        for element in looted_items_action:
+            if element[0] == LOOT_STATE_ENSURED_FOR_BUTCHERING:
+                break
+        else:
+            break
+            
+        loot_state, item_id, amount = element
+        initial_seed = step_seed(initial_seed)
+        random = Random(initial_seed)
+        
+        multiplier = get_action_type_multiplier(ACTION_TYPE_BUTCHERING, user_stats)
+        item = get_item(item_id)
+        loot_accumulations = []
+        accumulate_butcher_loot(item.options_butcher, loot_accumulations, random, multiplier)
+        looted_items_butcher, energy_exhausted = accumulate_looted_items(
+            adventure, user_stats, inventory, loot_accumulations
+        )
+        # Add the butchered part.
+        looted_items_butcher.append((LOOT_STATE_BUTCHERED, item_id, 1))
+        
+        # Update adventure.
+        adventure_increase_energy_exhausted(adventure, energy_exhausted)
+        
+        # Create and insert the current action.
+        adventure_add_action(
+            adventure,
+            adventure_action_create(
+                ACTION_ID_SYSTEM_BUTCHERING,
+                action_at,
+                None,
+                loot_data_build(looted_items_butcher),
+                0,
+                energy_exhausted,
+            )
+        )
+        action_added_count += 1
+        looted_items.extend(looted_items_butcher)
+        looted_items_action = looted_items_butcher
+        continue
     
     # Calculate what we need for the next step.
     travel_duration_seconds = travel_duration_seconds_get(adventure, user_stats)
@@ -237,17 +293,6 @@ async def adventure_action_step(adventure):
     else:
         next_random = Random(next_initial_seed)
         next_action = action_get(adventure, next_random)
-    
-    # Create and insert the current action.
-    adventure_action = adventure_action_create(
-        action.id,
-        action_at,
-        None,
-        loot_data_build(looted_items),
-        health_exhausted,
-        energy_exhausted,
-    )
-    adventure_add_action(adventure, adventure_action)
     
     if next_action is None:
         should_return = True
@@ -293,8 +338,10 @@ async def adventure_action_step(adventure):
                 0,
             ),
         )
+        action_added_count += 1
     
     # Save
+    await save_inventory(inventory)
     await adventure_save(adventure)
     
     # Schedule new handle
@@ -306,7 +353,12 @@ async def adventure_action_step(adventure):
     
     notifier = adventure_action_notifier_get()
     if (notifier is not None):
-        await notifier(adventure, adventure_action, user_stats_calculate(user_stats).extra_inventory, inventory.weight)
+        await notifier(
+            adventure,
+            action_added_count,
+            user_stats_calculate(user_stats).extra_inventory,
+            inventory.weight,
+        )
 
 
 async def adventure_cancel_now(adventure):
@@ -542,3 +594,14 @@ async def adventure_unknown(adventure):
         invoke_adventure_return,
         adventure,
     )
+    
+    notifier = adventure_action_notifier_get()
+    if (notifier is not None):
+        inventory = await get_inventory(adventure.user_id)
+        
+        await notifier(
+            adventure,
+            1,
+            user_stats_calculate(user_stats).extra_inventory,
+            inventory.weight,
+        )

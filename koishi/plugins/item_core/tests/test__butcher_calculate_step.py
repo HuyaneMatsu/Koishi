@@ -1,9 +1,10 @@
 import vampytest
 
+from ...loot_core import option_butcher_create
+
 from ..flags import ITEM_FLAG_BUTCHERABLE
 from ..item import Item
 from ..logic_butcher import butcher_calculate_step
-from ..option_butcher import OptionButcher
 
 
 def _iter_options():
@@ -20,9 +21,9 @@ def _iter_options():
         0,
         None,
         (
-            OptionButcher(True, 1, 2, 100, item_id_1, 10, 11, 13),
-            OptionButcher(True, 1, 4, 200, item_id_1, 9, 12, 14),
-            OptionButcher(True, 1, 6, 300, item_id_1, 8, 13, 15),
+            option_butcher_create(True, 1, 6, 300, item_id_1, 8, 13, 15),
+            option_butcher_create(True, 1, 4, 200, item_id_1, 9, 12, 14),
+            option_butcher_create(True, 1, 2, 100, item_id_1, 10, 11, 13),
         ),
     )
     
@@ -43,7 +44,7 @@ def _iter_options():
         item_0,
         -1,
         18,
-        1.0,
+        1 << 16,
         (
             [
                 (item_id_1, 169),
@@ -56,7 +57,7 @@ def _iter_options():
         item_0,
         0,
         18,
-        1.0,
+        1 << 16,
         (
             [
                 (item_id_1, 258),
@@ -69,7 +70,7 @@ def _iter_options():
         item_1,
         -1,
         18,
-        1.0,
+        1 << 16,
         (
             None,
             0,
@@ -93,7 +94,7 @@ def test__butcher_calculate_step(item, index, seed, multiplier):
     seed : `int`
         Seed to use.
     
-    multiplier : `float`
+    multiplier : `int`
         Chance multiplier of the user.
     
     Returns

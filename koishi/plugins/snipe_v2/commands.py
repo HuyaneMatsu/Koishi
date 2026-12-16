@@ -89,7 +89,7 @@ async def respond_snipe_whole_message(client, interaction_event, message, reveal
                 file = file,
             )
         else:
-            await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+            await client.interaction_response_message_edit(interaction_event, '-# _ _')
             await client.interaction_response_message_delete(interaction_event)
             await client.interaction_followup_message_create(
                 interaction_event,
@@ -355,7 +355,7 @@ async def snipe_soundboard_sound(
         function = Client.interaction_response_message_edit
     
     else:
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         function = Client.interaction_followup_message_create
     
@@ -433,7 +433,7 @@ async def snipe_sticker(
         function = Client.interaction_response_message_edit
     
     else:
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         function = Client.interaction_followup_message_create
     

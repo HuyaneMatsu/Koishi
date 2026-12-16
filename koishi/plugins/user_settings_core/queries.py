@@ -7,7 +7,6 @@ from scarletio import Future, Task, copy_docs, get_event_loop, shield
 from ...bot_utils.models import DB_ENGINE, USER_SETTINGS_TABLE, user_settings_model
 
 from .constants import USER_SETTINGS_CACHE, USER_SETTINGS_CACHE_MAX_SIZE, USER_SETTINGS_WEAK
-from .helpers import pack_preferred_touhou_character_id_listing
 from .user_settings import user_settings_create, user_settings_create_from_entry, user_settings_collect_modifications
 
 
@@ -343,9 +342,8 @@ async def _query_user_settings_save_loop(user_settings):
                     notification_flags = user_settings.notification_flags,
                     preferred_client_id = user_settings.preferred_client_id,
                     preferred_image_source = user_settings.preferred_image_source,
-                    preferred_touhou_character_id_listing_data = pack_preferred_touhou_character_id_listing(
-                        user_settings.preferred_touhou_character_id_listing
-                    ),
+                    preferred_touhou_character_id_listing_data = user_settings.preferred_touhou_character_id_listing_data,
+                    inventory_configuration_data = user_settings.inventory_configuration_data,
                 ).returning(
                     user_settings_model.id,
                 )

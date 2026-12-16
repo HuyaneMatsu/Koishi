@@ -4,7 +4,9 @@ from hata import create_text_display
 
 from ..user_settings_core import USER_SETTINGS_NOTIFICATION_FLAG_PAIRS, USER_SETTINGS_FEATURE_FLAG_PAIRS
 
-from .content_building import produce_flags_description, produce_preference_settings_description
+from .content_building import (
+    produce_flags_description, produce_inventory_configuration_description, produce_preference_settings_description
+)
 
 
 def build_user_settings_components(user_settings, guild_id, allow_feature_flags):
@@ -40,6 +42,10 @@ def build_user_settings_components(user_settings, guild_id, allow_feature_flags)
     
     components.append(create_text_display(''.join([*produce_preference_settings_description(
         user_settings, guild_id
+    )])))
+    
+    components.append(create_text_display(''.join([*produce_inventory_configuration_description(
+        user_settings.inventory_configuration_data
     )])))
     
     return components

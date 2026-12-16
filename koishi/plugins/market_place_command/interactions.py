@@ -198,7 +198,7 @@ async def handle_sell_confirmation(
         await user_balance_save(user_balance)
         
         # Respond
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(

@@ -151,7 +151,7 @@ async def command_remind_me_at(
         await remind_me_insert(remind_me)
         reminder_looper_ensure_step_at_unix_time_seconds(REMINDER_LOOPER, unix_time_seconds)
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(
@@ -244,7 +244,7 @@ async def command_remind_me_after(
         await remind_me_insert(remind_me)
         reminder_looper_ensure_step_at_unix_time_seconds(REMINDER_LOOPER, unix_time_seconds)
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(
@@ -346,7 +346,7 @@ async def command_remind_me_after_relative(
         await remind_me_insert(remind_me)
         reminder_looper_ensure_step_at_unix_time_seconds(REMINDER_LOOPER, unix_time_seconds)
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(

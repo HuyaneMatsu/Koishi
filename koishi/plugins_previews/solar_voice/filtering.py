@@ -1,7 +1,9 @@
 __all__ = ()
 
-from hata.ext.solarlink import ChannelMix, Distortion, Equalizer, Karaoke, LowPass, Rotation, Timescale, Tremolo, \
-    Vibrato, Volume
+from hata.ext.solarlink import (
+    ChannelMix, Distortion, Equalizer, Karaoke, LowPass, Rotation, Timescale, Tremolo, Vibrato, Volume
+)
+
 
 def get_channel_mix_filter_name_and_value(filter):
     return (

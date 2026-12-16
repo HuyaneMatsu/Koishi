@@ -1,8 +1,7 @@
 __all__ = ()
 
 from ..unit_core import produce_kilogram, produce_kilogram_ratio
-
-from .constants import SORT_BY_REVERSED_DEFAULT, SORT_BYES_REVERSED, SORT_ORDER_REVERSED_DEFAULT, SORT_ORDERS_REVERSED
+from ..user_settings_core import USER_SETTINGS_INVENTORY_SORT_BY_PARTS, USER_SETTINGS_INVENTORY_SORT_ORDER_PARTS
 
 
 def produce_inventory_header(user, guild_id, page_index, sort_by, sort_order, weight, capacity):
@@ -43,9 +42,19 @@ def produce_inventory_header(user, guild_id, page_index, sort_by, sort_order, we
     yield '\'s inventory\n\nPage: '
     yield str(page_index + 1)
     yield '; Sort by: '
-    yield SORT_BYES_REVERSED.get(sort_by, SORT_BY_REVERSED_DEFAULT)
+    for value, name in USER_SETTINGS_INVENTORY_SORT_BY_PARTS:
+        if value == sort_by:
+            break
+    else:
+        name = 'unknown'
+    yield name
     yield '; Sort order: '
-    yield SORT_ORDERS_REVERSED.get(sort_order, SORT_ORDER_REVERSED_DEFAULT)
+    for value, name in USER_SETTINGS_INVENTORY_SORT_ORDER_PARTS:
+        if value == sort_order:
+            break
+    else:
+        name = 'unknown'
+    yield name
     yield '\nWeight: '
     yield from produce_kilogram_ratio(weight, capacity)
 

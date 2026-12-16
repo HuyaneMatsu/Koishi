@@ -5,6 +5,8 @@ __all__ = (
 
 from scarletio import export
 
+from ..adventure import LOOT_STATE_BUTCHERED, LOOT_STATE_ENSURED_FOR_BUTCHERING
+
 from .loot_packing_and_unpacking import loot_data_iter
 
 
@@ -30,6 +32,40 @@ def _adventure_action_accumulate_group_loot_by_state(adventure_action, grouped_l
             amount += group.get(item_id, 0)
         
         group[item_id] = amount
+        
+        # Special case is when something is butchered.
+        if loot_state != LOOT_STATE_BUTCHERED:
+            continue
+        
+        try:
+            group = grouped_loot[LOOT_STATE_ENSURED_FOR_BUTCHERING]
+        except KeyError:
+            continue
+        
+        try:
+            amount = group[item_id]
+        except KeyError:
+            continue
+        
+        amount -= 1
+        if amount:
+            group[item_id] = amount
+            continue
+        
+        try:
+            del group[item_id]
+        except KeyError:
+            continue
+        
+        if group:
+            continue
+        
+        try:
+            del grouped_loot[LOOT_STATE_ENSURED_FOR_BUTCHERING]
+        except KeyError:
+            continue
+        
+        continue
 
 
 def adventure_action_listing_group_loot_by_state(adventure_action_listing):

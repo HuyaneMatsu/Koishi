@@ -39,7 +39,7 @@ from .constants import (
     ADVENTURE_CANCELLATION_MODE_AFTER, ADVENTURE_CANCELLATION_MODE_NONE, ADVENTURE_CANCELLATION_MODE_NOW,
     ADVENTURE_LISTING_PAGE_SIZE, ADVENTURE_VIEW_MODE_DEFAULT, ERROR_MESSAGE_ADVENTURE_DEPART_ALREADY_ON_ADVENTURE,
     ERROR_MESSAGE_ADVENTURE_DEPART_INVENTORY_OVERLOADED, ERROR_MESSAGE_ADVENTURE_NOT_ON_ADVENTURE,
-    ERROR_MESSAGE_ADVENTURE_RECONSTRUCT_FAILURE, ERROR_MESSAGE_ADVENTURE_UNKNOWN_ADVENTURE, FLOAT_STRUCT
+    ERROR_MESSAGE_ADVENTURE_RECONSTRUCT_FAILURE, ERROR_MESSAGE_ADVENTURE_UNKNOWN_ADVENTURE
 )
 from .content_building import (
     produce_error_message_adventure_cannot_cancel, produce_error_message_adventure_depart_on_recovery,
@@ -175,7 +175,7 @@ async def depart(
         now = DateTime.now(TimeZone.utc)
         if (recovering_until is not None) and (recovering_until > now):
             error_message = ''.join([*produce_error_message_adventure_depart_on_recovery(
-                int(recovering_until.timestamp()), now
+                int(recovering_until.timestamp()), int(now.timestamp())
             )])
             break
         
@@ -615,7 +615,7 @@ async def handle_adventure_create_confirm(
         await scheduled_adventure_arrival(adventure)
         
         # Respond
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(
@@ -814,7 +814,7 @@ async def view(
         
         components = await _build_adventure_components_common(adventure, ADVENTURE_VIEW_MODE_DEFAULT, False, 0)
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(
@@ -1391,7 +1391,7 @@ async def history(
         interaction_event.user_id, -1, ADVENTURE_LISTING_PAGE_SIZE
     )
     
-    await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+    await client.interaction_response_message_edit(interaction_event, '-# _ _')
     await client.interaction_response_message_delete(interaction_event)
     
     await client.interaction_followup_message_create(
@@ -1500,7 +1500,7 @@ async def butcher(
             recovering_until = None
         
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(
@@ -1711,7 +1711,7 @@ async def handle_butcher_continuous(
         The index of the item to butcher in hexadecimal. Later converted to int.
     
     multiplier : `str`
-        The initial multiplier in hexadecimal. Later converted to float.
+        The initial multiplier in hexadecimal. Later converted to integer.
     """
     try:
         user_id = int(user_id, 16)
@@ -1719,25 +1719,14 @@ async def handle_butcher_continuous(
         seed = int(seed, 16)
         butcher_flags = int(butcher_flags, 16)
         butchered_index = int(butchered_index, 16)
+        multiplier = int(multiplier, 16)
     except ValueError:
         return
     
-    try:
-        multiplier = base_64_decode(multiplier)
-    except ValueError:
-        return
-    
-    if len(multiplier) != 8:
-        return
-    
-    multiplier = FLOAT_STRUCT.unpack(multiplier)[0]
-    
-    if is_nan(multiplier):
-        multiplier = 1.0
-    elif multiplier < 0.05:
-        multiplier = 0.05
-    elif multiplier > 1000.0:
-        multiplier = 1000.0
+    if multiplier < 3276:
+        multiplier = 3276
+    elif multiplier > 1000 << 16:
+        multiplier = 1000 << 16
     
     await client.interaction_component_acknowledge(
         interaction_event,

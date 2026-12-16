@@ -1,6 +1,6 @@
 import vampytest
 
-from math import log
+from math import floor, log
 
 from ....user_stats_core import user_stats_create, user_stats_calculate
 
@@ -21,7 +21,7 @@ def _iter_options():
     yield (
         ACTION_TYPE_GARDENING,
         user_stats,
-        log(100) / 2.302585092994046,
+        floor(log(100) * 28462),
     )
     
     user_stats = user_stats_create(
@@ -32,7 +32,7 @@ def _iter_options():
     yield (
         ACTION_TYPE_FORAGING,
         user_stats,
-        log(100) / 2.302585092994046,
+        floor(log(100) * 28462),
     )
     
     user_stats = user_stats_create(
@@ -43,7 +43,7 @@ def _iter_options():
     yield (
         ACTION_TYPE_BUTCHERING,
         user_stats,
-        log(100) / 2.302585092994046,
+        floor(log(100) * 28462),
     )
     
     user_stats = user_stats_create(
@@ -54,7 +54,7 @@ def _iter_options():
     yield (
         ACTION_TYPE_FISHING,
         user_stats,
-        log(100) / 2.302585092994046,
+        floor(log(100) * 28462),
     )
     
     user_stats = user_stats_create(
@@ -64,7 +64,7 @@ def _iter_options():
     yield (
         ACTION_TYPE_ENCOUNTER,
         user_stats,
-        log(10) / 2.302585092994046,
+        floor(log(10) * 28462),
     )
     
     user_stats = user_stats_create(
@@ -75,7 +75,7 @@ def _iter_options():
     yield (
         ACTION_TYPE_HUNT,
         user_stats,
-        log(100) / 2.302585092994046,
+        floor(log(100) * 28462),
     )
     
     user_stats = user_stats_create(
@@ -86,7 +86,7 @@ def _iter_options():
     yield (
         ACTION_TYPE_TRAP,
         user_stats,
-        log(12) / 2.302585092994046,
+        floor(log(12) * 28462),
     )
     
     user_stats = user_stats_create(
@@ -96,7 +96,7 @@ def _iter_options():
     yield (
         9999,
         user_stats,
-        log(10) / 2.302585092994046,
+        floor(log(10) * 28462),
     )
     
     
@@ -109,7 +109,7 @@ def _iter_options():
     yield (
         ACTION_TYPE_HUNT,
         user_stats,
-        0.15,
+        9830,
     )
     
     # Value at 0
@@ -121,7 +121,7 @@ def _iter_options():
     yield (
         ACTION_TYPE_HUNT,
         user_stats,
-        0.05,
+        3277,
     )
 
 
@@ -140,8 +140,8 @@ def test__get_action_type_multiplier(action_type, user_stats):
     
     Returns
     -------
-    output : `float`
+    output : `int`
     """
     output = get_action_type_multiplier(action_type, user_stats)
-    vampytest.assert_instance(output, float)
+    vampytest.assert_instance(output, int)
     return output

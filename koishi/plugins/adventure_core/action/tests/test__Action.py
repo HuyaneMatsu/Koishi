@@ -1,6 +1,6 @@
 import vampytest
 
-from ...options import option_battle_create, option_loot_create
+from ....loot_core import option_battle_create, option_loot_create
 
 from ..action import Action, action_create
 from ..action_types import ACTION_TYPE_GARDENING

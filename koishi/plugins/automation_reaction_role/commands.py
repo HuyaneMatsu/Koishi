@@ -129,7 +129,7 @@ async def command_automation_reaction_role_entry_create(
             error_message = f'Max {ENTRIES_MAX} auto react roles are allowed.'
             break
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(
@@ -191,7 +191,7 @@ async def command_automation_reaction_role_entry_list(
             guild.id, 0
         )
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(

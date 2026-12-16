@@ -3,9 +3,9 @@ import vampytest
 from ..constants import (
     USER_SETTINGS_FEATURE_FLAG_DEFAULT, USER_SETTINGS_FEATURE_FLAG_DEFAULT_MARKET_PLACE_INBOX,
     USER_SETTINGS_FEATURE_FLAG_SHIFT_MARKET_PLACE_INBOX, USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT,
-    USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT_ADVENTURE_RECOVERY_OVER,
+    USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT_ADVENTURE_RECOVERY_OVER, USER_SETTINGS_INVENTORY_SORT_BY_VALUE_WEIGHT,
     USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT_DAILY_BY_WAIFU, USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT_DAILY_REMINDER,
-    USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT_GIFT,
+    USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT_GIFT, USER_SETTINGS_INVENTORY_CONFIGURATION_IDENTIFIER_SORT_BY,
     USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT_MARKET_PLACE_ITEM_FINALISATION,
     USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT_PROPOSAL, USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT_VOTE,
     USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER, USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_DAILY_BY_WAIFU,
@@ -14,7 +14,10 @@ from ..constants import (
     USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_PROPOSAL, USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_VOTE,
     USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE, USER_SETTINGS_PREFERRED_IMAGE_SOURCE_TOUHOU
 )
-from ..helpers import pack_preferred_touhou_character_id_listing
+from ..helpers import (
+    inventory_configuration_data_build, inventory_configuration_data_iter,
+    preferred_touhou_character_id_listing_data_build
+)
 from ..user_settings import (
     USER_SETTINGS_MODIFICATION_MASK_FEATURE_FLAGS, USER_SETTINGS_MODIFICATION_MASK_NOTIFICATION_FLAGS,
     USER_SETTINGS_MODIFICATION_MASK_PREFERRED_CLIENT_ID,
@@ -24,7 +27,8 @@ from ..user_settings import (
     user_settings_create_from_entry, user_settings_create_with_specification, user_settings_modify_feature_flags,
     user_settings_modify_notification_acknowledgement_flags, user_settings_modify_notification_flags,
     user_settings_modify_preferred_client_id, user_settings_modify_preferred_image_source,
-    user_settings_remove_preferred_touhou_character_id
+    user_settings_remove_preferred_touhou_character_id, user_settings_set_inventory_configuration,
+    USER_SETTINGS_MODIFICATION_MASK_INVENTORY_CONFIGURATION_DATA
 )
 
 
@@ -42,12 +46,13 @@ def assert_user_settings_fields_set(user_settings):
     vampytest.assert_instance(user_settings, UserSettings)
     vampytest.assert_instance(user_settings.entry_id, int)
     vampytest.assert_instance(user_settings.feature_flags, int)
+    vampytest.assert_instance(user_settings.inventory_configuration_data, bytes, nullable = True)
     vampytest.assert_instance(user_settings.modification_flags, int)
     vampytest.assert_instance(user_settings.notification_acknowledgement_flags, int)
     vampytest.assert_instance(user_settings.notification_flags, int)
     vampytest.assert_instance(user_settings.preferred_client_id, int)
     vampytest.assert_instance(user_settings.preferred_image_source, int)
-    vampytest.assert_instance(user_settings.preferred_touhou_character_id_listing, tuple, nullable = True)
+    vampytest.assert_instance(user_settings.preferred_touhou_character_id_listing_data, bytes, nullable = True)
     vampytest.assert_instance(user_settings.user_id, int)
 
 
@@ -66,7 +71,7 @@ def test__user_settings_create():
     vampytest.assert_eq(user_settings.notification_flags, USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT)
     vampytest.assert_eq(user_settings.preferred_client_id, 0)
     vampytest.assert_eq(user_settings.preferred_image_source, USER_SETTINGS_PREFERRED_IMAGE_SOURCE_NONE)
-    vampytest.assert_eq(user_settings.preferred_touhou_character_id_listing, None)
+    vampytest.assert_eq(user_settings.preferred_touhou_character_id_listing_data, None)
     vampytest.assert_eq(user_settings.user_id, user_id)
 
 
@@ -76,6 +81,7 @@ def test__user_settings_create_with_specification():
     """
     user_id = 202309240000
     feature_market_place_inbox = not USER_SETTINGS_FEATURE_FLAG_DEFAULT_MARKET_PLACE_INBOX
+    inventory_configuration = [(1, 2)]
     notification_adventure_recovery_over = not USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT_ADVENTURE_RECOVERY_OVER
     notification_daily_by_waifu = not USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT_DAILY_BY_WAIFU
     notification_daily_reminder = not USER_SETTINGS_NOTIFICATION_FLAG_DEFAULT_DAILY_REMINDER
@@ -90,6 +96,7 @@ def test__user_settings_create_with_specification():
     user_settings = user_settings_create_with_specification(
         user_id,
         feature_market_place_inbox = feature_market_place_inbox,
+        inventory_configuration = inventory_configuration,
         notification_adventure_recovery_over = notification_adventure_recovery_over,
         notification_daily_by_waifu = notification_daily_by_waifu,
         notification_daily_reminder = notification_daily_reminder,
@@ -112,6 +119,9 @@ def test__user_settings_create_with_specification():
         ),
     )
     vampytest.assert_eq(
+        user_settings.inventory_configuration_data, inventory_configuration_data_build(inventory_configuration)
+    )
+    vampytest.assert_eq(
         user_settings.notification_flags,
         (
             (notification_adventure_recovery_over << USER_SETTINGS_NOTIFICATION_FLAG_SHIFT_ADVENTURE_RECOVERY_OVER) |
@@ -125,7 +135,10 @@ def test__user_settings_create_with_specification():
     )
     vampytest.assert_eq(user_settings.preferred_client_id, preferred_client_id)
     vampytest.assert_eq(user_settings.preferred_image_source, preferred_image_source)
-    vampytest.assert_eq(user_settings.preferred_touhou_character_id_listing, preferred_touhou_character_id_listing)
+    vampytest.assert_eq(
+        user_settings.preferred_touhou_character_id_listing_data,
+        preferred_touhou_character_id_listing_data_build(preferred_touhou_character_id_listing),
+    )
 
 
 def test__UserSettings__user_settings_create_from_entry():
@@ -134,6 +147,7 @@ def test__UserSettings__user_settings_create_from_entry():
     """
     entry_id = 69
     feature_flags = 5
+    inventory_configuration = [(1, 2)]
     notification_acknowledgement_flags = 12
     notification_flags = 11
     preferred_client_id = 202402250006
@@ -144,11 +158,12 @@ def test__UserSettings__user_settings_create_from_entry():
     entry = {
         'id': entry_id,
         'feature_flags': feature_flags,
+        'inventory_configuration_data': inventory_configuration_data_build(inventory_configuration),
         'notification_acknowledgement_flags': notification_acknowledgement_flags,
         'notification_flags': notification_flags,
         'preferred_client_id': preferred_client_id,
         'preferred_image_source': preferred_image_source,
-        'preferred_touhou_character_id_listing_data': pack_preferred_touhou_character_id_listing(
+        'preferred_touhou_character_id_listing_data': preferred_touhou_character_id_listing_data_build(
             preferred_touhou_character_id_listing
         ),
         'user_id': user_id,
@@ -159,11 +174,18 @@ def test__UserSettings__user_settings_create_from_entry():
     
     vampytest.assert_eq(user_settings.entry_id, entry_id)
     vampytest.assert_eq(user_settings.feature_flags, feature_flags)
+    vampytest.assert_eq(
+        user_settings.inventory_configuration_data,
+        inventory_configuration_data_build(inventory_configuration)
+    )
     vampytest.assert_eq(user_settings.notification_acknowledgement_flags, notification_acknowledgement_flags)
     vampytest.assert_eq(user_settings.notification_flags, notification_flags)
     vampytest.assert_eq(user_settings.preferred_client_id, preferred_client_id)
     vampytest.assert_eq(user_settings.preferred_image_source, preferred_image_source)
-    vampytest.assert_eq(user_settings.preferred_touhou_character_id_listing, preferred_touhou_character_id_listing)
+    vampytest.assert_eq(
+        user_settings.preferred_touhou_character_id_listing_data,
+        preferred_touhou_character_id_listing_data_build(preferred_touhou_character_id_listing),
+    )
     vampytest.assert_eq(user_settings.user_id, user_id)
 
 
@@ -229,7 +251,10 @@ def test__user_settings_add_preferred_touhou_character_id__first():
     
     user_settings_add_preferred_touhou_character_id(user_settings, touhou_character_id_0)
     
-    vampytest.assert_eq(user_settings.preferred_touhou_character_id_listing, (touhou_character_id_0, ))
+    vampytest.assert_eq(
+        user_settings.preferred_touhou_character_id_listing_data,
+        preferred_touhou_character_id_listing_data_build([touhou_character_id_0]),
+    )
     vampytest.assert_true(
         user_settings.modification_flags & USER_SETTINGS_MODIFICATION_MASK_PREFERRED_TOUHOU_CHARACTER_ID_LISTING
     )
@@ -246,7 +271,10 @@ def test__user_settings_add_preferred_touhou_character_id__in_it():
     
     user_settings_add_preferred_touhou_character_id(user_settings, touhou_character_id_0)
     
-    vampytest.assert_eq(user_settings.preferred_touhou_character_id_listing, (touhou_character_id_0, ))
+    vampytest.assert_eq(
+        user_settings.preferred_touhou_character_id_listing_data,
+        preferred_touhou_character_id_listing_data_build([touhou_character_id_0]),
+    )
     vampytest.assert_false(
         user_settings.modification_flags & USER_SETTINGS_MODIFICATION_MASK_PREFERRED_TOUHOU_CHARACTER_ID_LISTING
     )
@@ -265,7 +293,9 @@ def test__user_settings_add_preferred_touhou_character_id__add():
     user_settings_add_preferred_touhou_character_id(user_settings, touhou_character_id_1)
     
     vampytest.assert_eq(
-        user_settings.preferred_touhou_character_id_listing, (touhou_character_id_0, touhou_character_id_1)
+        user_settings.preferred_touhou_character_id_listing_data,
+        preferred_touhou_character_id_listing_data_build([touhou_character_id_0, touhou_character_id_1],
+        )
     )
     vampytest.assert_true(
         user_settings.modification_flags & USER_SETTINGS_MODIFICATION_MASK_PREFERRED_TOUHOU_CHARACTER_ID_LISTING
@@ -282,7 +312,7 @@ def test__user_settings_remove_preferred_touhou_character_id__empty():
     
     user_settings_remove_preferred_touhou_character_id(user_settings, touhou_character_id_0)
     
-    vampytest.assert_eq(user_settings.preferred_touhou_character_id_listing, None)
+    vampytest.assert_eq(user_settings.preferred_touhou_character_id_listing_data, None)
     vampytest.assert_false(
         user_settings.modification_flags & USER_SETTINGS_MODIFICATION_MASK_PREFERRED_TOUHOU_CHARACTER_ID_LISTING
     )
@@ -299,7 +329,7 @@ def test__user_settings_remove_preferred_touhou_character_id__exact():
     
     user_settings_remove_preferred_touhou_character_id(user_settings, touhou_character_id_0)
     
-    vampytest.assert_eq(user_settings.preferred_touhou_character_id_listing,None)
+    vampytest.assert_eq(user_settings.preferred_touhou_character_id_listing_data, None)
     vampytest.assert_true(
         user_settings.modification_flags & USER_SETTINGS_MODIFICATION_MASK_PREFERRED_TOUHOU_CHARACTER_ID_LISTING
     )
@@ -317,7 +347,10 @@ def test__user_settings_remove_preferred_touhou_character_id__missing():
     
     user_settings_remove_preferred_touhou_character_id(user_settings, touhou_character_id_1)
     
-    vampytest.assert_eq(user_settings.preferred_touhou_character_id_listing, (touhou_character_id_0,))
+    vampytest.assert_eq(
+        user_settings.preferred_touhou_character_id_listing_data,
+        preferred_touhou_character_id_listing_data_build([touhou_character_id_0]),
+    )
     vampytest.assert_false(
         user_settings.modification_flags & USER_SETTINGS_MODIFICATION_MASK_PREFERRED_TOUHOU_CHARACTER_ID_LISTING
     )
@@ -335,9 +368,84 @@ def test__user_settings_remove_preferred_touhou_character_id__remove():
     
     user_settings_remove_preferred_touhou_character_id(user_settings, touhou_character_id_1)
     
-    vampytest.assert_eq(user_settings.preferred_touhou_character_id_listing, (touhou_character_id_0,))
+    vampytest.assert_eq(
+        user_settings.preferred_touhou_character_id_listing_data,
+        preferred_touhou_character_id_listing_data_build([touhou_character_id_0]),
+    )
     vampytest.assert_true(
         user_settings.modification_flags & USER_SETTINGS_MODIFICATION_MASK_PREFERRED_TOUHOU_CHARACTER_ID_LISTING
+    )
+
+
+def test__user_settings_set_inventory_configuration__new():
+    user_id = 202612090000
+    inventory_configuration_identifier = USER_SETTINGS_INVENTORY_CONFIGURATION_IDENTIFIER_SORT_BY
+    inventory_configuration_value = USER_SETTINGS_INVENTORY_SORT_BY_VALUE_WEIGHT
+    
+    user_settings = user_settings_create(
+        user_id,
+    )
+    
+    user_settings_set_inventory_configuration(
+        user_settings, inventory_configuration_identifier, inventory_configuration_value
+    )
+    
+    vampytest.assert_eq(
+        [*inventory_configuration_data_iter(user_settings.inventory_configuration_data)],
+        [(USER_SETTINGS_INVENTORY_CONFIGURATION_IDENTIFIER_SORT_BY,  USER_SETTINGS_INVENTORY_SORT_BY_VALUE_WEIGHT)],
+    )
+    vampytest.assert_true(
+        user_settings.modification_flags & USER_SETTINGS_MODIFICATION_MASK_INVENTORY_CONFIGURATION_DATA
+    )
+
+
+def test__user_settings_set_inventory_configuration__remove():
+    user_id = 202612090001
+    inventory_configuration_identifier = USER_SETTINGS_INVENTORY_CONFIGURATION_IDENTIFIER_SORT_BY
+    inventory_configuration_value = 0
+    
+    user_settings = user_settings_create_with_specification(
+        user_id,
+        inventory_configuration = [
+            (inventory_configuration_identifier, 4),
+        ],
+    )
+    
+    user_settings_set_inventory_configuration(
+        user_settings, inventory_configuration_identifier, inventory_configuration_value
+    )
+    
+    vampytest.assert_eq(
+        [*inventory_configuration_data_iter(user_settings.inventory_configuration_data)],
+        [],
+    )
+    vampytest.assert_true(
+        user_settings.modification_flags & USER_SETTINGS_MODIFICATION_MASK_INVENTORY_CONFIGURATION_DATA
+    )
+
+
+def test__user_settings_set_inventory_configuration__modify():
+    user_id = 202612090001
+    inventory_configuration_identifier = USER_SETTINGS_INVENTORY_CONFIGURATION_IDENTIFIER_SORT_BY
+    inventory_configuration_value = 5
+    
+    user_settings = user_settings_create_with_specification(
+        user_id,
+        inventory_configuration = [
+            (inventory_configuration_identifier, 4),
+        ],
+    )
+    
+    user_settings_set_inventory_configuration(
+        user_settings, inventory_configuration_identifier, inventory_configuration_value
+    )
+    
+    vampytest.assert_eq(
+        [*inventory_configuration_data_iter(user_settings.inventory_configuration_data)],
+        [(USER_SETTINGS_INVENTORY_CONFIGURATION_IDENTIFIER_SORT_BY, inventory_configuration_value)],
+    )
+    vampytest.assert_true(
+        user_settings.modification_flags & USER_SETTINGS_MODIFICATION_MASK_INVENTORY_CONFIGURATION_DATA
     )
 
 
@@ -367,6 +475,8 @@ def test__user_settings_collect_modifications__all():
     preferred_image_source = 6
     touhou_character_id_0 = 8
     touhou_character_id_1 = 9
+    inventory_configuration_identifier = USER_SETTINGS_INVENTORY_CONFIGURATION_IDENTIFIER_SORT_BY
+    inventory_configuration_value = USER_SETTINGS_INVENTORY_SORT_BY_VALUE_WEIGHT
     
     user_settings_modify_feature_flags(user_settings, feature_flags)
     user_settings_modify_notification_acknowledgement_flags(user_settings, notification_acknowledgement_flags)
@@ -375,6 +485,9 @@ def test__user_settings_collect_modifications__all():
     user_settings_modify_preferred_image_source(user_settings, preferred_image_source)
     user_settings_add_preferred_touhou_character_id(user_settings, touhou_character_id_0)
     user_settings_add_preferred_touhou_character_id(user_settings, touhou_character_id_1)
+    user_settings_set_inventory_configuration(
+        user_settings, inventory_configuration_identifier, inventory_configuration_value
+    )
     
     output = user_settings_collect_modifications(user_settings)
     vampytest.assert_is_not(output, None)
@@ -389,7 +502,10 @@ def test__user_settings_collect_modifications__all():
             'preferred_client_id': preferred_client_id,
             'preferred_image_source': preferred_image_source,
             'preferred_touhou_character_id_listing_data':
-                pack_preferred_touhou_character_id_listing((touhou_character_id_0, touhou_character_id_1),
+                preferred_touhou_character_id_listing_data_build([touhou_character_id_0, touhou_character_id_1],
             ),
+            'inventory_configuration_data': inventory_configuration_data_build([
+                (inventory_configuration_identifier, inventory_configuration_value),
+            ])
         },
     )

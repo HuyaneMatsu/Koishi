@@ -1,11 +1,13 @@
 __all__ = ()
 
 from math import floor
+
 from hata import Embed, StringSelectOption, create_string_select, escape_markdown
 from hata.ext.slash import abort
 
-from .constants import EMOJI_CURRENT_TRACK, EMOJI_STOPPED, EMOJI_PLAYING, EMBED_COLOR, \
-    LAVA_VOICE_TRACK_SELECT_CUSTOM_ID
+from .constants import (
+    EMBED_COLOR, EMOJI_CURRENT_TRACK, EMOJI_PLAYING, EMOJI_STOPPED, LAVA_VOICE_TRACK_SELECT_CUSTOM_ID
+)
 
 
 def duration_to_string(duration):

@@ -1,48 +1,82 @@
-__all__ = ()
+__all__ = (
+    'inventory_configuration_data_iter', 'inventory_configuration_data_build',
+    'preferred_touhou_character_id_listing_data_iter', 'preferred_touhou_character_id_listing_data_build'
+)
+
+from struct import Struct
 
 
-def pack_preferred_touhou_character_id_listing(preferred_touhou_character_id_listing):
+INVENTORY_CONFIGURATION_STRUCT = Struct('<BB')
+
+
+def preferred_touhou_character_id_listing_data_build(preferred_touhou_character_id_listing):
     """
-    Packs `preferred_touhou_character_id_listing`.
+    Builds touhou character id listing data.
     
     Parameters
     ----------
-    preferred_touhou_character_id_listing : `None | tuple<int>`
+    preferred_touhou_character_id_listing : `list<int>`
     
     Returns
     -------
     preferred_touhou_character_id_listing_data : `None | bytes`
     """
-    if preferred_touhou_character_id_listing is None:
-        preferred_touhou_character_id_listing_data = None
-    
-    else:
-        preferred_touhou_character_id_listing_data = b''.join([
+    if preferred_touhou_character_id_listing:
+        return b''.join([
             touhou_character_id.to_bytes(8, 'little') for touhou_character_id in preferred_touhou_character_id_listing
         ])
-    
-    return preferred_touhou_character_id_listing_data
 
 
-def unpack_preferred_touhou_character_id_listing_data(preferred_touhou_character_id_listing_data):
+def preferred_touhou_character_id_listing_data_iter(preferred_touhou_character_id_listing_data):
     """
-    Unpacks `preferred_touhou_character_id_listing_data`.
+    Iterates over touhou character id listing data.
     
     Parameters
     ----------
     preferred_touhou_character_id_listing_data : `None | bytes`
     
+    Yields
+    ------
+    touhou_character_di : `int`
+    """
+    if (preferred_touhou_character_id_listing_data is not None):
+        data_view = memoryview(preferred_touhou_character_id_listing_data)
+        for position in range(0, len(preferred_touhou_character_id_listing_data), 8):
+            yield int.from_bytes(data_view[position : position + 8], 'little')
+
+
+def inventory_configuration_data_build(inventory_configuration):
+    """
+    Builds inventory configuration data.
+    
+    Parameters
+    ----------
+    inventory_configuration : `list<(int, int)>`
+    
     Returns
     -------
-    preferred_touhou_character_id_listing : `None | tuple<int>`
+    inventory_configuration_data : `None | bytes`
     """
-    if preferred_touhou_character_id_listing_data is None:
-        preferred_touhou_character_id_listing = None
-    else:
-        data_view = memoryview(preferred_touhou_character_id_listing_data)
-        preferred_touhou_character_id_listing = (*(
-            int.from_bytes(data_view[position : position + 8], 'little')
-            for position in range(0, len(preferred_touhou_character_id_listing_data), 8)
-        ),)
+    if inventory_configuration:
+        return b''.join([
+            INVENTORY_CONFIGURATION_STRUCT.pack(*configuration_element)
+            for configuration_element in inventory_configuration
+        ])
+
+
+def inventory_configuration_data_iter(inventory_configuration_data):
+    """
+    Iterates over inventory configuration.
     
-    return preferred_touhou_character_id_listing
+    Parameters
+    ----------
+    inventory_configuration_data : `None | bytes`
+    
+    Yields
+    ------
+    configuration_element : `(int, int)`
+    """
+    if inventory_configuration_data is None:
+        return
+    
+    yield from INVENTORY_CONFIGURATION_STRUCT.iter_unpack(inventory_configuration_data)

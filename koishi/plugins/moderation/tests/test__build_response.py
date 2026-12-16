@@ -1,14 +1,16 @@
 import vampytest
-from hata import User, create_button, create_row, Guild, Icon, IconType, create_section, create_text_display, \
-    create_thumbnail_media, create_separator, Component
-
-from ..constants import (
-    ACTION_TYPE_BAN, ACTION_TYPE_KICK, ACTION_TYPE_MUTE, TOP_LIST_NAME_ALL_HEADER,
-    TOP_LIST_NAME_BAN_HEADER, TOP_LIST_NAME_KICK_HEADER, TOP_LIST_NAME_MUTE_HEADER, TOP_LIST_STYLE_ALL,
-    TOP_LIST_STYLE_BAN, TOP_LIST_STYLE_FOCUS, TOP_LIST_STYLE_KICK, TOP_LIST_STYLE_NAME,
-    TOP_LIST_STYLE_NUMBER, EMOJI_PAGE_PREVIOUS, EMOJI_PAGE_NEXT, EMOJI_CLOSE
+from hata import (
+    Component, Guild, Icon, IconType, User, create_button, create_row, create_section, create_separator,
+    create_text_display, create_thumbnail_media
 )
+
 from ..component_building import build_mod_top_list_components
+from ..constants import (
+    ACTION_TYPE_BAN, ACTION_TYPE_KICK, ACTION_TYPE_MUTE, EMOJI_CLOSE, EMOJI_PAGE_NEXT, EMOJI_PAGE_PREVIOUS,
+    TOP_LIST_NAME_ALL_HEADER, TOP_LIST_NAME_BAN_HEADER, TOP_LIST_NAME_KICK_HEADER, TOP_LIST_NAME_MUTE_HEADER,
+    TOP_LIST_STYLE_ALL, TOP_LIST_STYLE_BAN, TOP_LIST_STYLE_FOCUS, TOP_LIST_STYLE_KICK, TOP_LIST_STYLE_NAME,
+    TOP_LIST_STYLE_NUMBER
+)
 from ..top_list_action_counter import TopListActionCounter, top_list_action_counter_increment_with
 
 

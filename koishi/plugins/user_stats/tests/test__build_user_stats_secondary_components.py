@@ -40,11 +40,11 @@ def _iter_options():
                     'Movement: 1.1 (m/s)\n'
                     'Inventory: 41.25 (kg)\n'
                     '\n'
-                    'Butchering: 15 (+18%)\n'
+                    'Butchering: 15 (+17%)\n'
                     'Fishing: 17 (+23%)\n'
                     'Foraging: 16 (+20%)\n'
                     'Gardening: 16 (+20%)\n'
-                    'Hunting: 18 (+26%)'
+                    'Hunting: 18 (+25%)'
                 ),
                 thumbnail = create_thumbnail_media(
                     f'https://cdn.discordapp.com/avatars/{user_id_1!s}/00000000000000000000000000000002.png'

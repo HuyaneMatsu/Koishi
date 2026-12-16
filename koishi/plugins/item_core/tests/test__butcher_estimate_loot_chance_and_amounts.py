@@ -1,7 +1,8 @@
 import vampytest
 
+from ...loot_core import option_butcher_create
+
 from ..logic_butcher import butcher_estimate_loot_chance_and_amounts
-from ..option_butcher import OptionButcher
 
 
 def _iter_options():
@@ -12,177 +13,162 @@ def _iter_options():
     yield (
         '100 % chance, scaling, single option; no multiplier',
         (
-            OptionButcher(True, 1, 1, 100, item_id_0, 10, 11, 13),
+            option_butcher_create(True, 1, 1, 100, item_id_0, 10, 11, 13),
         ),
-        1.0,
+        1 << 16,
         [
-            (item_id_0, 1.0, 100),
+            (item_id_0, 65536, 100),
         ],
     )
     
     yield (
         '50 % chance, scaling, single option; no multiplier',
         (
-            OptionButcher(True, 1, 2, 100, item_id_0, 10, 11, 13),
+            option_butcher_create(True, 1, 2, 100, item_id_0, 10, 11, 13),
         ),
-        1.0,
+        1 << 16,
         [
-            (item_id_0, 0.5, 100),
+            (item_id_0, 32768, 100),
         ],
     )
     
     yield (
         '100 % chance, scaling, single option; with multiplier',
         (
-            OptionButcher(True, 1, 1, 100, item_id_0, 10, 11, 13),
+            option_butcher_create(True, 1, 1, 100, item_id_0, 10, 11, 13),
         ),
-        1.5,
+        3 << 15,
         [
-            (item_id_0, 1.0, 100),
+            (item_id_0, 1 << 16, 100),
         ],
     )
     
     yield (
         '50 % chance, scaling, single option; with multiplier',
         (
-            OptionButcher(True, 1, 2, 100, item_id_0, 10, 11, 13),
+            option_butcher_create(True, 1, 2, 100, item_id_0, 10, 11, 13),
         ),
-        1.5,
+        3 << 15,
         [
-            (item_id_0, 0.6666666666666667, 100),
+            (item_id_0, 43691, 100),
         ],
     )
     
     yield (
         '50 % chance, scaling, single option; with over multiplier',
         (
-            OptionButcher(True, 1, 2, 100, item_id_0, 10, 11, 13),
+            option_butcher_create(True, 1, 2, 100, item_id_0, 10, 11, 13),
         ),
-        3.0,
+        3 << 16,
         [
-            (item_id_0, 0.8333333333333335, 100),
+            (item_id_0, 54613, 100),
         ],
     )
     
     yield (
         '50 % chance, no scaling, single option; with multiplier',
         (
-            OptionButcher(False, 1, 2, 100, item_id_0, 10, 11, 13),
+            option_butcher_create(False, 1, 2, 100, item_id_0, 10, 11, 13),
         ),
-        1.5,
+        3 << 15,
         [
-            (item_id_0, 0.5, 100),
+            (item_id_0, 1 << 15, 100),
         ],
     )
     
     yield (
         '100 % chance, scaling, multiple option, same item; no multiplier',
         (
-            OptionButcher(True, 1, 1, 100, item_id_0, 10, 11, 13),
-            OptionButcher(True, 1, 1, 200, item_id_0, 9, 12, 14),
-            OptionButcher(True, 1, 1, 300, item_id_0, 8, 13, 15),
+            option_butcher_create(True, 1, 1, 300, item_id_0, 8, 13, 15),
+            option_butcher_create(True, 1, 1, 200, item_id_0, 9, 12, 14),
+            option_butcher_create(True, 1, 1, 100, item_id_0, 10, 11, 13),
         ),
-        1.0,
+        1 << 16,
         [
-            (item_id_0, 1.0, 600),
+            (item_id_0, 65536, 600),
         ],
     )
     
     yield (
         'mixed chance, scaling, multiple option, same item; no multiplier',
         (
-            OptionButcher(True, 1, 2, 100, item_id_0, 10, 11, 13),
-            OptionButcher(True, 1, 4, 200, item_id_0, 9, 12, 14),
-            OptionButcher(True, 1, 6, 300, item_id_0, 8, 13, 15),
+            option_butcher_create(True, 1, 6, 300, item_id_0, 8, 13, 15),
+            option_butcher_create(True, 1, 4, 200, item_id_0, 9, 12, 14),
+            option_butcher_create(True, 1, 2, 100, item_id_0, 10, 11, 13),
         ),
-        1.0,
+        1 << 16,
         [
-            (item_id_0, 0.34722222222222227, 600),
+            (item_id_0, 22754, 600),
         ],
     )
     
     yield (
         'mixed chance, scaling, multiple option, same item; with multiplier',
         (
-            OptionButcher(True, 1, 2, 100, item_id_0, 10, 11, 13),
-            OptionButcher(True, 1, 4, 200, item_id_0, 9, 12, 14),
-            OptionButcher(True, 1, 6, 300, item_id_0, 8, 13, 15),
+            option_butcher_create(True, 1, 6, 300, item_id_0, 8, 13, 15),
+            option_butcher_create(True, 1, 4, 200, item_id_0, 9, 12, 14),
+            option_butcher_create(True, 1, 2, 100, item_id_0, 10, 11, 13),
         ),
-        1.5,
+        3 << 15,
         [
-            (item_id_0, 0.45486111111111116, 600),
+            (item_id_0, 29808, 600),
         ],
     )
     
     yield (
         'mixed chance, scaling, multiple option, same item; with over multiplier',
         (
-            OptionButcher(True, 1, 2, 100, item_id_0, 10, 11, 13),
-            OptionButcher(True, 1, 4, 200, item_id_0, 9, 12, 14),
-            OptionButcher(True, 1, 6, 300, item_id_0, 8, 13, 15),
+            option_butcher_create(True, 1, 6, 300, item_id_0, 8, 13, 15),
+            option_butcher_create(True, 1, 4, 200, item_id_0, 9, 12, 14),
+            option_butcher_create(True, 1, 2, 100, item_id_0, 10, 11, 13),
         ),
-        3.0,
+        3 << 16,
         [
-            (item_id_0, 11.0 / 18.0, 600),
+            (item_id_0, 40049, 600),
         ],
     )
     
     yield (
         '100 % chance, scaling, multiple option; no multiplier',
         (
-            OptionButcher(True, 1, 1, 100, item_id_0, 10, 11, 13),
-            OptionButcher(True, 1, 1, 80, item_id_1, 9, 12, 14),
-            OptionButcher(True, 1, 1, 60, item_id_2, 8, 13, 15),
+            option_butcher_create(True, 1, 1, 60, item_id_2, 8, 13, 15),
+            option_butcher_create(True, 1, 1, 80, item_id_1, 9, 12, 14),
+            option_butcher_create(True, 1, 1, 100, item_id_0, 10, 11, 13),
         ),
-        1.0,
+        1 << 16,
         [
-            (item_id_0, 1.0, 100),
-            (item_id_1, 1.0, 80),
-            (item_id_2, 1.0, 60),
-        ],
-    )
-    
-    yield (
-        '100 % chance, scaling, multiple option; no multiplier',
-        (
-            OptionButcher(True, 1, 1, 100, item_id_0, 10, 11, 13),
-            OptionButcher(True, 1, 1, 80, item_id_1, 9, 12, 14),
-            OptionButcher(True, 1, 1, 60, item_id_2, 8, 13, 15),
-        ),
-        1.0,
-        [
-            (item_id_0, 1.0, 100),
-            (item_id_1, 1.0, 80),
-            (item_id_2, 1.0, 60),
+            (item_id_2, 1 << 16, 60),
+            (item_id_1, 1 << 16, 80),
+            (item_id_0, 1 << 16, 100),
         ],
     )
     
     yield (
         'Different % chances, scaling, multiple option; no multiplier',
         (
-            OptionButcher(True, 1, 2, 100, item_id_0, 10, 11, 13),
-            OptionButcher(True, 1, 4, 80, item_id_1, 9, 12, 14),
-            OptionButcher(True, 1, 8, 60, item_id_2, 8, 13, 15),
+            option_butcher_create(True, 1, 8, 60, item_id_2, 8, 13, 15),
+            option_butcher_create(True, 1, 4, 80, item_id_1, 9, 12, 14),
+            option_butcher_create(True, 1, 2, 100, item_id_0, 10, 11, 13),
         ),
-        1.0,
+        1 << 16,
         [
-            (item_id_0, 0.5, 100),
-            (item_id_1, 3.0 / 8.0, 80),
-            (item_id_2, 7.0 / 32.0, 60),
+            (item_id_2, 14336, 60),
+            (item_id_1, 24576, 80),
+            (item_id_0, 1 << 15, 100),
         ],
     )
     
     yield (
         'Different % chances, scaling, multiple option, same repeated; with multiplier',
         (
-            OptionButcher(True, 1, 2, 100, item_id_0, 10, 11, 13),
-            OptionButcher(True, 1, 4, 80, item_id_1, 9, 12, 14),
-            OptionButcher(True, 1, 8, 50, item_id_0, 8, 13, 15),
+            option_butcher_create(True, 1, 8, 50, item_id_0, 8, 13, 15),
+            option_butcher_create(True, 1, 4, 80, item_id_1, 9, 12, 14),
+            option_butcher_create(True, 1, 2, 100, item_id_0, 10, 11, 13),
         ),
-        1.5,
+        3 << 15,
         [
-            (10, 0.5460069444444445, 150),
-            (12, 15.0 / 32.0, 80),
+            (10, 35783, 150),
+            (12, 30720, 80),
         ]
     )
 
@@ -197,12 +183,12 @@ def test__butcher_estimate_loot_chance_and_amounts(options, multiplier):
     options : ``None | tuple<OptionButcher>``
         Options for butchering.
     
-    multiplier : `float`
+    multiplier : `int`
         Chance multiplier of the user.
     
     Returns
     -------
-    output : `list<(int, float, int)>`
+    output : `list<(int, int, int)>`
     """
     output = butcher_estimate_loot_chance_and_amounts(options, multiplier)
     vampytest.assert_instance(output, list)
@@ -211,7 +197,7 @@ def test__butcher_estimate_loot_chance_and_amounts(options, multiplier):
         vampytest.assert_eq(len(element), 3)
         item_id, chance, amount = element
         vampytest.assert_instance(item_id, int)
-        vampytest.assert_instance(chance, float)
+        vampytest.assert_instance(chance, int)
         vampytest.assert_instance(amount, int)
     
     return output

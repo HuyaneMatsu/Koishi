@@ -9,18 +9,23 @@ import hata.ext.solarlink
 import scarletio
 import scarletio.http_client
 
-from hata.ext.patchouli import map_module, MAPPED_OBJECTS, ModuleUnit, QualPath, FunctionUnit, ClassAttributeUnit, \
-    InstanceAttributeUnit, TypeUnit, PropertyUnit, search_paths, set_highlight_html_class, HIGHLIGHT_TOKEN_TYPES
+from hata.ext.patchouli import (
+    ClassAttributeUnit, FunctionUnit, HIGHLIGHT_TOKEN_TYPES, InstanceAttributeUnit, MAPPED_OBJECTS, ModuleUnit,
+    PropertyUnit, QualPath, TypeUnit, map_module, search_paths, set_highlight_html_class
+)
 
 
 map_module('hata')
 map_module('scarletio')
 
-from flask import Blueprint, render_template, redirect, url_for, request, jsonify
-
 from .forms import SearchForm
-from .utils import get_back_path, get_searched_info, UNIT_TYPE_ORDER_PRIORITY_TYPE, build_js_structure, \
-    build_html_structure, search_info_sort_key
+from .utils import (
+    UNIT_TYPE_ORDER_PRIORITY_TYPE, build_html_structure, build_js_structure, get_back_path, get_searched_info,
+    search_info_sort_key
+)
+
+from flask import Blueprint, jsonify, redirect, render_template, request
+
 
 URL_PREFIX = '/project/hata/docs'
 ROUTES = Blueprint('docs', '', url_prefix = URL_PREFIX)

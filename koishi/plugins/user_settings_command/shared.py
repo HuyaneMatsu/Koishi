@@ -13,7 +13,7 @@ from ..user_settings_core import (
     user_settings_add_preferred_touhou_character_id, user_settings_get, user_settings_modify_feature_flags,
     user_settings_modify_notification_acknowledgement_flags, user_settings_modify_notification_flags,
     user_settings_modify_preferred_client_id, user_settings_modify_preferred_image_source,
-    user_settings_notification_flags_adventure_recovery_over_hook_get,
+    user_settings_notification_flags_adventure_recovery_over_hook_get, preferred_touhou_character_id_listing_data_iter,
     user_settings_remove_preferred_touhou_character_id, user_settings_save
 )
 
@@ -101,7 +101,7 @@ async def command_notification_settings_change_shared(client, interaction_event,
         )])
         
         if not component_interaction:
-            await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+            await client.interaction_response_message_edit(interaction_event, '-# _ _')
             await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(
@@ -180,7 +180,7 @@ async def command_feature_settings_change_shared(client, interaction_event, user
         user_settings_modify_feature_flags(user_settings, notification_flags_new)
         await user_settings_save(user_settings)
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         await client.interaction_followup_message_create(
             interaction_event,
@@ -229,7 +229,7 @@ async def command_preferred_client_set_shared(client, interaction_event, user, c
         )
         await user_settings_save(user_settings)
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         await client.interaction_followup_message_create(
             interaction_event,
@@ -274,7 +274,7 @@ async def command_preferred_image_source_set_shared(client, interaction_event, u
         user_settings_modify_preferred_image_source(user_settings, new)
         await user_settings_save(user_settings)
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         await client.interaction_followup_message_create(
             interaction_event,
@@ -307,10 +307,10 @@ async def command_preferred_touhou_character_add_or_remove_shared(client, intera
     
     while True:
         user_settings = await user_settings_get(user.id)
-        preferred_touhou_character_id_listing_previous = user_settings.preferred_touhou_character_id_listing
+        preferred_touhou_character_id_listing_data_previous = user_settings.preferred_touhou_character_id_listing_data
         
-        if do_add and (preferred_touhou_character_id_listing_previous is not None):
-            length = len(preferred_touhou_character_id_listing_previous)
+        if do_add and (preferred_touhou_character_id_listing_data_previous is not None):
+            length = len(preferred_touhou_character_id_listing_data_previous) >> 3
             if (length >= USER_SETTINGS_PREFERRED_TOUHOU_CHARACTER_LISTING_LENGTH_UPPER_THRESHOLD):
                 error_message = ''.join([*produce_touhou_character_preference_add_limit_description(length)])
                 break
@@ -318,9 +318,12 @@ async def command_preferred_touhou_character_add_or_remove_shared(client, intera
         if do_add:
             touhou_character = get_touhou_character_like(name)
         else:
-            touhou_character_listing = touhou_character_id_listing_resolves(
-                preferred_touhou_character_id_listing_previous
-            )
+            if preferred_touhou_character_id_listing_data_previous is None:
+                touhou_character_listing = None
+            else:
+                touhou_character_listing = touhou_character_id_listing_resolves([*
+                    preferred_touhou_character_id_listing_data_iter(preferred_touhou_character_id_listing_data_previous)
+                ])
             if touhou_character_listing is None:
                 touhou_character = None
             else:
@@ -337,12 +340,13 @@ async def command_preferred_touhou_character_add_or_remove_shared(client, intera
         )(user_settings, touhou_character.id)
         await user_settings_save(user_settings)
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         await client.interaction_followup_message_create(
             interaction_event,
             content = ''.join([*produce_touhou_character_preference_add_description(
-                preferred_touhou_character_id_listing_previous, user_settings.preferred_touhou_character_id_listing
+                preferred_touhou_character_id_listing_data_previous,
+                user_settings.preferred_touhou_character_id_listing_data
             )])
         )
         return

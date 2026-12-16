@@ -3,9 +3,9 @@ __all__ = (
     'butcher_estimate_loot_chance_and_amounts'
 )
 
-from math import ceil
 from random import Random
 
+from ..loot_core import accumulate_butcher_loot
 from ..seeding import step_seed, step_seed_initial
 
 from .flags import ITEM_FLAG_BUTCHERABLE
@@ -34,7 +34,7 @@ def butcher_get_part_count(item):
             if (item is None) or not (item.flags & ITEM_FLAG_BUTCHERABLE):
                 continue
             
-            count += (1 + butcher_get_part_count(item)) * option.amount
+            count += (1 + butcher_get_part_count(item)) * option.amount_base
             continue
     
     return count
@@ -49,12 +49,12 @@ def butcher_estimate_loot_chance_and_amounts(options, multiplier):
     options : ``tuple<OptionButcher>``
         Options for butchering.
     
-    multiplier : `float`
+    multiplier : `int`
         Chance multiplier of the user.
     
     Returns
     -------
-    accumulated_amounts_normalised : `list<(int, float, int)>`
+    accumulated_amounts_normalised : `list<(int, int, int)>`
     """
     accumulated_amounts = []
     
@@ -62,18 +62,17 @@ def butcher_estimate_loot_chance_and_amounts(options, multiplier):
         chance_in = option.chance_in
         chance_out = option.chance_out
         if chance_in == chance_out:
-            chance = 1.0
+            chance = 1 << 16
         else:
-            chance = (chance_in << 1) / chance_out
+            chance = (chance_in << 17) // chance_out
             if option.chance_scaling_enabled:
-                chance *= multiplier
-            
-            if chance >= 1.0:
-                fraction = 1.0 / chance
-                chance = (1.0 - fraction) + (0.5 * fraction)
+                chance = (chance * multiplier) >> 16
+            if chance >= (1 << 16):
+                fraction = (1 << 32) // chance
+                chance = (((1 << 16) - fraction) + (fraction >> 1))
             else:
-                chance = (0.5 * chance) * (2.0 - chance)
-        accumulated_amounts.append((option.item_id, chance, option.amount))
+                chance = ((chance >> 1) * ((1 << 17) - chance)) >> 16
+        accumulated_amounts.append((option.item_id, chance, option.amount_base))
     
     accumulated_amounts_normalised = []
     
@@ -92,7 +91,11 @@ def butcher_estimate_loot_chance_and_amounts(options, multiplier):
             chance_accumulated += chance_iterated * amount_iterated
             continue
         
-        accumulated_amounts_normalised.append((item_id, chance_accumulated / amount_accumulated, amount_accumulated))
+        accumulated_amounts_normalised.append((
+            item_id,
+            (chance_accumulated // amount_accumulated),
+            amount_accumulated,
+        ))
         continue
     
     return accumulated_amounts_normalised
@@ -107,71 +110,21 @@ def butcher_estimate_energy_cost(options, multiplier):
     options : ``tuple<OptionButcher>``
         Options for butchering.
     
-    multiplier : `float`
+    multiplier : `int`
         Chance multiplier of the user.
     
     Returns
     -------
     energy_cost : `int`
     """
-    energy_cost_accumulated = 0.0
+    energy_cost_accumulated = 0
     for option in options:
         energy_cost_accumulated += (
             option.energy_cost_flat +
-            option.amount * max(option.energy_cost_scaling_success, option.energy_cost_scaling_failure)
+            option.amount_base * max(option.energy_cost_scaling_success, option.energy_cost_scaling_failure)
         )
     
-    return ceil(energy_cost_accumulated / multiplier)
-
-
-def get_option_amount(option, random, multiplier):
-    """
-    Gets amount for the given option.
-    
-    Parameters
-    ----------
-    option : ``tuple<OptionButcher>``
-        Option  for butchering.
-    
-    random : `random.Random`
-        Random number generator to use.
-    
-    multiplier : `float`
-        Chance multiplier of the user.
-    
-    Returns
-    -------
-    amount : `int`
-    """
-    chance_in = option.chance_in
-    chance_out = option.chance_out
-    if chance_in == chance_out:
-        amount_multiplier = 1.0
-    else:
-        amount_multiplier = (chance_in << 1) / chance_out
-        if option.chance_scaling_enabled:
-            amount_multiplier *= multiplier
-        
-        position = random.random() * 2.0 - 1.0
-        negative = position < 0
-        
-        position *= position
-        
-        if negative:
-            position = -position
-        
-        position = (position + 1.0) * 0.5
-        
-        if amount_multiplier >= 1.0:
-            amount_multiplier *= position
-            if amount_multiplier >= 1.0:
-                amount_multiplier = 1.0
-        elif random.random() > amount_multiplier:
-            amount_multiplier *= position
-        else:
-            amount_multiplier = position
-    
-    return round(option.amount * amount_multiplier)
+    return (energy_cost_accumulated << 16) // multiplier
 
 
 def butcher_calculate_step(item, index, seed, multiplier):
@@ -189,7 +142,7 @@ def butcher_calculate_step(item, index, seed, multiplier):
     seed : `int`
         Seed to use.
     
-    multiplier : `float`
+    multiplier : `int`
         Chance multiplier of the user.
     
     Returns
@@ -219,50 +172,40 @@ def butcher_calculate_amounts_and_energy_cost(options_butcher, random, multiplie
     random : `random.Random`
         Random number generator to use.
     
-    multiplier : `float`
+    multiplier : `int`
         Chance multiplier of the user.
     
     Returns
     -------
     accumulated_amounts_normalised_and_accumulated_energy_cost : ``(None | list<(int, int)>, int)``
     """
+    accumulations = []
+    accumulate_butcher_loot(options_butcher, accumulations, random, multiplier)
+    accumulated_amounts_normalised = None
     accumulated_energy_cost = 0
-    accumulated_amounts = []
     
-    for option in reversed(options_butcher):
-        amount = get_option_amount(option, random, multiplier)
-        accumulated_energy_cost += (
-            option.energy_cost_flat +
-            amount * option.energy_cost_scaling_success +
-            (option.amount - amount) * option.energy_cost_scaling_failure
-        )
-        if amount:
-            accumulated_amounts.append((option.item_id, amount))
-    
-    energy_cost = ceil(accumulated_energy_cost / multiplier)
-    
-    if not accumulated_amounts:
-        return None, energy_cost
-    
-    accumulated_amounts_normalised = []
-    
-    while accumulated_amounts:
-        item_id, amount_accumulated = accumulated_amounts.pop()
-        
-        for index in reversed(range(len(accumulated_amounts))):
-            item_id_iterated, amount_iterated = accumulated_amounts[index]
-            if item_id_iterated != item_id:
-                continue
-            
-            del accumulated_amounts[index]
-            
-            amount_accumulated += amount_iterated
+    for accumulation in accumulations:
+        amount = accumulation.amount
+        accumulated_energy_cost += accumulation.energy_cost * max(amount, 1)
+        if not amount:
             continue
         
-        accumulated_amounts_normalised.append((item_id, amount_accumulated))
-        continue
+        item_id = accumulation.item_id
+        
+        if accumulated_amounts_normalised is None:
+            accumulated_amounts_normalised = [(item_id, amount)]
+            continue
+        
+        for index in range(len(accumulated_amounts_normalised)):
+            iterated_item_id, iterated_amount = accumulated_amounts_normalised[index]
+            if item_id == iterated_item_id:
+                accumulated_amounts_normalised[index] = (item_id, iterated_amount + amount)
+                break
+        
+        else:
+            accumulated_amounts_normalised.append((item_id, amount))
     
-    return accumulated_amounts_normalised, energy_cost
+    return accumulated_amounts_normalised, (accumulated_energy_cost + (1 << 15)) >> 16
 
 
 def butcher_add_to_amounts_accumulation(butcher_amounts_accumulated, item_id, amount):
@@ -301,7 +244,7 @@ def butcher_add_to_amounts_accumulation(butcher_amounts_accumulated, item_id, am
 
 def butcher_calculate_done(item, seed, butcher_flags, multiplier):
     """
-    Calculates the done amounts, the energy cost and what else can be further butchered-
+    Calculates the done amounts, the energy cost and what else can be further butchered.
     
     Parameters
     ----------
@@ -314,7 +257,7 @@ def butcher_calculate_done(item, seed, butcher_flags, multiplier):
     butcher_flags : `int`
         Flags described which body parts were already butchered.
     
-    multiplier : `float`
+    multiplier : `int`
         Multiplier of the user for this given action.
     
     Returns

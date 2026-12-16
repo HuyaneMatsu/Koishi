@@ -1,9 +1,10 @@
 import vampytest
 
+from ...loot_core import option_butcher_create
+
 from ..flags import ITEM_FLAG_BUTCHERABLE
 from ..item import Item
 from ..logic_butcher import butcher_calculate_done
-from ..option_butcher import OptionButcher
 
 
 def _iter_options():
@@ -22,8 +23,8 @@ def _iter_options():
         0,
         None,
         (
-            OptionButcher(False, 1, 2, 2, item_id_1, 0, 10, 0),
-            OptionButcher(False, 1, 2, 2, item_id_3, 0, 2, 0),
+            option_butcher_create(False, 1, 2, 2, item_id_3, 0, 2, 0),
+            option_butcher_create(False, 1, 2, 2, item_id_1, 0, 10, 0),
         ),
     )
     
@@ -37,8 +38,8 @@ def _iter_options():
         0,
         None,
         (
-            OptionButcher(True, 1, 2, 2, item_id_2, 0, 5, 0),
-            OptionButcher(True, 1, 2, 2, item_id_3, 0, 3, 0),
+            option_butcher_create(True, 1, 2, 2, item_id_3, 0, 3, 0),
+            option_butcher_create(True, 1, 2, 2, item_id_2, 0, 5, 0),
         ),
     )
     
@@ -52,7 +53,7 @@ def _iter_options():
         0,
         None,
         (
-            OptionButcher(True, 1, 2, 10, item_id_3, 0, 1, 0),
+            option_butcher_create(True, 1, 2, 10, item_id_3, 0, 1, 0),
         ),
     )
     
@@ -80,12 +81,12 @@ def _iter_options():
         item_0,
         901,
         0,
-        1.0,
+        1 << 16,
         items,
         (
             [
-                (item_id_1, 1),
                 (item_id_3, 1),
+                (item_id_1, 1),
             ],
             12,
             [
@@ -99,12 +100,12 @@ def _iter_options():
         item_0,
         501,
         0,
-        2.0,
+        1 << 17,
         items,
         (
             [
-                (item_id_1, 1),
                 (item_id_3, 1),
+                (item_id_1, 1),
             ],
             6,
             [
@@ -118,7 +119,7 @@ def _iter_options():
         item_0,
         123,
         0,
-        1.0,
+        1 << 16,
         items,
         (
             None,
@@ -132,12 +133,12 @@ def _iter_options():
         item_0,
         261,
         0,
-        1.0,
+        1 << 16,
         items,
         (
             [
-                (item_id_1, 2),
                 (item_id_3, 1),
+                (item_id_1, 2),
             ],
             22,
             [
@@ -152,12 +153,12 @@ def _iter_options():
         item_0,
         261,
         8,
-        2.0,
+        1 << 17,
         items,
         (
             [
-                (item_id_1, 1),
                 (item_id_3, 1),
+                (item_id_1, 1),
                 (item_id_2, 2),
             ],
             16,
@@ -174,12 +175,12 @@ def _iter_options():
         item_0,
         261,
         40,
-        2.0,
+        1 << 17,
         items,
         (
             [
-                (item_id_1, 1),
                 (item_id_3, 11),
+                (item_id_1, 1),
                 (item_id_2, 1),
             ],
             21,
@@ -191,11 +192,11 @@ def _iter_options():
     )
     
     yield (
-        'Butcherable, no flags, with multiplier, butchered all',
+        f'Butcherable, no flags, with multiplier, butchered all',
         item_0,
         261,
         63,
-        2.0,
+        1 << 17,
         items,
         (
             [
@@ -223,7 +224,7 @@ def test__butcher_calculate_done(item, seed, butcher_flags, multiplier, items):
     butcher_flags : `int`
         Flags described which body parts were already butchered.
     
-    multiplier : `float`
+    multiplier : `int`
         Multiplier of the user for this given action.
     
     Returns

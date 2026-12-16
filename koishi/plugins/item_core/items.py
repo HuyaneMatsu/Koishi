@@ -8,10 +8,12 @@ from ..item_modifier_core import (
     MODIFIER_ID__STAT_CHARM, MODIFIER_ID__STAT_CUTENESS, MODIFIER_ID__STAT_HOUSEWIFE, MODIFIER_ID__STAT_LOYALTY,
     MODIFIER_KIND__FLAT, MODIFIER_KIND__PERCENT, Modifier, construct_modifier_type
 )
+from ..loot_core import option_butcher_create
 
 from .constants import ITEMS
 from .flags import (
-    ITEM_FLAG_BUTCHERABLE, ITEM_FLAG_COSTUME, ITEM_FLAG_EDIBLE, ITEM_FLAG_HEAD, ITEM_FLAG_NPC, ITEM_FLAG_WEAPON
+    ITEM_FLAG_BUTCHERABLE, ITEM_FLAG_COSTUME, ITEM_FLAG_EDIBLE, ITEM_FLAG_HEAD, ITEM_FLAG_NPC, ITEM_FLAG_WEAPON,
+    ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET, ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_ALLOWED
 )
 from .item import Item
 from .item_ids import (
@@ -40,7 +42,6 @@ from .item_ids import (
     ITEM_ID_SUIKA, ITEM_ID_SUNFLOWER, ITEM_ID_TEA_LEAVES, ITEM_ID_TEWI, ITEM_ID_TWIGS,
     ITEM_ID_UNKNOWN_OVEN_S_TORN_OUT_WING, ITEM_ID_YOUMU, ITEM_ID_YUKARI, ITEM_ID_YUUKA
 )
-from .option_butcher import OptionButcher
 
 
 ITEM_STRAWBERRY = ITEMS[ITEM_ID_STRAWBERRY] = Item(
@@ -1368,7 +1369,7 @@ ITEM_HUMAN_MUSCLE = ITEMS[ITEM_ID_HUMAN_MUSCLE] = Item(
         'Muscles are organs made out of tissues which specialise for retraction. '
         'To retract, they are converting chemical energy to mechanical energy.'
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     50, # value (hearts)
     100, # weight (grams)
     None,
@@ -1385,7 +1386,7 @@ ITEM_HUMAN_EYE = ITEMS[ITEM_ID_HUMAN_EYE] = Item(
         'An eye is a sensory organ which captures possible stimulus\' from electromagnetic radiation of the range '
         'of light.'
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     7, # value (hearts)
     57, # weight (grams)
     None,
@@ -1403,7 +1404,7 @@ ITEM_HUMAN_BRAIN = ITEMS[ITEM_ID_HUMAN_BRAIN] = Item(
         'This organ is responsible for receiving information from other sensory organs, for processing these signals, '
         'for the cognitive functions and the coordination of motor control.' 
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     894, # value (hearts)
     1300, # weight (grams)
     None,
@@ -1421,7 +1422,7 @@ ITEM_HUMAN_LUNG = ITEMS[ITEM_ID_HUMAN_LUNG] = Item(
         'It is responsible for capturing oxygen from the atmosphere into the bloodstream, '
         'and to release carbon-dioxide into the atmosphere from the bloodstream through exhaling.'
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     160, # value (hearts)
     550, # weight (grams)
     None,
@@ -1438,7 +1439,7 @@ ITEM_HUMAN_HEART = ITEMS[ITEM_ID_HUMAN_HEART] = Item(
         'The heart is the central organ of the blood circulatory system. '
         'For vertebrates it is a hollow, muscular-walled tube, which pumps blood with rhythmic contractions.'
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     125, # value (hearts)
     325, # weight (grams)
     None,
@@ -1455,7 +1456,7 @@ ITEM_HUMAN_LIVER = ITEMS[ITEM_ID_HUMAN_LIVER] = Item(
         'Liver has an important role in the metabolic processes, in detoxification and in production and '
         'storage of certain compounds.'
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     441, # value (hearts)
     1400, # weight (grams)
     None,
@@ -1472,7 +1473,7 @@ ITEM_HUMAN_INTESTINES = ITEMS[ITEM_ID_HUMAN_INTESTINES] = Item(
         'Animal organism use their intestines to capture necessary substances, '
         'to build, maintain themselves and to satisfy their energy demands.'
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     30, # value (hearts)
     200, # weight (grams)
     None,
@@ -1507,7 +1508,7 @@ ITEM_HUMAN_PANCREAS = ITEMS[ITEM_ID_HUMAN_PANCREAS] = Item(
         'ensime. '
         'As endocrine, it produces highly important hormones, like insulin, glucagon and somatostatin.'
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     25, # value (hearts)
     100, # weight (grams)
     None,
@@ -1525,7 +1526,7 @@ ITEM_HUMAN_SPLEEN = ITEMS[ITEM_ID_HUMAN_SPLEEN] = Item(
         'Its function is to destruct aged red blood cells, to produce lymphocytes, immune substance, '
         'and store various other substances.'
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     42, # value (hearts)
     170, # weight (grams)
     None,
@@ -1543,7 +1544,7 @@ ITEM_HUMAN_KIDNEY = ITEMS[ITEM_ID_HUMAN_KIDNEY] = Item(
         'It is responsible for eliminating end-metabolism water-soluble products. '
         'Additionally it has elementary role in salt and water keeping and in homeostasis.'
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     45, # value (hearts)
     150, # weight (grams)
     None,
@@ -1601,7 +1602,7 @@ ITEM_HUMAN_FAT = ITEMS[ITEM_ID_HUMAN_FAT] = Item(
         'pillow out specific organs. It has two types, yellow or white and brown. '
         'The brown one can be found in animals which hibernate, producing significant amount heat.'
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     28, # value (hearts)
     100, # weight (grams)
     None,
@@ -1672,7 +1673,7 @@ ITEM_HUMAN_SKIN = ITEMS[ITEM_ID_HUMAN_SKIN] = Item(
         'It does not provide only physical protection, but it also has an active immunology function containing '
         'special immune cells, which recognise pathogen and in starting the immune response against them.'
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     25, # value (hearts)
     100, # weight (grams)
     None,
@@ -1689,7 +1690,7 @@ ITEM_HUMAN_BONE = ITEMS[ITEM_ID_HUMAN_BONE] = Item(
         'Bones are a hard organ found in vertebrates. Bones are made out of highly mineralized tissues. '
         'The skeleton gives the body\'s shape and is protecting it from external impacts.'
     ),
-    0,
+    ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     13, # value (hearts)
     100, # weight (grams)
     None,
@@ -1742,7 +1743,7 @@ ITEM_HUMAN_TONGUE = ITEMS[ITEM_ID_HUMAN_TONGUE] = Item(
         'It is a muscle with a characteristic shape, covered with mucous membrane. '
         'It has a determinative function in chewing, morsel-creation, speak and in forming specific facial expressions.'
     ),
-    ITEM_FLAG_EDIBLE,
+    ITEM_FLAG_EDIBLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     33, # value (hearts)
     65, # weight (grams)
     None,
@@ -1758,16 +1759,16 @@ ITEM_HUMAN_BODY_PART_HAND = ITEMS[ITEM_ID_HUMAN_BODY_PART_HAND] = Item(
         'Hand is the holding organ of the upper limbs of primates. The thumb helps most primates to have a better grip. '
         'Other terrestrial animals\' corresponding organ is usually called front leg or paw.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     89, # value (hearts)
     400, # weight (grams)
     None,
     (
-        OptionButcher(True, 1, 2, 1, ITEM_ID_HUMAN_CARTILAGE, 8, 0, 4),
-        OptionButcher(True, 7, 10, 1, ITEM_ID_HUMAN_BONE, 6, 0, 0),
-        OptionButcher(True, 3, 6, 1, ITEM_ID_HUMAN_MUSCLE, 10, 0, 4),
-        OptionButcher(True, 1, 2, 1, ITEM_ID_HUMAN_SKIN, 5, 0, 3),
-        OptionButcher(True, 3, 4, 5, ITEM_ID_HUMAN_NAIL, 0, 1, 1),
+        option_butcher_create(True, 1, 2, 1, ITEM_ID_HUMAN_CARTILAGE, 8, 0, 4),
+        option_butcher_create(True, 7, 10, 1, ITEM_ID_HUMAN_BONE, 6, 0, 0),
+        option_butcher_create(True, 3, 6, 1, ITEM_ID_HUMAN_MUSCLE, 10, 0, 4),
+        option_butcher_create(True, 1, 2, 1, ITEM_ID_HUMAN_SKIN, 5, 0, 3),
+        option_butcher_create(True, 3, 4, 5, ITEM_ID_HUMAN_NAIL, 0, 1, 1),
     ),
 )
 
@@ -1779,21 +1780,21 @@ ITEM_HUMAN_BODY_PART_ARM = ITEMS[ITEM_ID_HUMAN_BODY_PART_ARM] = Item(
     (
         'Arm is the upper limb of primates.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     791, # value (hearts)
     3500, # weight (grams)
     None,
     (
-        OptionButcher(True, 9, 8, 1, ITEM_ID_HUMAN_BODY_PART_HAND, 2, 0, 4),
-        OptionButcher(True, 1, 2, 3, ITEM_ID_HUMAN_CARTILAGE, 0, 1, 4),
-        OptionButcher(True, 2, 5, 1, ITEM_ID_HUMAN_NERVOUS_TISSUE, 5, 0, 0),
-        OptionButcher(True, 7, 10, 6, ITEM_ID_HUMAN_BONE, 6, 0, 0),
-        OptionButcher(True, 4, 5, 10, ITEM_ID_HUMAN_MUSCLE, 3, 0, 1),
-        OptionButcher(False, 1, 4, 12, ITEM_ID_HUMAN_MUSCLE, 0, 1, 0),
-        OptionButcher(True, 4, 5, 4, ITEM_ID_HUMAN_SKIN, 3, 0, 1),
-        OptionButcher(False, 1, 4, 3, ITEM_ID_HUMAN_SKIN, 0, 1, 1),
-        OptionButcher(True, 4, 5, 1, ITEM_ID_HUMAN_FAT, 4, 0, 0),
-        OptionButcher(False, 1, 4, 10, ITEM_ID_HUMAN_FAT, 0, 2, 0),
+        option_butcher_create(True, 9, 8, 1, ITEM_ID_HUMAN_BODY_PART_HAND, 2, 0, 4),
+        option_butcher_create(True, 1, 2, 3, ITEM_ID_HUMAN_CARTILAGE, 0, 1, 4),
+        option_butcher_create(True, 2, 5, 1, ITEM_ID_HUMAN_NERVOUS_TISSUE, 5, 0, 0),
+        option_butcher_create(True, 7, 10, 6, ITEM_ID_HUMAN_BONE, 6, 0, 0),
+        option_butcher_create(True, 4, 5, 10, ITEM_ID_HUMAN_MUSCLE, 3, 0, 1),
+        option_butcher_create(False, 1, 4, 12, ITEM_ID_HUMAN_MUSCLE, 0, 1, 0),
+        option_butcher_create(True, 4, 5, 4, ITEM_ID_HUMAN_SKIN, 3, 0, 1),
+        option_butcher_create(False, 1, 4, 3, ITEM_ID_HUMAN_SKIN, 0, 1, 1),
+        option_butcher_create(True, 4, 5, 1, ITEM_ID_HUMAN_FAT, 4, 0, 0),
+        option_butcher_create(False, 1, 4, 10, ITEM_ID_HUMAN_FAT, 0, 2, 0),
     ),
 )
 
@@ -1806,16 +1807,16 @@ ITEM_HUMAN_BODY_PART_FOOT = ITEMS[ITEM_ID_HUMAN_BODY_PART_FOOT] = Item(
         'Foot is an anatomical structure of many vertebrates located at the end of their limbs, '
         'allowing them locomotion.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     204, # value (hearts)
     1000, # weight (grams)
     None,
     (
-        OptionButcher(True, 1, 2, 2, ITEM_ID_HUMAN_CARTILAGE, 8, 0, 4),
-        OptionButcher(True, 7, 10, 4, ITEM_ID_HUMAN_BONE, 6, 0, 0),
-        OptionButcher(True, 3, 6, 2, ITEM_ID_HUMAN_MUSCLE, 10, 0, 4),
-        OptionButcher(True, 1, 2, 2, ITEM_ID_HUMAN_SKIN, 5, 0, 3),
-        OptionButcher(True, 3, 4, 5, ITEM_ID_HUMAN_NAIL, 0, 1, 1),
+        option_butcher_create(True, 1, 2, 2, ITEM_ID_HUMAN_CARTILAGE, 8, 0, 4),
+        option_butcher_create(True, 7, 10, 4, ITEM_ID_HUMAN_BONE, 6, 0, 0),
+        option_butcher_create(True, 3, 6, 2, ITEM_ID_HUMAN_MUSCLE, 10, 0, 4),
+        option_butcher_create(True, 1, 2, 2, ITEM_ID_HUMAN_SKIN, 5, 0, 3),
+        option_butcher_create(True, 3, 4, 5, ITEM_ID_HUMAN_NAIL, 0, 1, 1),
     ),
 )
 
@@ -1828,21 +1829,21 @@ ITEM_HUMAN_BODY_PART_LEG = ITEMS[ITEM_ID_HUMAN_BODY_PART_LEG] = Item(
         'Leg is a part of animals that allows them to change their position on solid floor. '
         'It is called motion organ or limb.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     1645, # value (hearts)
     5000, # weight (grams)
     None,
     (
-        OptionButcher(True, 9, 8, 1, ITEM_ID_HUMAN_BODY_PART_FOOT, 2, 0, 4),
-        OptionButcher(True, 1, 2, 4, ITEM_ID_HUMAN_CARTILAGE, 0, 1, 4),
-        OptionButcher(True, 2, 5, 1, ITEM_ID_HUMAN_NERVOUS_TISSUE, 5, 0, 0),
-        OptionButcher(True, 7, 10, 7, ITEM_ID_HUMAN_BONE, 6, 0, 0),
-        OptionButcher(True, 4, 5, 23, ITEM_ID_HUMAN_MUSCLE, 6, 0, 1),
-        OptionButcher(False, 1, 4, 10, ITEM_ID_HUMAN_MUSCLE, 0, 1, 0),
-        OptionButcher(True, 4, 5, 7, ITEM_ID_HUMAN_SKIN, 6, 0, 1),
-        OptionButcher(False, 1, 4, 6, ITEM_ID_HUMAN_SKIN, 0, 1, 1),
-        OptionButcher(True, 4, 5, 1, ITEM_ID_HUMAN_FAT, 4, 0, 0),
-        OptionButcher(False, 1, 4, 20, ITEM_ID_HUMAN_FAT, 0, 2, 0),
+        option_butcher_create(True, 9, 8, 1, ITEM_ID_HUMAN_BODY_PART_FOOT, 2, 0, 4),
+        option_butcher_create(True, 1, 2, 4, ITEM_ID_HUMAN_CARTILAGE, 0, 1, 4),
+        option_butcher_create(True, 2, 5, 1, ITEM_ID_HUMAN_NERVOUS_TISSUE, 5, 0, 0),
+        option_butcher_create(True, 7, 10, 7, ITEM_ID_HUMAN_BONE, 6, 0, 0),
+        option_butcher_create(True, 4, 5, 23, ITEM_ID_HUMAN_MUSCLE, 6, 0, 1),
+        option_butcher_create(False, 1, 4, 10, ITEM_ID_HUMAN_MUSCLE, 0, 1, 0),
+        option_butcher_create(True, 4, 5, 7, ITEM_ID_HUMAN_SKIN, 6, 0, 1),
+        option_butcher_create(False, 1, 4, 6, ITEM_ID_HUMAN_SKIN, 0, 1, 1),
+        option_butcher_create(True, 4, 5, 1, ITEM_ID_HUMAN_FAT, 4, 0, 0),
+        option_butcher_create(False, 1, 4, 20, ITEM_ID_HUMAN_FAT, 0, 2, 0),
     ),
 )
 
@@ -1855,16 +1856,16 @@ ITEM_HUMAN_BODY_PART_SKULL = ITEMS[ITEM_ID_HUMAN_BODY_PART_SKULL] = Item(
         'Skull a bony part of many animals which servers as the base of their head. '
         'The face skull creates the base of the face\'s structure, the brain skull servers to protect the brain.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     168, # value (hearts)
     1200, # weight (grams)
     None,
     (
-        OptionButcher(True, 4, 5, 12, ITEM_ID_HUMAN_BONE, 12, 0, 0),
-        OptionButcher(True, 4, 5, 12, ITEM_ID_HUMAN_TOOTH, 0, 1, 2),
-        OptionButcher(True, 3, 5, 8, ITEM_ID_HUMAN_TOOTH, 0, 1, 3),
-        OptionButcher(True, 2, 5, 8, ITEM_ID_HUMAN_TOOTH, 0, 2, 6),
-        OptionButcher(False, 1, 5, 4, ITEM_ID_HUMAN_TOOTH, 0, 3, 0),
+        option_butcher_create(True, 4, 5, 12, ITEM_ID_HUMAN_BONE, 12, 0, 0),
+        option_butcher_create(True, 4, 5, 12, ITEM_ID_HUMAN_TOOTH, 0, 1, 2),
+        option_butcher_create(True, 3, 5, 8, ITEM_ID_HUMAN_TOOTH, 0, 1, 3),
+        option_butcher_create(True, 2, 5, 8, ITEM_ID_HUMAN_TOOTH, 0, 2, 6),
+        option_butcher_create(False, 1, 5, 4, ITEM_ID_HUMAN_TOOTH, 0, 3, 0),
     ),
 )
 
@@ -1876,24 +1877,24 @@ ITEM_HUMAN_BODY_PART_HEAD = ITEMS[ITEM_ID_HUMAN_BODY_PART_HEAD] = Item(
     (
         'The head of an animal is usually located at its rostral part. It usually holds eyes, ears, nose and mouth.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     1670, # value (hearts)
     5200, # weight (grams)
     None,
     (
-        OptionButcher(True, 9, 8, 1, ITEM_ID_HUMAN_BODY_PART_SKULL, 8, 0, 4),
-        OptionButcher(True, 1, 2, 2, ITEM_ID_HUMAN_CARTILAGE, 0, 3, 4),
-        OptionButcher(True, 3, 4, 1, ITEM_ID_HUMAN_BRAIN, 4, 0, 4),
-        OptionButcher(True, 4, 5, 1, ITEM_ID_HUMAN_TONGUE, 3, 0, 4),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_EAR, 1, 0, 0),
-        OptionButcher(True, 4, 5, 1, ITEM_ID_HUMAN_EYE, 2, 0, 4), 
-        OptionButcher(True, 3, 5, 1, ITEM_ID_HUMAN_EYE, 2, 0, 4),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_HAIR, 2, 0, 2),
-        OptionButcher(False, 1, 2, 1, ITEM_ID_HUMAN_HAIR, 0, 2, 0),
-        OptionButcher(True, 4, 2, 1, ITEM_ID_HUMAN_BONE, 1, 0, 0),
-        OptionButcher(True, 7, 10, 7, ITEM_ID_HUMAN_MUSCLE, 0, 1, 0),
-        OptionButcher(True, 4, 5, 5, ITEM_ID_HUMAN_SKIN, 0, 2, 3), 
-        OptionButcher(True, 4, 5, 3, ITEM_ID_HUMAN_FAT, 4, 0, 0),
+        option_butcher_create(True, 9, 8, 1, ITEM_ID_HUMAN_BODY_PART_SKULL, 8, 0, 4),
+        option_butcher_create(True, 1, 2, 2, ITEM_ID_HUMAN_CARTILAGE, 0, 3, 4),
+        option_butcher_create(True, 3, 4, 1, ITEM_ID_HUMAN_BRAIN, 4, 0, 4),
+        option_butcher_create(True, 4, 5, 1, ITEM_ID_HUMAN_TONGUE, 3, 0, 4),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_EAR, 1, 0, 0),
+        option_butcher_create(True, 4, 5, 1, ITEM_ID_HUMAN_EYE, 2, 0, 4), 
+        option_butcher_create(True, 3, 5, 1, ITEM_ID_HUMAN_EYE, 2, 0, 4),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_HAIR, 2, 0, 2),
+        option_butcher_create(False, 1, 2, 1, ITEM_ID_HUMAN_HAIR, 0, 2, 0),
+        option_butcher_create(True, 4, 2, 1, ITEM_ID_HUMAN_BONE, 1, 0, 0),
+        option_butcher_create(True, 7, 10, 7, ITEM_ID_HUMAN_MUSCLE, 0, 1, 0),
+        option_butcher_create(True, 4, 5, 5, ITEM_ID_HUMAN_SKIN, 0, 2, 3), 
+        option_butcher_create(True, 4, 5, 3, ITEM_ID_HUMAN_FAT, 4, 0, 0),
     ),
 )
 
@@ -1906,15 +1907,15 @@ ITEM_HUMAN_BODY_PART_DIGESTIVE_ORGANS = ITEMS[ITEM_ID_HUMAN_BODY_PART_DIGESTIVE_
         'At the case of animal bodies, it is responsible for capturing necessary substances, '
         'for building, maintaining themselves and for satisfying their energy demands.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     790, # value (hearts)
     4700, # weight (grams)
     None,
     (
-        OptionButcher(True, 3, 4, 10, ITEM_ID_HUMAN_INTESTINES, 0, 2, 3),
-        OptionButcher(True, 3, 4, 1, ITEM_ID_HUMAN_TRIPE, 5, 0, 5),
-        OptionButcher(True, 4, 5, 1, ITEM_ID_HUMAN_PANCREAS, 1, 0, 4),
-        OptionButcher(False, 1, 2, 2, ITEM_ID_HUMAN_FAT, 0, 1, 0),
+        option_butcher_create(True, 3, 4, 10, ITEM_ID_HUMAN_INTESTINES, 0, 2, 3),
+        option_butcher_create(True, 3, 4, 1, ITEM_ID_HUMAN_TRIPE, 5, 0, 5),
+        option_butcher_create(True, 4, 5, 1, ITEM_ID_HUMAN_PANCREAS, 1, 0, 4),
+        option_butcher_create(False, 1, 2, 2, ITEM_ID_HUMAN_FAT, 0, 1, 0),
     ),
 )
 
@@ -1926,19 +1927,19 @@ ITEM_HUMAN_BODY_PART_INTERNALS = ITEMS[ITEM_ID_HUMAN_BODY_PART_INTERNALS] = Item
     (
         'A collection of organs.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET,
     958, # value (hearts)
     3200, # weight (grams)
     None,
     (
-        OptionButcher(True, 3, 4, 2, ITEM_ID_HUMAN_LUNG, 0, 1, 0),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_HEART, 0, 1, 2),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_LIVER, 0, 1, 0),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_SPLEEN, 0, 1, 0),
-        OptionButcher(True, 4, 5, 2, ITEM_ID_HUMAN_KIDNEY, 0, 1, 0),
-        OptionButcher(True, 3, 4, 2, ITEM_ID_HUMAN_MUSCLE, 0, 1, 0),
-        OptionButcher(False, 1, 2, 3, ITEM_ID_HUMAN_MUSCLE, 0, 1, 0),
-        OptionButcher(False, 1, 2, 3, ITEM_ID_HUMAN_FAT, 0, 1, 0),
+        option_butcher_create(True, 3, 4, 2, ITEM_ID_HUMAN_LUNG, 0, 1, 0),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_HEART, 0, 1, 2),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_LIVER, 0, 1, 0),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_SPLEEN, 0, 1, 0),
+        option_butcher_create(True, 4, 5, 2, ITEM_ID_HUMAN_KIDNEY, 0, 1, 0),
+        option_butcher_create(True, 3, 4, 2, ITEM_ID_HUMAN_MUSCLE, 0, 1, 0),
+        option_butcher_create(False, 1, 2, 3, ITEM_ID_HUMAN_MUSCLE, 0, 1, 0),
+        option_butcher_create(False, 1, 2, 3, ITEM_ID_HUMAN_FAT, 0, 1, 0),
     ),
 )
 
@@ -1950,21 +1951,21 @@ ITEM_HUMAN_BODY_PART_TORSO = ITEMS[ITEM_ID_HUMAN_BODY_PART_TORSO] = Item(
     (
         'Torso is the central part of animals from which other parts; head, limbs, tail and other attachment grow out.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_TARGET | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_ALLOWED,
     11822, # value (hearts)
     35000, # weight (grams)
     None,
     (
-        OptionButcher(True, 7, 10, 34, ITEM_ID_HUMAN_BONE, 6, 0, 0),
-        OptionButcher(True, 4, 5, 100, ITEM_ID_HUMAN_MUSCLE, 20, 0, 0),
-        OptionButcher(True, 3, 5, 100, ITEM_ID_HUMAN_MUSCLE, 0, 1, 2),
-        OptionButcher(False, 1, 2, 40, ITEM_ID_HUMAN_MUSCLE, 0, 1, 0),
-        OptionButcher(True, 4, 5, 24, ITEM_ID_HUMAN_SKIN, 20, 0, 1),
-        OptionButcher(False, 1, 2, 14, ITEM_ID_HUMAN_SKIN, 0, 1, 0),
-        OptionButcher(True, 1, 2, 60, ITEM_ID_HUMAN_CARTILAGE, 20, 0, 2),
-        OptionButcher(False, 1, 2, 18, ITEM_ID_HUMAN_CARTILAGE, 0, 1, 0),
-        OptionButcher(True, 1, 2, 36, ITEM_ID_HUMAN_FAT, 20, 0, 1),
-        OptionButcher(False, 1, 2, 20, ITEM_ID_HUMAN_FAT, 0, 1, 0),
+        option_butcher_create(True, 7, 10, 34, ITEM_ID_HUMAN_BONE, 6, 0, 0),
+        option_butcher_create(True, 4, 5, 100, ITEM_ID_HUMAN_MUSCLE, 20, 0, 0),
+        option_butcher_create(True, 3, 5, 100, ITEM_ID_HUMAN_MUSCLE, 0, 1, 2),
+        option_butcher_create(False, 1, 2, 40, ITEM_ID_HUMAN_MUSCLE, 0, 1, 0),
+        option_butcher_create(True, 4, 5, 24, ITEM_ID_HUMAN_SKIN, 20, 0, 1),
+        option_butcher_create(False, 1, 2, 14, ITEM_ID_HUMAN_SKIN, 0, 1, 0),
+        option_butcher_create(True, 1, 2, 60, ITEM_ID_HUMAN_CARTILAGE, 20, 0, 2),
+        option_butcher_create(False, 1, 2, 18, ITEM_ID_HUMAN_CARTILAGE, 0, 1, 0),
+        option_butcher_create(True, 1, 2, 36, ITEM_ID_HUMAN_FAT, 20, 0, 1),
+        option_butcher_create(False, 1, 2, 20, ITEM_ID_HUMAN_FAT, 0, 1, 0),
     ),
 )
 
@@ -1978,21 +1979,21 @@ ITEM_HUMAN_BODY = ITEMS[ITEM_ID_HUMAN_BODY] = Item(
         'They can be characterised by minimal body-hair, sweating, body structure allowing throwing '
         'and large complex brains.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_ALLOWED,
     20344, # value (hearts)
     68000, # weight (grams)
     None,
     (
-        OptionButcher(True, 9, 10, 40, ITEM_ID_HUMAN_BLOOD, 6, 0, 0),
-        OptionButcher(False, 1, 2, 10, ITEM_ID_HUMAN_BLOOD, 0, 1, 0),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_HEAD, 6, 0, 0),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_LEG, 6, 0, 0),
-        OptionButcher(True, 4, 5, 1, ITEM_ID_HUMAN_BODY_PART_LEG, 6, 0, 0),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_ARM, 4, 0, 0),
-        OptionButcher(True, 4, 5, 1, ITEM_ID_HUMAN_BODY_PART_ARM, 4, 0, 0),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_INTERNALS, 6, 0, 0),
-        OptionButcher(True, 4, 5, 1, ITEM_ID_HUMAN_BODY_PART_DIGESTIVE_ORGANS, 6, 0, 30),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_TORSO, 0, 0, 0),
+        option_butcher_create(True, 9, 10, 40, ITEM_ID_HUMAN_BLOOD, 6, 0, 0),
+        option_butcher_create(False, 1, 2, 10, ITEM_ID_HUMAN_BLOOD, 0, 1, 0),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_HEAD, 6, 0, 0),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_LEG, 6, 0, 0),
+        option_butcher_create(True, 4, 5, 1, ITEM_ID_HUMAN_BODY_PART_LEG, 6, 0, 0),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_ARM, 4, 0, 0),
+        option_butcher_create(True, 4, 5, 1, ITEM_ID_HUMAN_BODY_PART_ARM, 4, 0, 0),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_INTERNALS, 6, 0, 0),
+        option_butcher_create(True, 4, 5, 1, ITEM_ID_HUMAN_BODY_PART_DIGESTIVE_ORGANS, 6, 0, 30),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_TORSO, 0, 0, 0),
     ),
 )
 
@@ -2004,20 +2005,20 @@ ITEM_HUMAN_BODY_SHARD_BOTTOM_HALF = ITEMS[ITEM_ID_HUMAN_BODY_SHARD_BOTTOM_HALF] 
     (
         'A greatly damaged body of a human, where only the bottom parts are usable.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_ALLOWED,
     6399, # value (hearts)
     23000, # weight (grams)
     None,
     (
-        OptionButcher(False, 1, 2, 10, ITEM_ID_HUMAN_BLOOD, 0, 1, 0),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_LEG, 6, 0, 0),
-        OptionButcher(True, 4, 5, 1, ITEM_ID_HUMAN_BODY_PART_LEG, 6, 0, 0),
+        option_butcher_create(False, 1, 2, 10, ITEM_ID_HUMAN_BLOOD, 0, 1, 0),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_LEG, 6, 0, 0),
+        option_butcher_create(True, 4, 5, 1, ITEM_ID_HUMAN_BODY_PART_LEG, 6, 0, 0),
             
-        OptionButcher(True, 7, 10, 8, ITEM_ID_HUMAN_BONE, 6, 0, 0),
-        OptionButcher(True, 4, 5, 50, ITEM_ID_HUMAN_MUSCLE, 0, 2, 1),
-        OptionButcher(True, 4, 5, 7, ITEM_ID_HUMAN_SKIN, 0, 2, 3),
-        OptionButcher(True, 1, 2, 10, ITEM_ID_HUMAN_CARTILAGE, 0, 2, 4),
-        OptionButcher(True, 1, 2, 13, ITEM_ID_HUMAN_FAT, 0, 2, 1),
+        option_butcher_create(True, 7, 10, 8, ITEM_ID_HUMAN_BONE, 6, 0, 0),
+        option_butcher_create(True, 4, 5, 50, ITEM_ID_HUMAN_MUSCLE, 0, 2, 1),
+        option_butcher_create(True, 4, 5, 7, ITEM_ID_HUMAN_SKIN, 0, 2, 3),
+        option_butcher_create(True, 1, 2, 10, ITEM_ID_HUMAN_CARTILAGE, 0, 2, 4),
+        option_butcher_create(True, 1, 2, 13, ITEM_ID_HUMAN_FAT, 0, 2, 1),
     ),
 )
 
@@ -2029,21 +2030,21 @@ ITEM_HUMAN_BODY_SHARD_TOP_HALF = ITEMS[ITEM_ID_HUMAN_BODY_SHARD_TOP_HALF] = Item
     (
         'A greatly damaged body of a human, where only the top parts are usable.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_ALLOWED,
     6361, # value (hearts)
     23000, # weight (grams)
     None,
     (
-        OptionButcher(False, 1, 2, 10, ITEM_ID_HUMAN_BLOOD, 0, 1, 0),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_HEAD, 6, 0, 0),
-        OptionButcher(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_ARM, 6, 0, 0),
-        OptionButcher(True, 4, 5, 1, ITEM_ID_HUMAN_BODY_PART_ARM, 6, 0, 0),
+        option_butcher_create(False, 1, 2, 10, ITEM_ID_HUMAN_BLOOD, 0, 1, 0),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_HEAD, 6, 0, 0),
+        option_butcher_create(True, 9, 10, 1, ITEM_ID_HUMAN_BODY_PART_ARM, 6, 0, 0),
+        option_butcher_create(True, 4, 5, 1, ITEM_ID_HUMAN_BODY_PART_ARM, 6, 0, 0),
         
-        OptionButcher(True, 7, 10, 8, ITEM_ID_HUMAN_BONE, 6, 0, 0),
-        OptionButcher(True, 4, 5, 50, ITEM_ID_HUMAN_MUSCLE, 0, 2, 1),
-        OptionButcher(True, 4, 5, 7, ITEM_ID_HUMAN_SKIN, 0, 2, 3),
-        OptionButcher(True, 1, 2, 10, ITEM_ID_HUMAN_CARTILAGE, 0, 2, 4),
-        OptionButcher(True, 1, 2, 13, ITEM_ID_HUMAN_FAT, 0, 2, 1),
+        option_butcher_create(True, 7, 10, 8, ITEM_ID_HUMAN_BONE, 6, 0, 0),
+        option_butcher_create(True, 4, 5, 50, ITEM_ID_HUMAN_MUSCLE, 0, 2, 1),
+        option_butcher_create(True, 4, 5, 7, ITEM_ID_HUMAN_SKIN, 0, 2, 3),
+        option_butcher_create(True, 1, 2, 10, ITEM_ID_HUMAN_CARTILAGE, 0, 2, 4),
+        option_butcher_create(True, 1, 2, 13, ITEM_ID_HUMAN_FAT, 0, 2, 1),
     ),
 )
 
@@ -2055,21 +2056,21 @@ ITEM_HUMAN_BODY_SHARD_CHEWED = ITEMS[ITEM_ID_HUMAN_BODY_SHARD_CHEWED] = Item(
     (
         'A medium damaged body of a human, where parts appear to be chewed on.'
     ),
-    ITEM_FLAG_BUTCHERABLE,
+    ITEM_FLAG_BUTCHERABLE | ITEM_FLAG_BUTCHERABLE_AUTO_BUTCHER_ALLOWED,
     16179, # value (hearts)
     54400, # weight (grams)
     None,
     (
-        OptionButcher(True, 4, 5, 20, ITEM_ID_HUMAN_BLOOD, 6, 0, 0),
-        OptionButcher(False, 1, 2, 5, ITEM_ID_HUMAN_BLOOD, 0, 1, 0),
-        OptionButcher(True, 2, 5, 1, ITEM_ID_HUMAN_BODY_PART_HEAD, 6, 0, 0),
-        OptionButcher(True, 2, 5, 1, ITEM_ID_HUMAN_BODY_PART_LEG, 5, 0, 0),
-        OptionButcher(False, 3, 5, 1, ITEM_ID_HUMAN_BODY_PART_LEG, 5, 0, 0),
-        OptionButcher(True, 2, 5, 1, ITEM_ID_HUMAN_BODY_PART_ARM, 3, 0, 0),
-        OptionButcher(False, 3, 5, 1, ITEM_ID_HUMAN_BODY_PART_ARM, 3, 0, 0),
-        OptionButcher(True, 2, 5, 1, ITEM_ID_HUMAN_BODY_PART_INTERNALS, 6, 0, 0),
-        OptionButcher(True, 2, 5, 1, ITEM_ID_HUMAN_BODY_PART_DIGESTIVE_ORGANS, 6, 0, 30),
-        OptionButcher(True, 2, 5, 1, ITEM_ID_HUMAN_BODY_PART_TORSO, 0, 0, 0),
+        option_butcher_create(True, 4, 5, 20, ITEM_ID_HUMAN_BLOOD, 6, 0, 0),
+        option_butcher_create(False, 1, 2, 5, ITEM_ID_HUMAN_BLOOD, 0, 1, 0),
+        option_butcher_create(True, 2, 5, 1, ITEM_ID_HUMAN_BODY_PART_HEAD, 6, 0, 0),
+        option_butcher_create(True, 2, 5, 1, ITEM_ID_HUMAN_BODY_PART_LEG, 5, 0, 0),
+        option_butcher_create(False, 3, 5, 1, ITEM_ID_HUMAN_BODY_PART_LEG, 5, 0, 0),
+        option_butcher_create(True, 2, 5, 1, ITEM_ID_HUMAN_BODY_PART_ARM, 3, 0, 0),
+        option_butcher_create(False, 3, 5, 1, ITEM_ID_HUMAN_BODY_PART_ARM, 3, 0, 0),
+        option_butcher_create(True, 2, 5, 1, ITEM_ID_HUMAN_BODY_PART_INTERNALS, 6, 0, 0),
+        option_butcher_create(True, 2, 5, 1, ITEM_ID_HUMAN_BODY_PART_DIGESTIVE_ORGANS, 6, 0, 30),
+        option_butcher_create(True, 2, 5, 1, ITEM_ID_HUMAN_BODY_PART_TORSO, 0, 0, 0),
     ),
 )
 

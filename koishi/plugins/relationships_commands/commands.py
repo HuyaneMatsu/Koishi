@@ -281,7 +281,7 @@ async def update_unset(
         relationship.set_relationship_type(new_relationship_type)
         await save_relationship(relationship)
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(
@@ -492,7 +492,7 @@ async def proposal_create(
             )
             await user_balance_save(source_user_balance)
         
-        await client.interaction_response_message_edit(interaction_event, '-# _ _ ')
+        await client.interaction_response_message_edit(interaction_event, '-# _ _')
         await client.interaction_response_message_delete(interaction_event)
         
         await client.interaction_followup_message_create(

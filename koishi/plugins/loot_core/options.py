@@ -1,5 +1,6 @@
 __all__ = (
-    'OptionBase', 'OptionBattle', 'OptionLoot', 'option_base_create', 'option_battle_create', 'option_loot_create'
+    'OptionBase', 'OptionBattle', 'OptionLoot', 'option_base_create', 'option_battle_create', 'option_loot_create',
+    'OptionButcher', 'option_butcher_create',
 )
 
 from scarletio import RichType
@@ -17,7 +18,7 @@ class OptionBase(metaclass = RichType, rich_type_feature_flags = ~0):
     amount_interval : `int`
         The interval between the base amount and the maximal amount that can be given.
     
-    amount_scaling_enabled : `int`
+    amount_scaling_enabled : `bool`
         Whether the amount should be scaled by the multiplier.
     
     chance_in : `int`
@@ -46,7 +47,7 @@ class OptionBattle(OptionBase):
     amount_interval : `int`
         The interval between the base amount and the maximal amount that can be given.
     
-    amount_scaling_enabled : `int`
+    amount_scaling_enabled : `bool`
         Whether the amount should be scaled by the multiplier.
     
     chance_in : `int`
@@ -79,7 +80,7 @@ class OptionLoot(OptionBase):
     amount_interval : `int`
         The interval between the base amount and the maximal amount that can be given.
     
-    amount_scaling_enabled : `int`
+    amount_scaling_enabled : `bool`
         Whether the amount should be scaled by the multiplier.
     
     chance_in : `int`
@@ -111,6 +112,47 @@ class OptionLoot(OptionBase):
     )
 
 
+class OptionButcher(OptionBase):
+    """
+    Represents an option of butchering.
+    
+    Attributes
+    ----------
+    amount_base : `int`
+        The base amount that is always given.
+    
+    amount_interval : `int`
+        The interval between the base amount and the maximal amount that can be given.
+    
+    amount_scaling_enabled : `bool`
+        Whether the amount should be scaled by the multiplier.
+    
+    chance_in : `int`
+        The chance to be chosen in.
+    
+    chance_out : `int`
+        The chance to be chosen out of.
+    
+    chance_scaling_enabled : `bool`
+        Whether the chance should be scaled by the multiplier.
+    
+    energy_cost_flat : `int`
+        The required energy to successfully execute this action.
+    
+    energy_cost_scaling_failure : `int`
+        The required energy for each item given for failure.
+    
+    energy_cost_scaling_success : `int`
+        The required energy for each item given for success.
+    
+    item_id : `int`
+        The given item's identifier.
+    """
+    __slots__ = (
+        'energy_cost_flat', 'energy_cost_scaling_failure', 'energy_cost_scaling_success', 'item_id'
+    )
+
+
 def option_base_create(
     chance_scaling_enabled,
     chance_in,
@@ -125,22 +167,11 @@ def option_base_create(
     Parameters
     ----------
     chance_scaling_enabled : `bool`
-        Whether the chance should be scaled by the multiplier.
-    
     chance_in : `int`
-        The chance to be chosen in.
-    
     chance_out : `int`
-        The chance to be chosen out of.
-    
-    amount_scaling_enabled : `int`
-        Whether the amount should be scaled by the multiplier.
-    
+    amount_scaling_enabled : `bool`
     amount_min : `int`
-        The minimal amount to battle.
-    
     amount_max : `int`
-        The maximal amount to battle.
     
     Returns
     -------
@@ -174,28 +205,13 @@ def option_battle_create(
     Parameters
     ----------
     chance_scaling_enabled : `bool`
-        Whether the chance should be scaled by the multiplier.
-    
     chance_in : `int`
-        The chance to be chosen in.
-    
     chance_out : `int`
-        The chance to be chosen out of.
-    
-    amount_scaling_enabled : `int`
-        Whether the amount should be scaled by the multiplier.
-    
+    amount_scaling_enabled : `bool`
     amount_min : `int`
-        The minimal amount to battle.
-    
     amount_max : `int`
-        The maximal amount to battle.
-    
     enemy_id : `int`
-        The given enemy's identifier.
-    
     loot : ``None | tuple<LootOption>``
-        Additional role options for battled enemies.
     
     Returns
     -------
@@ -236,37 +252,16 @@ def option_loot_create(
     Parameters
     ----------
     chance_scaling_enabled : `bool`
-        Whether the chance should be scaled by the multiplier.
-    
     chance_in : `int`
-        The chance to be chosen in.
-    
     chance_out : `int`
-        The chance to be chosen out of.
-    
-    amount_scaling_enabled : `int`
-        Whether the amount should be scaled by the multiplier.
-    
+    amount_scaling_enabled : `bool`
     amount_min : `int`
-        The minimal amount.
-    
     amount_max : `int`
-        The maximal amount.
-    
     item_id : `int`
-        The given item's identifier.
-    
     duration_cost_flat : `int`
-        The required  duration to execute this action.
-    
     duration_cost_scaling : `int`
-        The required duration by item given to complete this action.
-    
     energy_cost_flat : `int`
-        The required energy to successfully execute this action.
-    
     energy_cost_scaling : `int`
-        The required energy for each item given.
     
     Returns
     -------
@@ -287,4 +282,46 @@ def option_loot_create(
     option.energy_cost_scaling = energy_cost_scaling
     option.item_id = item_id
     
+    return option
+
+
+def option_butcher_create(
+    chance_scaling_enabled,
+    chance_in,
+    chance_out,
+    amount,
+    item_id,
+    energy_cost_flat,
+    energy_cost_scaling_success,
+    energy_cost_scaling_failure,
+):
+    """
+    Creates a new option for butchering.
+    
+    Parameters
+    ----------
+    chance_scaling_enabled : `bool`
+    chance_in : `int`
+    chance_out : `int`
+    amount : `int`
+    item_id : `int`
+    energy_cost_flat : `int`
+    energy_cost_scaling_success : `int`
+    energy_cost_scaling_failure : `int`
+    
+    Returns
+    -------
+    option : ``OptionButcher``
+    """
+    option = object.__new__(OptionButcher)
+    option.amount_base = amount
+    option.amount_interval = 0
+    option.amount_scaling_enabled = False
+    option.chance_scaling_enabled = chance_scaling_enabled
+    option.chance_in = chance_in
+    option.chance_out = chance_out
+    option.energy_cost_flat = energy_cost_flat
+    option.energy_cost_scaling_success = energy_cost_scaling_success
+    option.energy_cost_scaling_failure = energy_cost_scaling_failure
+    option.item_id = item_id
     return option
